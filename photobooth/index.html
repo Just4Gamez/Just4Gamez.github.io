@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Photobooth dan polaroid</title>
 <meta name="claude:search" content="Apps photobooth untuk letak gambar dalam frame photostrip (jalur 2, 3, 4, berkembar, grid) dan frame polaroid (klasik, segi empat, mini, lebar, kolaj). Pilih tema seperti tiket, oval, majlis, rock, pemain muzik, filem, vintaj dan comel, tukar warna, edit gambar dengan zum, putar, penapis dan pelarasan, tambah pelekat dan teks, kemudian simpan sebagai PNG atau JPG. Rupa seperti studio photobooth dengan pratonton besar dan panel alat di bawah.">
-<meta name="theme-color" content="#5a0f1a">
+<meta name="theme-color" content="#0e0c13">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -13,15 +13,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@600&family=Dancing+Script:wght@700&family=Fredoka:wght@400;500;600&family=Pacifico&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7eef0,#14080b);--panel:light-dark(#ffffff,#221115);--ink:light-dark(#2a0b12,#f8eaee);--mut:light-dark(#7d5c63,#c8a8ae);--line:light-dark(#ecd9de,#3d2128);--stage:light-dark(#ead9dd,#0c0406);--brand:#5a0f1a;--acc:#e8336f;--accink:#fff;--chip:light-dark(#f6e8ec,#331a20)}
+:root{color-scheme:dark;--bg:light-dark(#f6f3fb,#0e0c13);--panel:light-dark(#ffffff,#18151f);--ink:light-dark(#211a2e,#f3f0f8);--mut:light-dark(#6e6680,#a9a1b8);--line:light-dark(#e6e0f0,#2c2737);--stage:light-dark(#ebe5f4,#08070b);--brand:#5b32c7;--acc:#8b5cf6;--acc2:#ec4899;--accink:#fff;--chip:light-dark(#f1ecf8,#24202d);--on:light-dark(#5b32c7,#b89cff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+body{height:var(--appH,100vh);display:flex;flex-direction:column;overflow:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Fredoka,system-ui,sans-serif;overflow-x:clip}
 header{background:var(--brand);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px}
 header h1{font:600 21px/1.1 Fredoka,sans-serif;margin:0;flex:1}
 header svg{flex:none}
-main{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
+#vEd main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column}
 #stage{position:relative;background:var(--stage);display:flex;justify-content:center;align-items:center;padding:14px 16px;min-height:240px}
 #cv{display:block;touch-action:none;box-shadow:0 6px 24px rgba(0,0,0,.25);border-radius:3px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px}
 #demoNote{position:absolute;left:16px;bottom:8px;font-size:13px;color:var(--mut);margin:0}
@@ -60,7 +61,7 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;curs
 .stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
 .stk button{height:56px;border-radius:12px;border:1px solid var(--line);background:var(--chip);cursor:pointer;padding:4px}
 .stk canvas{width:100%;height:100%;display:block}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a0b12;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;max-width:min(92vw,460px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#2a2238;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;max-width:min(92vw,460px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
 #toast.on{opacity:1}
 #booth{position:fixed;inset:0;background:#000;z-index:40;display:none;flex-direction:column}
 #booth.on{display:flex}
@@ -73,32 +74,135 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;curs
 #booth .bar .btn.main{background:var(--acc);border-color:var(--acc)}
 #bInfo{color:#fff;text-align:center;padding:8px;margin:0;font-size:15px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+/* shell */
+.view{display:none;flex:1;min-height:0;flex-direction:column}
+.view.on{display:flex}
+.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.wrap{max-width:1100px;margin:0 auto;width:100%}
+#nav{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;background:var(--panel);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));position:relative;z-index:6}
+body.ed #nav{display:none}
+#nav button{background:none;border:0;color:var(--mut);font:500 12px Fredoka,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:56px;cursor:pointer;padding:0}
+#nav button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#nav button[aria-current=page]{color:var(--on)}
+#nav button[aria-current=page] svg{stroke-width:2.3}
+#nav .fab{position:relative}
+#nav .fab .o{position:absolute;left:50%;top:-28px;transform:translateX(-50%);width:70px;height:70px;border-radius:50%;background:linear-gradient(140deg,#b794ff,#7c3aed 55%,#ec4899);box-shadow:0 0 0 5px var(--panel),0 8px 22px rgba(124,58,237,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:600 12.5px/1.02 Fredoka,sans-serif;text-align:center;gap:2px}
+#nav .fab .o svg{width:24px;height:24px;stroke:#fff}
+#nav .fab .lb{visibility:hidden}
+.ph{padding:16px 16px 6px;display:flex;align-items:center;gap:10px}
+.ph h2{font:600 26px/1.15 Fredoka,sans-serif;margin:0;flex:1}
+.ttabs{display:flex;gap:22px;padding:6px 16px 0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.ttabs button{flex:none;background:none;border:0;color:var(--mut);font:600 19px Fredoka,sans-serif;padding:6px 0 10px;cursor:pointer;position:relative}
+.ttabs button[aria-selected=true]{color:var(--ink)}
+.ttabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:4px;border-radius:4px;background:linear-gradient(90deg,#a78bfa,#ec4899)}
+.cnt{color:var(--mut);font-size:13px;padding:10px 16px 0;margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px 12px 18px}
+.card{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:10/17;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.card .open{position:absolute;inset:0;border:0;padding:0 0 18px;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;width:100%}
+.card canvas{display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.card .nm{position:absolute;left:0;right:0;bottom:0;padding:14px 9px 7px;font:600 13px/1.15 Fredoka,sans-serif;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.62));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fv{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.32);border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.fv svg{width:19px;height:19px}
+.fv svg path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}
+.fv[aria-pressed=true] svg path{fill:#ff4f87;stroke:#ff4f87}
+.hrow{display:flex;gap:10px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
+.hrow .card{flex:none;width:112px;scroll-snap-align:start}
+.sec{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px 6px}
+.sec h3{margin:0;font-size:18px}
+.sec button{background:none;border:0;color:var(--on);font:500 14px Fredoka,sans-serif;cursor:pointer;min-height:36px;padding:0 4px}
+.hero{margin:8px 16px 4px;border-radius:22px;padding:20px 18px 18px;color:#fff;background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.28) 0 8%,transparent 9%),radial-gradient(circle at 92% 70%,rgba(255,255,255,.18) 0 5%,transparent 6%),linear-gradient(135deg,#7c3aed,#c026d3 60%,#ec4899);box-shadow:0 10px 26px rgba(124,58,237,.35)}
+.hero .ey{margin:0 0 4px;font-size:13px;opacity:.85;letter-spacing:.04em}
+.hero h2{margin:0 0 6px;font:600 24px/1.15 Fredoka,sans-serif}
+.hero p.d{margin:0 0 14px;font-size:15px;opacity:.92}
+.hero .btn{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff}
+.hero .btn.main{background:#fff;color:#5b21b6;border-color:#fff}
+.cur{margin:10px 16px 0;display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 12px;width:calc(100% - 32px);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.cur canvas{flex:none;border-radius:6px;background:var(--stage)}
+.cur b{display:block;font:600 16px Fredoka,sans-serif}
+.cur span{color:var(--mut);font-size:14px}
+.empty{color:var(--mut);text-align:center;padding:40px 24px;font-size:15px}
+.me-top{display:flex;align-items:center;gap:16px;padding:22px 18px 10px;background:linear-gradient(180deg,rgba(124,58,237,.28),transparent)}
+.ava{width:76px;height:76px;border-radius:50%;background:linear-gradient(140deg,#e9e3ff,#c9b8ff);display:flex;align-items:center;justify-content:center;flex:none;border:3px solid #fff}
+.ava svg{width:46px;height:46px;fill:none;stroke:#6d4fc4;stroke-width:2;stroke-linecap:round}
+.me-top h2{margin:0;font:600 24px Fredoka,sans-serif}
+.me-top p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px 10px 6px}
+.quick button{background:none;border:0;color:var(--ink);font:500 13px Fredoka,sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:6px 0}
+.quick .ic{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,var(--a),var(--b))}
+.quick .ic svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.list{margin:10px 16px;background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.list>h4{margin:0;padding:14px 16px 4px;color:var(--mut);font:500 14px Fredoka,sans-serif}
+.list .it{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--ink);font:500 16px Fredoka,sans-serif;padding:14px 16px;cursor:pointer;text-align:left}
+.list .it svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.list .it .t{flex:1}
+.list .it .r{color:var(--mut);font-size:14px}
+.list ol{margin:0;padding:0 18px 14px 40px;color:var(--mut);font-size:15px;line-height:1.5}
+.ver{color:var(--mut);font-size:12px;text-align:center;margin:8px 0 20px}
+header .back{background:none;border:0;color:#fff;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%;margin-left:-6px;padding:0;flex:none}
+header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* editor, phone first */
+#vEd header{flex:none;padding:6px 14px;gap:8px;background:linear-gradient(90deg,#5b32c7,#8b2fc9)}
+#vEd header h1{font-size:18px}
+#stage{flex:none;flex-direction:column;gap:6px;padding:8px 12px 6px;min-height:0}
+#demoNote{position:static;text-align:center;font-size:12px;line-height:1.3}
+#side{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--panel)}
+.pane.on{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 20px}
+.tabs{order:9;flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-bottom:0;border-top:1px solid var(--line);position:static;overflow:visible}
+.tabs button{padding:0 2px;height:46px;border-radius:12px;font-size:13px;line-height:1.1;white-space:normal}
+@media(min-width:620px){.cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 @media(min-width:900px) and (orientation:landscape){
- main{grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:0;height:calc(100% - 52px)}
- #stage{height:100%;position:sticky;top:0}
- #side{overflow:auto;height:100%}
- .tabs{position:sticky}
-}
-@media(max-width:899.98px),(orientation:portrait){
- html{height:auto}
- body{height:var(--appH,100vh);display:flex;flex-direction:column;overflow:hidden}
- header{flex:none}
- main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column}
- header{padding:7px 14px;gap:10px}
- header h1{font-size:18px}
- header svg{width:24px;height:24px}
- #stage{flex:none;flex-direction:column;gap:6px;padding:8px 12px 6px;min-height:0}
- #demoNote{position:static;text-align:center;font-size:12px;line-height:1.3}
- #side{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--panel)}
- .pane.on{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 20px}
- .tabs{order:9;flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-bottom:0;border-top:1px solid var(--line);position:static;overflow:visible}
- .tabs button{padding:0 2px;height:46px;border-radius:12px;font-size:13px;line-height:1.1;white-space:normal}
+ #vEd main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px)}
+ #stage{height:100%;padding:14px 16px}
+ .tabs{order:0;border-top:0;border-bottom:1px solid var(--line);padding:8px}
+ #nav{max-width:640px;margin:0 auto;width:100%;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0}
 }
 @media(prefers-reduced-motion:reduce){#toast,#flash{transition:none}}
 </style>
 </head>
 <body>
+<section class="view on" id="vHome"><div class="scroll"><div class="wrap">
+ <div class="ph"><h2>Photobooth</h2></div>
+ <div class="hero">
+  <p class="ey">STUDIO PHOTOBOOTH</p>
+  <h2>Jom simpan kenangan hari ini</h2>
+  <p class="d">Pilih frame, letak gambar, hias, kemudian simpan atau hantar ke Canva.</p>
+  <div class="row"><button class="btn main" id="hBooth">Mod booth</button><button class="btn" id="hGal">Pilih gambar</button></div>
+ </div>
+ <button class="cur" id="hCur" hidden><canvas id="hCurCv"></canvas><div><b>Sambung projek</b><span>Gambar awak masih ada. Tekan untuk teruskan edit.</span></div></button>
+ <div class="sec"><h3>Photostrip</h3><button data-more="s">Lihat semua</button></div><div class="hrow" id="rowS"></div>
+ <div class="sec"><h3>Polaroid</h3><button data-more="p">Lihat semua</button></div><div class="hrow" id="rowP"></div>
+ <div class="sec"><h3>Grid 4 gambar</h3><button data-more="g">Lihat semua</button></div><div class="hrow" id="rowG"></div>
+</div></div></section>
+<section class="view" id="vGal">
+ <div class="ttabs" role="tablist"><button role="tab" data-g="s" aria-selected="true">Photostrip</button><button role="tab" data-g="p" aria-selected="false">Polaroid</button><button role="tab" data-g="g" aria-selected="false">Grid</button></div>
+ <div class="scroll"><div class="wrap"><p class="cnt" id="galCnt"></p><div class="cards" id="galGrid"></div></div></div>
+</section>
+<section class="view" id="vFav">
+ <div class="ph"><h2>Kegemaran</h2></div>
+ <div class="scroll"><div class="wrap"><div class="cards" id="favGrid"></div><p class="empty" id="favEmpty">Belum ada frame kegemaran. Tekan ikon hati pada mana-mana frame untuk simpan di sini.</p></div></div>
+</section>
+<section class="view" id="vMe"><div class="scroll"><div class="wrap">
+ <div class="me-top"><div class="ava"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 14.5a5 5 0 0 0 8 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></div><div><h2>Studio saya</h2><p>Semua kerja kekal dalam telefon ini sahaja</p></div></div>
+ <div class="quick">
+  <button data-q="ed"><span class="ic" style="--a:#7c3aed;--b:#ec4899"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>Projek</button>
+  <button data-q="fav"><span class="ic" style="--a:#f43f5e;--b:#fb923c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>Kegemaran</button>
+  <button data-q="sav"><span class="ic" style="--a:#0ea5e9;--b:#8b5cf6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></span>Simpan</button>
+  <button data-q="help"><span class="ic" style="--a:#10b981;--b:#0ea5e9"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg></span>Cara guna</button>
+ </div>
+ <div class="list">
+  <h4>Projek</h4>
+  <button class="it" id="mNew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="t">Mula projek baru</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="it" id="mTheme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="t">Mod gelap</span><span class="r" id="mThemeV">Hidup</span></button>
+ </div>
+ <div class="list" id="mHelp">
+  <h4>Cara guna</h4>
+  <ol><li>Pilih frame di Utama atau Frame.</li><li>Tekan ruang gambar untuk letak gambar, atau guna Mod booth untuk ambil gambar dengan kiraan.</li><li>Edit gambar dan tambah hiasan.</li><li>Pergi ke Simpan. Simpan ke telefon, atau tekan Kongsi dan pilih Canva.</li></ol>
+ </div>
+ <p class="ver" id="verMe"></p>
+</div></div></section>
+<div class="view" id="vEd">
 <header>
+ <button class="back" id="bBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
  <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="7" width="26" height="18" rx="4" fill="#fff"/><rect x="9" y="3" width="10" height="6" rx="2" fill="#fff"/><circle cx="15" cy="16" r="6" fill="#5a0f1a"/><circle cx="15" cy="16" r="3" fill="#fff"/><circle cx="24" cy="11" r="1.6" fill="#e8336f"/></svg>
  <h1>Photobooth dan polaroid</h1>
 </header>
@@ -219,6 +323,14 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;curs
   </section>
  </div>
 </main>
+</div>
+<nav id="nav" aria-label="Menu utama">
+ <button data-v="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Utama</button>
+ <button data-v="gal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="5" rx="1"/><rect x="8" y="13" width="8" height="5" rx="1"/></svg>Frame</button>
+ <button data-v="ed" class="fab" aria-label="Photo booth"><span class="o"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>Photo<br>booth</span><span class="lb">Booth</span></button>
+ <button data-v="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Kegemaran</button>
+ <button data-v="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01"/></svg>Saya</button>
+</nav>
 
 <div id="booth">
  <p id="bInfo">Mod booth</p>
@@ -611,9 +723,9 @@ let L=layout(),K=1,cssW=300;
 function uiScale(){const coarse=matchMedia('(pointer:coarse)').matches;const a=screen.width||0,b=screen.height||0;const dev=innerWidth>innerHeight?Math.max(a,b):Math.min(a,b);
  const byScr=dev>0&&innerWidth>dev*1.4,byShape=innerHeight>innerWidth*1.7&&innerWidth>620;Z=coarse&&(byScr||byShape)?Math.min(3,byScr?innerWidth/dev:innerWidth/400):1;document.body.style.zoom=Z===1?'':String(Z);document.documentElement.style.setProperty('--appH',(innerHeight/Z)+'px')}
 uiScale();
-function fit(){const st=$('#stage');const wide=innerWidth>=900&&innerWidth>innerHeight;const vh=innerHeight/Z;const maxW=st.clientWidth-(wide?32:24),noteH=(!wide&&!$('#demoNote').hidden)?$('#demoNote').offsetHeight+6:0,maxH=wide?vh-90:Math.max(180,vh*.4-noteH);const r=L.W/L.H;let w=maxW,h=w/r;if(h>maxH){h=maxH;w=h*r}cssW=w;const dpr=Math.min(4,(window.devicePixelRatio||1)*Z);BDPR=dpr;cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);K=cv.width/L.W}
+function fit(){const st=$('#stage');if(!st.clientWidth)return;const wide=innerWidth>=900&&innerWidth>innerHeight;const vh=innerHeight/Z;const maxW=st.clientWidth-(wide?32:24),noteH=(!wide&&!$('#demoNote').hidden)?$('#demoNote').offsetHeight+6:0,maxH=wide?vh-90:Math.max(180,vh*.4-noteH);const r=L.W/L.H;let w=maxW,h=w/r;if(h>maxH){h=maxH;w=h*r}cssW=w;const dpr=Math.min(4,(window.devicePixelRatio||1)*Z);BDPR=dpr;cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);K=cv.width/L.W}
 let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render(ctx,K,L,true);$('#demoNote').hidden=!S.photos.slice(0,L.np).some(p=>p&&p.demo)})}
-function relayout(){L=layout();fit();draw();persist()}
+function relayout(){L=layout();fit();draw();persist();cardGen++}
 addEventListener('resize',()=>{uiScale();fit();draw()});
 
 // ---------- hit testing & gestures
@@ -645,7 +757,7 @@ $('#fGal').onchange=e=>{addFiles(e.target.files,-1);e.target.value=''};$('#fCam'
 $('#bGal').onclick=()=>$('#fGal').click();$('#bCam').onclick=()=>$('#fCam').click();
 
 // ---------- tabs
-function tab(t){$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));if(t==='frm')buildThemes();if(t==='edt')syncEdit(true);if(t==='pic')syncSlots();if(t==='sav'){syncSave();$('#verInfo').textContent='Versi 3 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2)}}
+function tab(t){$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));if(t==='frm')buildThemes();if(t==='edt')syncEdit(true);if(t==='pic')syncSlots();if(t==='sav'){syncSave();$('#verInfo').textContent=verTxt()}}
 $$('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 
 // ---------- layout tab
@@ -751,8 +863,62 @@ $('#bStart').onclick=async()=>{if(busy)return;busy=true;const v=$('#vid');for(le
 let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 function ensureFonts(){if(!document.fonts)return Promise.resolve();return Promise.all(['700 40px "Dancing Script"','600 40px Caveat','40px "Bebas Neue"','40px "Special Elite"','600 40px Fredoka','40px Pacifico'].map(f=>document.fonts.load(f).catch(()=>{})))}
 
-buildModes();syncFrameFields();syncItem();fit();draw();
-ensureFonts().then(()=>{thumbsDirty=true;draw();if($('#p-frm').classList.contains('on'))buildThemes()});
+
+// ---------- app shell: home, frame gallery, favourites, me
+const verTxt=()=>'Versi 4 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
+let cardGen=1,curView='home',lastView='home';
+const FAVK='pb-fav';let FAV=[];try{FAV=JSON.parse(localStorage.getItem(FAVK)||'[]').filter(k=>infoOk(k))}catch(e){FAV=[]}
+function infoOk(key){const[c,k]=String(key).split(':');return c==='p'?!!PSTY[k]:(c==='s'||c==='g')&&!!THEMES[k]}
+const saveFav=()=>{try{localStorage.setItem(FAVK,JSON.stringify(FAV))}catch(e){}};
+const CATN={s:'photostrip',p:'polaroid',g:'grid'};
+function keysOf(cat){return cat==='p'?Object.keys(PSTY).map(k=>'p:'+k):Object.keys(THEMES).map(k=>cat+':'+k)}
+function infoOf(key){const[c,k]=key.split(':');return c==='p'?{c,k,name:PSTY[k].name,col:pColOf(k)}:{c,k,name:THEMES[k].name,col:S.col[k]||THEMES[k].col}}
+function cardBg(col){return`linear-gradient(160deg,${lt(col,.45)},${dk(col,.5)})`}
+function drawCard(cvs,key,bw,bh){const{c,k}=infoOf(key);const sv=[S.theme,S.pst,S.pbg,S.copy];let Lt;
+ try{if(c==='p'){S.pst=k;S.pbg='none';Lt=layout('pc')}else{S.theme=k;S.copy=true;Lt=layout(c==='g'?'grid':'strip3',k)}
+  const r=Lt.W/Lt.H;let w=bw,h=w/r;if(h>bh){h=bh;w=h*r}const dpr=Math.min(3,(window.devicePixelRatio||1)*Z);
+  cvs.width=Math.max(1,Math.round(w*dpr));cvs.height=Math.max(1,Math.round(h*dpr));cvs.style.width=w+'px';cvs.style.height=h+'px';
+  render(cvs.getContext('2d'),cvs.width/Lt.W,Lt,false,true)}finally{[S.theme,S.pst,S.pbg,S.copy]=sv}}
+function setFav(b){const on=FAV.includes(b.dataset.key);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Buang dari kegemaran: ':'Tambah ke kegemaran: ')+b.dataset.nm)}
+function toggleFav(key){const i=FAV.indexOf(key);if(i<0)FAV.push(key);else FAV.splice(i,1);saveFav();$$('.fv').forEach(b=>{if(b.dataset.key===key)setFav(b)});if(curView==='fav')buildFav();toast(i<0?'Ditambah ke Kegemaran':'Dibuang dari Kegemaran')}
+function cardEl(key){const{c,name,col}=infoOf(key);const d=document.createElement('div');d.className='card';d.style.background=cardBg(col);
+ const b=document.createElement('button');b.className='open';b.setAttribute('aria-label',name+', '+CATN[c]);const cvs=document.createElement('canvas');const nm=document.createElement('span');nm.className='nm';nm.textContent=name;b.append(cvs,nm);b.onclick=()=>useFrame(key);
+ const f=document.createElement('button');f.className='fv';f.dataset.key=key;f.dataset.nm=name;f.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';setFav(f);f.onclick=()=>toggleFav(key);
+ d.append(b,f);d._cv=cvs;d._key=key;d._g=0;return d}
+function paint(box){box.querySelectorAll('.card').forEach(d=>{if(d._g===cardGen)return;const{col}=infoOf(d._key);d.style.background=cardBg(col);const w=d.clientWidth||112,h=d.clientHeight||190;drawCard(d._cv,d._key,w*.8,(h-18)*.84);d._g=cardGen})}
+function fillBox(box,keys){box.innerHTML='';keys.forEach(k=>box.append(cardEl(k)))}
+let gCat='s';
+function buildGal(){$$('.ttabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===gCat));const keys=keysOf(gCat);fillBox($('#galGrid'),keys);$('#galCnt').textContent=keys.length+' frame '+CATN[gCat]+'. Tekan untuk guna, tekan hati untuk simpan.';requestAnimationFrame(()=>paint($('#galGrid')))}
+$$('.ttabs button').forEach(b=>b.onclick=()=>{gCat=b.dataset.g;buildGal();$('#vGal .scroll').scrollTop=0});
+function buildFav(){const ok=FAV.filter(infoOk);fillBox($('#favGrid'),ok);$('#favEmpty').hidden=ok.length>0;requestAnimationFrame(()=>paint($('#favGrid')))}
+let homeBuilt=false;
+function buildHome(){if(!homeBuilt){fillBox($('#rowS'),keysOf('s').slice(0,9));fillBox($('#rowP'),keysOf('p').slice(0,8));fillBox($('#rowG'),keysOf('g').slice(8,15));homeBuilt=true}
+ const has=S.photos.slice(0,L.np).some(p=>p&&!p.demo);$('#hCur').hidden=!has;
+ if(has){const c=$('#hCurCv'),r=L.W/L.H;let h=84,w=h*r;if(w>110){w=110;h=w/r}const dpr=Math.min(3,(window.devicePixelRatio||1)*Z);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.width=w+'px';c.style.height=h+'px';render(c.getContext('2d'),c.width/L.W,L,false)}
+ requestAnimationFrame(()=>['#rowS','#rowP','#rowG'].forEach(s=>paint($(s))))}
+$$('[data-more]').forEach(b=>b.onclick=()=>{gCat=b.dataset.more;show('gal')});
+function useFrame(key){const{c,k}=infoOf(key);const cm=MODES[S.mode];
+ if(c==='p'){S.pst=k;if(cm.cat!=='p')S.mode='pc'}
+ else{S.theme=k;if(c==='g'){if(S.mode!=='grid'&&S.mode!=='grid6')S.mode='grid'}else if(cm.cat!=='s'||S.mode==='grid'||S.mode==='grid6')S.mode='strip3'}
+ S.si=-1;thumbsDirty=true;buildModes();syncFrameFields();show('ed');relayout();tab('pic')}
+function show(v,fromPop){if(v==='ed'&&curView!=='ed'&&!fromPop){try{history.pushState({ed:1},'')}catch(e){}}
+ if(curView!=='ed')lastView=curView;curView=v;
+ $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v'+v[0].toUpperCase()+v.slice(1)));document.body.classList.toggle('ed',v==='ed');
+ $$('#nav button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ if(v==='ed'){fit();draw()}else if(v==='home')buildHome();else if(v==='gal')buildGal();else if(v==='fav')buildFav();else if(v==='me'){$('#verMe').textContent=verTxt();syncThemeRow()}}
+$$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$('#bBack').onclick=()=>{if(history.state&&history.state.ed)history.back();else show(lastView==='ed'?'home':lastView,true)};
+addEventListener('popstate',()=>{if(curView==='ed'){if($('#booth').classList.contains('on'))closeBooth();show(lastView==='ed'?'home':lastView,true)}});
+$('#hGal').onclick=()=>{show('ed');tab('pic');$('#fGal').click()};
+$('#hBooth').onclick=()=>{show('ed');tab('pic');$('#bBooth').click()};
+$('#hCur').onclick=()=>{show('ed');tab('edt')};
+$$('.quick button').forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q==='fav')show('fav');else if(q==='help')$('#mHelp').scrollIntoView({behavior:'smooth',block:'center'});else{show('ed');tab(q==='sav'?'sav':'pic')}});
+$('#mNew').onclick=()=>{$('#bNew').click();show('ed');tab('pic')};
+const UIK='pb-ui';function syncThemeRow(){$('#mThemeV').textContent=document.documentElement.dataset.theme==='light'?'Tutup':'Hidup'}
+try{if(localStorage.getItem(UIK)==='light')document.documentElement.dataset.theme='light'}catch(e){}
+$('#mTheme').onclick=()=>{const l=document.documentElement.dataset.theme!=='light';if(l)document.documentElement.dataset.theme='light';else delete document.documentElement.dataset.theme;try{localStorage.setItem(UIK,l?'light':'dark')}catch(e){}syncThemeRow()};
+buildModes();syncFrameFields();syncItem();fit();draw();show('home');
+ensureFonts().then(()=>{thumbsDirty=true;cardGen++;if(curView!=='ed')show(curView,true);draw();if($('#p-frm').classList.contains('on'))buildThemes()});
 if(document.fonts)document.fonts.ready.then(()=>{thumbsDirty=true;draw()});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
