@@ -59,8 +59,8 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;curs
 .slot .row button{flex:1;min-height:40px;padding:0 6px;font-size:14px}
 .hint{color:var(--mut);font-size:14px;margin:6px 0}
 .stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
-.stk button{height:56px;border-radius:12px;border:1px solid var(--line);background:var(--chip);cursor:pointer;padding:4px}
-.stk canvas{width:100%;height:100%;display:block}
+.stk button{height:56px;border-radius:12px;border:1px solid var(--line);background:#f6f1fb;cursor:pointer;padding:4px}
+.stk img{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#2a2238;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;max-width:min(92vw,460px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
 #toast.on{opacity:1}
 #booth{position:fixed;inset:0;background:#000;z-index:40;display:none;flex-direction:column}
@@ -100,7 +100,7 @@ body.ed #nav{display:none}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px 12px 18px}
 .card{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:10/17;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .card .open{position:absolute;inset:0;border:0;padding:0 0 30px;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;width:100%}
-.card canvas{display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.card img.cimg{display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
 .card .nm{position:absolute;left:0;right:0;bottom:0;padding:14px 9px 7px;font:600 13px/1.15 Fredoka,sans-serif;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.62));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fv{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.32);border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .fv svg{width:19px;height:19px}
@@ -289,6 +289,11 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
   </section>
 
   <section class="pane" id="p-dec">
+   <h3>Tulisan pada frame</h3>
+   <label class="f" id="dTitleL">Tajuk (contoh: Special Day)<input type="text" id="dTitle" maxlength="40"></label>
+   <label class="f" id="dLabelL">Label kecil<input type="text" id="dLabel" maxlength="30"></label>
+   <label class="f" id="dCapL">Kapsyen<input type="text" id="dCap" maxlength="40"></label>
+   <p class="hint">Kosongkan kotak kalau tak mahu tulisan itu. Fon dan tarikh ada di tab Frame.</p>
    <h3>Pelekat</h3>
    <div class="stk" id="stks"></div>
    <h3>Tambah teks</h3>
@@ -782,8 +787,8 @@ function buildCols(){const cur=curCol().toLowerCase();$('#cols').innerHTML=SW.ma
  $$('#cols .sw').forEach(b=>b.onclick=()=>set(b.dataset.c));$('#cPick').oninput=e=>set(e.target.value);
  const PB=['none','#f3d6dc','#fff4d6','#d9e8f5','#dff0e2','#ede3ff','#2a1a1f','#ffffff'];$('#pbgs').innerHTML=PB.map(c=>`<button class="sw${c==='none'?' none':''}" ${c==='none'?'':`style="background:${c}"`} data-b="${c}" aria-label="${c==='none'?'Tiada latar, lutsinar':'Latar '+c}" aria-pressed="${S.pbg===c}"></button>`).join('');
  $$('#pbgs .sw').forEach(b=>b.onclick=()=>{S.pbg=b.dataset.b;$$('#pbgs .sw').forEach(x=>x.setAttribute('aria-pressed',x===b));relayout()})}
-function syncFrameFields(){const cat=MODES[S.mode].cat;$('#txStrip').hidden=cat!=='s';$('#txPol').hidden=cat!=='p';$('#pbgBox').hidden=cat!=='p'||S.mode==='col';$('#iTitle').value=S.title;$('#iLabel').value=S.label;$('#iCap').value=S.cap;$('#iFont').value=S.font;$('#iDate').value=S.date;$('#dateBtn').setAttribute('aria-pressed',S.showDate)}
-$('#iTitle').oninput=e=>{S.title=e.target.value;draw();persist()};$('#iLabel').oninput=e=>{S.label=e.target.value;draw();persist()};$('#iCap').oninput=e=>{S.cap=e.target.value;draw();persist()};
+function syncFrameFields(){const cat=MODES[S.mode].cat;$('#txStrip').hidden=cat!=='s';$('#txPol').hidden=cat!=='p';$('#pbgBox').hidden=cat!=='p'||S.mode==='col';$('#iTitle').value=$('#dTitle').value=S.title;$('#iLabel').value=$('#dLabel').value=S.label;$('#iCap').value=$('#dCap').value=S.cap;$('#dTitleL').hidden=$('#dLabelL').hidden=cat!=='s';$('#dCapL').hidden=cat!=='p';$('#iFont').value=S.font;$('#iDate').value=S.date;$('#dateBtn').setAttribute('aria-pressed',S.showDate)}
+[['iTitle','dTitle','title'],['iLabel','dLabel','label'],['iCap','dCap','cap']].forEach(([a,b2,k])=>{const h=e=>{S[k]=e.target.value;$('#'+(e.target.id===a?b2:a)).value=S[k];draw();persist()};$('#'+a).oninput=h;$('#'+b2).oninput=h});
 $('#iFont').onchange=e=>{S.font=e.target.value;ensureFonts().then(()=>{thumbsDirty=true;draw()});persist()};$('#iDate').onchange=e=>{S.date=e.target.value;draw();persist()};$('#dateBtn').onclick=()=>{S.showDate=!S.showDate;$('#dateBtn').setAttribute('aria-pressed',S.showDate);draw();persist()};
 
 // ---------- pictures tab
@@ -816,8 +821,9 @@ ADJ.forEach(([k])=>{$('#a-'+k).oninput=e=>{const p=curPhoto();if(!p)return;p.adj
 $('#eAll').onclick=()=>{const p=curPhoto();if(!p)return;let n=0;S.photos.forEach(q=>{if(q&&!q.demo&&q!==p){q.f=p.f;q.adj={...p.adj};n++}});draw();toast(n?`Kesan digunakan pada ${n} gambar lain`:'Tiada gambar lain lagi')};
 
 // ---------- decorations tab
-$('#stks').innerHTML=Object.entries(STK).map(([k,[n]])=>`<button data-k="${k}" aria-label="${n}" title="${n}"><canvas width="112" height="104"></canvas></button>`).join('');
-$$('#stks button').forEach(b=>{const c=b.querySelector('canvas').getContext('2d');c.translate(56,52);const col=STK[b.dataset.k][1];if(col==='#ffffff'){c.save();c.scale(1,1);drawSticker(c,b.dataset.k,84,'#ffd6e2');c.restore()}else drawSticker(c,b.dataset.k,84,col);
+$('#stks').innerHTML=Object.entries(STK).map(([k,[n]])=>`<button data-k="${k}" aria-label="${n}" title="${n}"><img alt="" width="112" height="104"></button>`).join('');
+function stkThumbs(){$$('#stks button').forEach(b=>{const cc=document.createElement('canvas');cc.width=112;cc.height=104;const c=cc.getContext('2d');c.translate(56,52);const col=STK[b.dataset.k][1];drawSticker(c,b.dataset.k,84,col==='#ffffff'?'#ffd6e2':col);try{b.querySelector('img').src=cc.toDataURL()}catch(e){}})}stkThumbs();
+$$('#stks button').forEach(b=>{
  b.onclick=()=>{const s=Math.round(Math.min(L.W,L.H)*.18);S.items.push({t:'st',k:b.dataset.k,x:L.W/2,y:L.H/2,s,a:0,col:STK[b.dataset.k][1]});S.si=S.items.length-1;syncItem();draw();toast('Pelekat ditambah. Seret untuk alih.')}});
 $('#tAdd').onclick=async()=>{const t=$('#tTxt').value.trim();if(!t)return;S.items.push({t:'tx',txt:t,font:$('#tFont').value,x:L.W/2,y:L.H/2,s:Math.round(Math.min(L.W,L.H)*.1),a:0,col:'#ffffff'});S.si=S.items.length-1;await ensureFonts();syncItem();draw()};
 const ICOL=['#ffffff','#161616','#e8336f','#ff8fb1','#d61f26','#ffcf33','#7bc47f','#2b4d6e','#6b5bd2','#5a0f1a','#c9a77c'];
@@ -866,7 +872,7 @@ function ensureFonts(){if(!document.fonts)return Promise.resolve();return Promis
 
 
 // ---------- app shell: home, frame gallery, favourites, me
-const verTxt=()=>'Versi 4 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
+const verTxt=()=>'Versi 4.1 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
 let cardGen=1,curView='home',lastView='home';
 const FAVK='pb-fav';let FAV=[];try{FAV=JSON.parse(localStorage.getItem(FAVK)||'[]').filter(k=>infoOk(k))}catch(e){FAV=[]}
 function infoOk(key){const[c,k]=String(key).split(':');return c==='p'?!!PSTY[k]:(c==='s'||c==='g')&&!!THEMES[k]}
@@ -875,15 +881,15 @@ const CATN={s:'photostrip',p:'polaroid',g:'grid'};
 function keysOf(cat){return cat==='p'?Object.keys(PSTY).map(k=>'p:'+k):Object.keys(THEMES).map(k=>cat+':'+k)}
 function infoOf(key){const[c,k]=key.split(':');return c==='p'?{c,k,name:PSTY[k].name,col:pColOf(k)}:{c,k,name:THEMES[k].name,col:S.col[k]||THEMES[k].col}}
 function cardBg(col){return`linear-gradient(160deg,${lt(col,.45)},${dk(col,.5)})`}
-function drawCard(cvs,key,bw,bh){const{c,k}=infoOf(key);const sv=[S.theme,S.pst,S.pbg,S.copy];let Lt;
+function drawCard(im,key,bw,bh){const cvs=document.createElement('canvas');const{c,k}=infoOf(key);const sv=[S.theme,S.pst,S.pbg,S.copy];let Lt;
  try{if(c==='p'){S.pst=k;S.pbg='none';Lt=layout('pc');Lt.slots[0].pi=Object.keys(PSTY).indexOf(k)%6}else{S.theme=k;S.copy=true;Lt=layout(c==='g'?'grid':'strip3',k)}
   const r=Lt.W/Lt.H;let w=bw,h=w/r;if(h>bh){h=bh;w=h*r}const dpr=Math.min(3,(window.devicePixelRatio||1)*Z);
   cvs.width=Math.max(1,Math.round(w*dpr));cvs.height=Math.max(1,Math.round(h*dpr));cvs.style.width=w+'px';cvs.style.height=h+'px';
-  render(cvs.getContext('2d'),cvs.width/Lt.W,Lt,false,true)}finally{[S.theme,S.pst,S.pbg,S.copy]=sv}}
+  render(cvs.getContext('2d'),cvs.width/Lt.W,Lt,false,true);im.style.width=cvs.style.width;im.style.height=cvs.style.height;try{im.src=cvs.toDataURL()}catch(e){}}finally{[S.theme,S.pst,S.pbg,S.copy]=sv}}
 function setFav(b){const on=FAV.includes(b.dataset.key);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Buang dari kegemaran: ':'Tambah ke kegemaran: ')+b.dataset.nm)}
 function toggleFav(key){const i=FAV.indexOf(key);if(i<0)FAV.push(key);else FAV.splice(i,1);saveFav();$$('.fv').forEach(b=>{if(b.dataset.key===key)setFav(b)});if(curView==='fav')buildFav();toast(i<0?'Ditambah ke Kegemaran':'Dibuang dari Kegemaran')}
 function cardEl(key){const{c,name,col}=infoOf(key);const d=document.createElement('div');d.className='card';d.style.background=cardBg(col);
- const b=document.createElement('button');b.className='open';b.setAttribute('aria-label',name+', '+CATN[c]);const cvs=document.createElement('canvas');const nm=document.createElement('span');nm.className='nm';nm.textContent=name;b.append(cvs,nm);b.onclick=()=>useFrame(key);
+ const b=document.createElement('button');b.className='open';b.setAttribute('aria-label',name+', '+CATN[c]);const cvs=document.createElement('img');cvs.className='cimg';cvs.alt='';const nm=document.createElement('span');nm.className='nm';nm.textContent=name;b.append(cvs,nm);b.onclick=()=>useFrame(key);
  const f=document.createElement('button');f.className='fv';f.dataset.key=key;f.dataset.nm=name;f.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';setFav(f);f.onclick=()=>toggleFav(key);
  d.append(b,f);d._cv=cvs;d._key=key;d._g=0;return d}
 function paint(box){box.querySelectorAll('.card').forEach(d=>{if(d._g===cardGen)return;const{col}=infoOf(d._key);d.style.background=cardBg(col);const w=d.clientWidth||112,h=d.clientHeight||190;drawCard(d._cv,d._key,w*.8,(h-30)*.86);d._g=cardGen})}
@@ -919,7 +925,8 @@ const UIK='pb-ui';function syncThemeRow(){$('#mThemeV').textContent=document.doc
 try{if(localStorage.getItem(UIK)==='light')document.documentElement.dataset.theme='light'}catch(e){}
 $('#mTheme').onclick=()=>{const l=document.documentElement.dataset.theme!=='light';if(l)document.documentElement.dataset.theme='light';else delete document.documentElement.dataset.theme;try{localStorage.setItem(UIK,l?'light':'dark')}catch(e){}syncThemeRow()};
 buildModes();syncFrameFields();syncItem();fit();draw();show('home');
-ensureFonts().then(()=>{thumbsDirty=true;cardGen++;if(curView!=='ed')show(curView,true);draw();if($('#p-frm').classList.contains('on'))buildThemes()});
+document.addEventListener('contextrestored',()=>{try{filtFor=null;thumbsDirty=true;syncSlots();draw();if(curView!=='ed')show(curView,true)}catch(e){}},true);
+ensureFonts().then(()=>{stkThumbs();thumbsDirty=true;cardGen++;if(curView!=='ed')show(curView,true);draw();if($('#p-frm').classList.contains('on'))buildThemes()});
 if(document.fonts)document.fonts.ready.then(()=>{thumbsDirty=true;draw()});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
