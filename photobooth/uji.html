@@ -1099,7 +1099,7 @@ const FXS=[
 const FXFACE=['eye','slim','chin','nose','lips','blush','shadow','liner','brow','contour','hi','freck','smooth'];
 let fxCur=localStorage.getItem('pb-fx')||'asli',fxK=+(localStorage.getItem('pb-fxk')||70)/100;
 if(!FXS.some(f=>f.id===fxCur))fxCur='asli';
-let fxLM=null,fxLoading=null,fxFail=false,fxRaf=0,fxOn=false,fxFaces=[],fxPrev=[],fxLastT=-1,fxTestImg=null;
+let fxErr='',fxLM=null,fxLoading=null,fxFail=false,fxRaf=0,fxOn=false,fxFaces=[],fxPrev=[],fxLastT=-1,fxTestImg=null;
 const fxSrcC=document.createElement('canvas'),fxSrcX=fxSrcC.getContext('2d');
 const fxMaskC=document.createElement('canvas'),fxMaskX=fxMaskC.getContext('2d');
 const fxMaskB=document.createElement('canvas'),fxMaskBX=fxMaskB.getContext('2d');
@@ -1118,7 +1118,7 @@ function fxLoad(){if(fxLM||fxLoading||fxFail)return fxLoading;const st=$('#fxSt'
  fxLoading=(async()=>{let err;for(const b of bases){try{const m=await import(b+'/vision_bundle.mjs');const fs=await m.FilesetResolver.forVisionTasks(b+'/wasm');
    const mk=d=>m.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:d},runningMode:'VIDEO',numFaces:2});
    try{fxLM=await mk('GPU')}catch(e){fxLM=await mk('CPU')}st.textContent='';return fxLM}catch(e){err=e}}
-  throw err})().catch(e=>{fxFail=true;fxLoading=null;st.textContent='Efek wajah perlukan internet kali pertama. Efek warna masih boleh guna.';return null});
+  throw err})().catch(e=>{fxErr=String(e&&e.message||e);fxFail=true;fxLoading=null;st.textContent='Efek wajah perlukan internet kali pertama. Efek warna masih boleh guna.';return null});
  return fxLoading}
 // ---- WebGL
 let gl=null,glP=null,glT0=null,glT1=null,glU={};const glC=document.createElement('canvas');
@@ -1323,7 +1323,7 @@ window.__dbg=m=>{let d=document.getElementById('dbg');if(!d){d=document.createEl
 addEventListener('error',e=>__dbg('ERR '+e.message+' @'+e.lineno));addEventListener('unhandledrejection',e=>__dbg('REJ '+(e.reason&&e.reason.message||e.reason)));
 (()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.id='fxTest';i.setAttribute('aria-label','Gambar ujian');i.style.cssText='position:fixed;top:0;left:0;z-index:999;background:#fff';document.body.appendChild(i);
 i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{try{fxTestImg=im;$('#booth').classList.add('on');fxStart();__dbg('booth on '+im.naturalWidth+'x'+im.naturalHeight)}catch(e){__dbg('hook '+e.message)}};im.onerror=()=>__dbg('img err');im.src=URL.createObjectURL(f)}})();
-setInterval(()=>{const s=document.getElementById('fxSt');__dbg('st='+(s&&s.textContent)+' lm='+!!fxLM+' fail='+fxFail+' faces='+fxFaces.length+' gl='+(typeof gl!=='undefined'&&!!gl)+' on='+fxOn);const d=document.getElementById('dbg');while(d&&d.childNodes.length>4)d.removeChild(d.firstChild)},3000);
+setInterval(()=>{const s=document.getElementById('fxSt');__dbg('st='+(s&&s.textContent)+' lm='+!!fxLM+' fail='+fxFail+' faces='+fxFaces.length+' gl='+(typeof gl!=='undefined'&&!!gl)+' on='+fxOn+' err='+fxErr+' wgl='+!!document.createElement('canvas').getContext('webgl'));const d=document.getElementById('dbg');while(d&&d.childNodes.length>4)d.removeChild(d.firstChild)},3000);
 }
 </script>
 </body>
