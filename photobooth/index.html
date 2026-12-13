@@ -75,6 +75,7 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;curs
 #bInfo{color:#fff;text-align:center;padding:8px;margin:0;font-size:15px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 /* shell */
+[hidden]{display:none!important}
 .view{display:none;flex:1;min-height:0;flex-direction:column}
 .view.on{display:flex}
 .scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -98,14 +99,14 @@ body.ed #nav{display:none}
 .cnt{color:var(--mut);font-size:13px;padding:10px 16px 0;margin:0}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px 12px 18px}
 .card{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:10/17;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.card .open{position:absolute;inset:0;border:0;padding:0 0 18px;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;width:100%}
+.card .open{position:absolute;inset:0;border:0;padding:0 0 30px;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;width:100%}
 .card canvas{display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
 .card .nm{position:absolute;left:0;right:0;bottom:0;padding:14px 9px 7px;font:600 13px/1.15 Fredoka,sans-serif;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.62));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fv{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.32);border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .fv svg{width:19px;height:19px}
 .fv svg path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}
 .fv[aria-pressed=true] svg path{fill:#ff4f87;stroke:#ff4f87}
-.hrow{display:flex;gap:10px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
+.hrow{display:flex;gap:10px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:16px}
 .hrow .card{flex:none;width:112px;scroll-snap-align:start}
 .sec{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px 6px}
 .sec h3{margin:0;font-size:18px}
@@ -203,7 +204,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 <div class="view" id="vEd">
 <header>
  <button class="back" id="bBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
- <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="7" width="26" height="18" rx="4" fill="#fff"/><rect x="9" y="3" width="10" height="6" rx="2" fill="#fff"/><circle cx="15" cy="16" r="6" fill="#5a0f1a"/><circle cx="15" cy="16" r="3" fill="#fff"/><circle cx="24" cy="11" r="1.6" fill="#e8336f"/></svg>
+ <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="7" width="26" height="18" rx="4" fill="#fff"/><rect x="9" y="3" width="10" height="6" rx="2" fill="#fff"/><circle cx="15" cy="16" r="6" fill="#5b32c7"/><circle cx="15" cy="16" r="3" fill="#fff"/><circle cx="24" cy="11" r="1.6" fill="#e8336f"/></svg>
  <h1>Photobooth dan polaroid</h1>
 </header>
 <main>
@@ -875,7 +876,7 @@ function keysOf(cat){return cat==='p'?Object.keys(PSTY).map(k=>'p:'+k):Object.ke
 function infoOf(key){const[c,k]=key.split(':');return c==='p'?{c,k,name:PSTY[k].name,col:pColOf(k)}:{c,k,name:THEMES[k].name,col:S.col[k]||THEMES[k].col}}
 function cardBg(col){return`linear-gradient(160deg,${lt(col,.45)},${dk(col,.5)})`}
 function drawCard(cvs,key,bw,bh){const{c,k}=infoOf(key);const sv=[S.theme,S.pst,S.pbg,S.copy];let Lt;
- try{if(c==='p'){S.pst=k;S.pbg='none';Lt=layout('pc')}else{S.theme=k;S.copy=true;Lt=layout(c==='g'?'grid':'strip3',k)}
+ try{if(c==='p'){S.pst=k;S.pbg='none';Lt=layout('pc');Lt.slots[0].pi=Object.keys(PSTY).indexOf(k)%6}else{S.theme=k;S.copy=true;Lt=layout(c==='g'?'grid':'strip3',k)}
   const r=Lt.W/Lt.H;let w=bw,h=w/r;if(h>bh){h=bh;w=h*r}const dpr=Math.min(3,(window.devicePixelRatio||1)*Z);
   cvs.width=Math.max(1,Math.round(w*dpr));cvs.height=Math.max(1,Math.round(h*dpr));cvs.style.width=w+'px';cvs.style.height=h+'px';
   render(cvs.getContext('2d'),cvs.width/Lt.W,Lt,false,true)}finally{[S.theme,S.pst,S.pbg,S.copy]=sv}}
@@ -885,7 +886,7 @@ function cardEl(key){const{c,name,col}=infoOf(key);const d=document.createElemen
  const b=document.createElement('button');b.className='open';b.setAttribute('aria-label',name+', '+CATN[c]);const cvs=document.createElement('canvas');const nm=document.createElement('span');nm.className='nm';nm.textContent=name;b.append(cvs,nm);b.onclick=()=>useFrame(key);
  const f=document.createElement('button');f.className='fv';f.dataset.key=key;f.dataset.nm=name;f.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';setFav(f);f.onclick=()=>toggleFav(key);
  d.append(b,f);d._cv=cvs;d._key=key;d._g=0;return d}
-function paint(box){box.querySelectorAll('.card').forEach(d=>{if(d._g===cardGen)return;const{col}=infoOf(d._key);d.style.background=cardBg(col);const w=d.clientWidth||112,h=d.clientHeight||190;drawCard(d._cv,d._key,w*.8,(h-18)*.84);d._g=cardGen})}
+function paint(box){box.querySelectorAll('.card').forEach(d=>{if(d._g===cardGen)return;const{col}=infoOf(d._key);d.style.background=cardBg(col);const w=d.clientWidth||112,h=d.clientHeight||190;drawCard(d._cv,d._key,w*.8,(h-30)*.86);d._g=cardGen})}
 function fillBox(box,keys){box.innerHTML='';keys.forEach(k=>box.append(cardEl(k)))}
 let gCat='s';
 function buildGal(){$$('.ttabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===gCat));const keys=keysOf(gCat);fillBox($('#galGrid'),keys);$('#galCnt').textContent=keys.length+' frame '+CATN[gCat]+'. Tekan untuk guna, tekan hati untuk simpan.';requestAnimationFrame(()=>paint($('#galGrid')))}
