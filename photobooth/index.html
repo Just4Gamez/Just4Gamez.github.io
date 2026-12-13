@@ -52,6 +52,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;cursor:pointer}
 .sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;align-items:center;gap:8px;font-size:15px}
 .sl output{text-align:end;color:var(--mut)}
+.lbl{font-size:14px;color:var(--mut);margin:12px 0 6px}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .slot{border:2px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px;background:var(--bg)}
 .slot.sel{border-color:var(--acc)}
@@ -293,7 +294,13 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
    <label class="f" id="dTitleL">Tajuk (contoh: Special Day)<input type="text" id="dTitle" maxlength="40"></label>
    <label class="f" id="dLabelL">Label kecil<input type="text" id="dLabel" maxlength="30"></label>
    <label class="f" id="dCapL">Kapsyen<input type="text" id="dCap" maxlength="40"></label>
-   <p class="hint">Kosongkan kotak kalau tak mahu tulisan itu. Fon dan tarikh ada di tab Frame.</p>
+   <p class="hint">Kosongkan kotak kalau tak mahu tulisan itu. Tarikh ada di tab Frame.</p>
+   <label class="f">Fon tulisan<select id="dFont"><option value="">Ikut tema</option><option value="script">Skrip</option><option value="hand">Tulisan tangan</option><option value="bold">Tebal</option><option value="type">Mesin taip</option><option value="round">Bulat</option><option value="retro">Retro</option></select></label>
+   <div class="sl"><span>Saiz tulisan</span><input type="range" id="dSz" min="0.6" max="1.6" step="0.05" aria-label="Saiz tulisan frame"><output id="oSz"></output></div>
+   <div class="lbl">Ketebalan</div>
+   <div class="row" id="dTw"><button class="chip" data-tw="0">Biasa</button><button class="chip" data-tw="1">Tebal</button><button class="chip" data-tw="2">Lebih tebal</button></div>
+   <div class="lbl">Kedudukan</div>
+   <div class="row" id="dTal"><button class="chip" data-tal="">Ikut frame</button><button class="chip" data-tal="left">Kiri</button><button class="chip" data-tal="center">Tengah</button><button class="chip" data-tal="right">Kanan</button></div>
    <h3>Pelekat</h3>
    <div class="stk" id="stks"></div>
    <h3>Tambah teks</h3>
@@ -376,15 +383,20 @@ const rgba=(c,a)=>{const[r,g,b]=hex2(c);return`rgba(${r},${g},${b},${a})`};
 // ---------- fonts
 const FONTS={script:'700 {s}px "Dancing Script", cursive',hand:'600 {s}px Caveat, cursive',bold:'{s}px "Bebas Neue", Impact, sans-serif',type:'{s}px "Special Elite", "Courier New", monospace',round:'600 {s}px Fredoka, sans-serif',retro:'{s}px Pacifico, cursive'};
 const F=(k,s)=>FONTS[k].replace('{s}',Math.round(s*100)/100);
+let FT=false;
+function isUT(s){if(typeof s!=='string')return false;const T=S.title||'',Lb=S.label||'',Cp=S.cap||'';return s===T||s===Cp||s===Lb||(Lb&&s.startsWith(Lb+'  ·  '))||s===Lb+' 400'||(T.length>1&&s.length>1&&T.includes(s))}
 function txt(c,s,x,y,font,size,col,o={}){
  if(!s)return;
- c.save();c.textAlign=o.align||'center';c.textBaseline=o.base||'middle';
+ const u=FT&&isUT(s);let off=0,fw=0,al=o.align||'center';
+ if(u){size*=S.tsz||1;fw=[0,.045,.09][S.tw|0]||0;if(S.tal&&o.maxW){const mw=o.maxW,L0=al==='left'?0:al==='right'?-mw:-mw/2,R0=L0+mw;off=S.tal==='left'?L0:S.tal==='right'?R0:(L0+R0)/2;al=S.tal}}
+ c.save();c.textAlign=al;c.textBaseline=o.base||'middle';
  let sz=size;c.font=F(font,sz);
  if(o.maxW){let w=c.measureText(s).width;while(w>o.maxW&&sz>6){sz*=.94;c.font=F(font,sz);w=c.measureText(s).width}}
  if(o.rot){c.translate(x,y);c.rotate(o.rot);x=0;y=0}
+ x+=off;
  if(o.stroke){c.lineJoin='round';c.lineWidth=o.sw||sz*.14;c.strokeStyle=o.stroke;c.strokeText(s,x,y)}
  if(o.shadow){c.shadowColor=o.shadow;c.shadowOffsetX=o.sx||0;c.shadowOffsetY=o.sy||sz*.06;c.shadowBlur=0}
- c.fillStyle=col;c.fillText(s,x,y);c.restore();
+ c.fillStyle=col;c.fillText(s,x,y);if(fw){c.lineJoin='round';c.lineWidth=sz*fw;c.strokeStyle=col;c.strokeText(s,x,y)}c.restore();
 }
 
 // ---------- drawing helpers
@@ -643,10 +655,10 @@ const MODES={
 
 // ---------- state
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const S={mode:'strip3',theme:'tiket',pst:'putih',col:{},pcol:{},title:'Special Day',label:'PHOTOBOOTH',cap:'Momen indah',font:'',date:today(),showDate:true,copy:true,pbg:'#f3d6dc',q:'hi',fmt:'png',photos:[],sel:0,items:[],si:-1};
-const KEEP=['mode','theme','pst','col','pcol','title','label','cap','font','date','showDate','copy','pbg','q','fmt'];
+const S={mode:'strip3',theme:'tiket',pst:'putih',col:{},pcol:{},title:'Special Day',label:'PHOTOBOOTH',cap:'Momen indah',font:'',date:today(),showDate:true,copy:true,pbg:'#f3d6dc',q:'hi',fmt:'png',tsz:1,tw:0,tal:'',photos:[],sel:0,items:[],si:-1};
+const KEEP=['mode','theme','pst','col','pcol','title','label','cap','font','date','showDate','copy','pbg','q','fmt','tsz','tw','tal'];
 try{const sv=JSON.parse(localStorage.getItem('pb-set')||'null');if(sv)KEEP.forEach(k=>{if(sv[k]!==undefined)S[k]=sv[k]})}catch(e){}
-if(!MODES[S.mode])S.mode='strip3';if(!THEMES[S.theme])S.theme='tiket';if(!PSTY[S.pst])S.pst='putih';
+if(!MODES[S.mode])S.mode='strip3';if(!THEMES[S.theme])S.theme='tiket';if(!PSTY[S.pst])S.pst='putih';if(!['lo','hi'].includes(S.q))S.q='hi';if(!(S.tsz>=.6&&S.tsz<=1.6))S.tsz=1;if(![0,1,2].includes(S.tw))S.tw=0;if(!['','left','center','right'].includes(S.tal))S.tal='';
 const persist=()=>{try{const o={};KEEP.forEach(k=>o[k]=S[k]);localStorage.setItem('pb-set',JSON.stringify(o))}catch(e){}};
 
 const NEUTRAL={bri:0,con:0,sat:0,warm:0,fade:0,vig:0,grain:0};
@@ -712,11 +724,11 @@ function render(c,k,L,preview,demoAll){const o=opts(L);c.save();c.setTransform(k
  const drawSlot=s=>{const p=photoAt(s.pi);c.save();if(s.tf){c.translate(s.tf.cx,s.tf.cy);c.rotate(s.tf.a)}shapePath(c,s);c.save();c.clip();
   if(p){c.drawImage(processed(p,s.w*k,s.h*k),s.x,s.y,s.w,s.h)}else{c.fillStyle='#e9e4e6';c.fillRect(s.x,s.y,s.w,s.h)}
   c.restore();c.restore()};
- if(L.cat==='s'){L.panels.forEach(P=>{c.save();c.translate(P.x,0);L.T.bg(c,P.W,P.H,P.sl,o);c.restore()});L.slots.forEach(drawSlot);L.panels.forEach(P=>{c.save();c.translate(P.x,0);L.T.fg(c,P.W,P.H,P.sl,o);c.restore()})}
+ if(L.cat==='s'){FT=true;try{L.panels.forEach(P=>{c.save();c.translate(P.x,0);L.T.bg(c,P.W,P.H,P.sl,o);c.restore()})}finally{FT=false}L.slots.forEach(drawSlot);FT=true;try{L.panels.forEach(P=>{c.save();c.translate(P.x,0);L.T.fg(c,P.W,P.H,P.sl,o);c.restore()})}finally{FT=false}}
  else{const st=S.pst,col=pColOf(st);if(L.col||S.pbg!=='none'){c.fillStyle=S.pbg==='none'?'#f3d6dc':S.pbg;c.fillRect(0,0,L.W,L.H);if(L.col){c.fillStyle='rgba(255,255,255,.25)';for(let y=30;y<L.H;y+=60)for(let x=30;x<L.W;x+=60){c.beginPath();c.arc(x,y,3,0,TAU);c.fill()}}}
   const sh=L.col||S.pbg!=='none';
   L.cards.forEach((cd,i)=>{c.save();c.translate(cd.cx,cd.cy);c.rotate(cd.a);c.scale(cd.sc,cd.sc);c.translate(-cd.g.w/2,-cd.g.h/2);polBody(c,cd.g,st,col,sh);c.restore();drawSlot(L.slots[i]);
-   c.save();c.translate(cd.cx,cd.cy);c.rotate(cd.a);c.scale(cd.sc,cd.sc);c.translate(-cd.g.w/2,-cd.g.h/2);polFg(c,cd.g,st,col,o,cd.cap,cd.date);c.restore();
+   c.save();c.translate(cd.cx,cd.cy);c.rotate(cd.a);c.scale(cd.sc,cd.sc);c.translate(-cd.g.w/2,-cd.g.h/2);FT=true;try{polFg(c,cd.g,st,col,o,cd.cap,cd.date)}finally{FT=false}c.restore();
    if(L.col&&i===1)tape(c,cd.cx,cd.cy-cd.g.h*cd.sc/2,150,44,cd.a+.1,'rgba(245,230,168,.85)')})}
  if(!demoAll)S.items.forEach(it=>drawItem(c,it));
  if(preview){c.save();c.setLineDash([14,10]);c.lineWidth=5/(k/BDPR);c.strokeStyle='#e8336f';
@@ -787,9 +799,13 @@ function buildCols(){const cur=curCol().toLowerCase();$('#cols').innerHTML=SW.ma
  $$('#cols .sw').forEach(b=>b.onclick=()=>set(b.dataset.c));$('#cPick').oninput=e=>set(e.target.value);
  const PB=['none','#f3d6dc','#fff4d6','#d9e8f5','#dff0e2','#ede3ff','#2a1a1f','#ffffff'];$('#pbgs').innerHTML=PB.map(c=>`<button class="sw${c==='none'?' none':''}" ${c==='none'?'':`style="background:${c}"`} data-b="${c}" aria-label="${c==='none'?'Tiada latar, lutsinar':'Latar '+c}" aria-pressed="${S.pbg===c}"></button>`).join('');
  $$('#pbgs .sw').forEach(b=>b.onclick=()=>{S.pbg=b.dataset.b;$$('#pbgs .sw').forEach(x=>x.setAttribute('aria-pressed',x===b));relayout()})}
-function syncFrameFields(){const cat=MODES[S.mode].cat;$('#txStrip').hidden=cat!=='s';$('#txPol').hidden=cat!=='p';$('#pbgBox').hidden=cat!=='p'||S.mode==='col';$('#iTitle').value=$('#dTitle').value=S.title;$('#iLabel').value=$('#dLabel').value=S.label;$('#iCap').value=$('#dCap').value=S.cap;$('#dTitleL').hidden=$('#dLabelL').hidden=cat!=='s';$('#dCapL').hidden=cat!=='p';$('#iFont').value=S.font;$('#iDate').value=S.date;$('#dateBtn').setAttribute('aria-pressed',S.showDate)}
+function syncFrameFields(){const cat=MODES[S.mode].cat;$('#txStrip').hidden=cat!=='s';$('#txPol').hidden=cat!=='p';$('#pbgBox').hidden=cat!=='p'||S.mode==='col';$('#iTitle').value=$('#dTitle').value=S.title;$('#iLabel').value=$('#dLabel').value=S.label;$('#iCap').value=$('#dCap').value=S.cap;$('#dTitleL').hidden=$('#dLabelL').hidden=cat!=='s';$('#dCapL').hidden=cat!=='p';$('#iFont').value=$('#dFont').value=S.font;syncTxtOpt();$('#iDate').value=S.date;$('#dateBtn').setAttribute('aria-pressed',S.showDate)}
 [['iTitle','dTitle','title'],['iLabel','dLabel','label'],['iCap','dCap','cap']].forEach(([a,b2,k])=>{const h=e=>{S[k]=e.target.value;$('#'+(e.target.id===a?b2:a)).value=S[k];draw();persist()};$('#'+a).oninput=h;$('#'+b2).oninput=h});
-$('#iFont').onchange=e=>{S.font=e.target.value;ensureFonts().then(()=>{thumbsDirty=true;draw()});persist()};$('#iDate').onchange=e=>{S.date=e.target.value;draw();persist()};$('#dateBtn').onclick=()=>{S.showDate=!S.showDate;$('#dateBtn').setAttribute('aria-pressed',S.showDate);draw();persist()};
+const onFont=e=>{S.font=e.target.value;$('#iFont').value=$('#dFont').value=S.font;ensureFonts().then(()=>{thumbsDirty=true;draw()});persist()};$('#iFont').onchange=onFont;$('#dFont').onchange=onFont;
+function syncTxtOpt(){$('#dSz').value=S.tsz;$('#oSz').textContent=Math.round(S.tsz*100)+'%';$$('#dTw [data-tw]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tw===(S.tw|0)));$$('#dTal [data-tal]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tal===(S.tal||'')))}
+$('#dSz').oninput=e=>{S.tsz=+e.target.value||1;syncTxtOpt();draw();persist()};
+$$('#dTw [data-tw]').forEach(b=>b.onclick=()=>{S.tw=+b.dataset.tw;syncTxtOpt();draw();persist()});
+$$('#dTal [data-tal]').forEach(b=>b.onclick=()=>{S.tal=b.dataset.tal;syncTxtOpt();draw();persist()});$('#iDate').onchange=e=>{S.date=e.target.value;draw();persist()};$('#dateBtn').onclick=()=>{S.showDate=!S.showDate;$('#dateBtn').setAttribute('aria-pressed',S.showDate);draw();persist()};
 
 // ---------- pictures tab
 function syncSlots(){const box=$('#slots');if(!box.offsetParent&&box.childElementCount===L.np)return;box.innerHTML='';for(let i=0;i<L.np;i++){const p=S.photos[i];const d=document.createElement('div');d.className='slot'+(i===S.sel?' sel':'');const c=document.createElement('canvas');c.width=300;c.height=172;
@@ -837,7 +853,7 @@ $('#itDup').onclick=()=>{const it=curIt();if(!it)return;S.items.push({...it,x:it
 
 // ---------- save
 const QS={lo:['Biasa',1.5],hi:['Tinggi',2]};
-function syncSave(){$('#qs').innerHTML=Object.entries(QS).map(([k,[n,f]])=>`<button class="chip" data-q="${k}" aria-pressed="${S.q===k}">${n} · ${Math.round(L.W*f)} x ${Math.round(L.H*f)}</button>`).join('');$$('[data-q]').forEach(b=>b.onclick=()=>{S.q=b.dataset.q;persist();syncSave()});$$('[data-fmt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fmt===S.fmt));
+function syncSave(){$('#qs').innerHTML=Object.entries(QS).map(([k,[n,f]])=>`<button class="chip" data-q="${k}" aria-pressed="${S.q===k}">${n} · ${Math.round(L.W*f)} x ${Math.round(L.H*f)}</button>`).join('');$$('#qs [data-q]').forEach(b=>b.onclick=()=>{S.q=b.dataset.q;persist();syncSave()});$$('[data-fmt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fmt===S.fmt));
  const transparent=L.cat==='p'&&S.pbg==='none';$('#saveHint').textContent=(transparent&&S.fmt==='jpg'?'JPG tak boleh lutsinar, latar akan jadi putih. ':'')+'Simpan masuk ke telefon. Butang Kongsi buka senarai apps telefon, pilih Canva untuk terus buka gambar di Canva.'}
 $$('[data-fmt]').forEach(b=>b.onclick=()=>{S.fmt=b.dataset.fmt;persist();syncSave()});
 async function makeBlob(){await ensureFonts();const f=QS[S.q][1],c=document.createElement('canvas');c.width=Math.round(L.W*f);c.height=Math.round(L.H*f);const x=c.getContext('2d');S.photos.forEach(p=>p&&(p.cache=null));
@@ -872,7 +888,7 @@ function ensureFonts(){if(!document.fonts)return Promise.resolve();return Promis
 
 
 // ---------- app shell: home, frame gallery, favourites, me
-const verTxt=()=>'Versi 4.1 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
+const verTxt=()=>'Versi 4.2 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
 let cardGen=1,curView='home',lastView='home';
 const FAVK='pb-fav';let FAV=[];try{FAV=JSON.parse(localStorage.getItem(FAVK)||'[]').filter(k=>infoOk(k))}catch(e){FAV=[]}
 function infoOk(key){const[c,k]=String(key).split(':');return c==='p'?!!PSTY[k]:(c==='s'||c==='g')&&!!THEMES[k]}
