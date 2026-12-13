@@ -59,7 +59,7 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;curs
 .slot .row button{flex:1;min-height:40px;padding:0 6px;font-size:14px}
 .hint{color:var(--mut);font-size:14px;margin:6px 0}
 .stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
-.stk button{height:56px;border-radius:12px;border:1px solid var(--line);background:#f6f1fb;cursor:pointer;padding:4px}
+.stk button{height:56px;border-radius:12px;border:1px solid var(--line);background:#ece6f3;cursor:pointer;padding:4px}
 .stk img{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#2a2238;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;max-width:min(92vw,460px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
 #toast.on{opacity:1}
@@ -822,7 +822,7 @@ $('#eAll').onclick=()=>{const p=curPhoto();if(!p)return;let n=0;S.photos.forEach
 
 // ---------- decorations tab
 $('#stks').innerHTML=Object.entries(STK).map(([k,[n]])=>`<button data-k="${k}" aria-label="${n}" title="${n}"><img alt="" width="112" height="104"></button>`).join('');
-function stkThumbs(){$$('#stks button').forEach(b=>{const cc=document.createElement('canvas');cc.width=112;cc.height=104;const c=cc.getContext('2d');c.translate(56,52);const col=STK[b.dataset.k][1];drawSticker(c,b.dataset.k,84,col==='#ffffff'?'#ffd6e2':col);try{b.querySelector('img').src=cc.toDataURL()}catch(e){}})}stkThumbs();
+function stkThumbs(){$$('#stks button').forEach(b=>{const cc=document.createElement('canvas');cc.width=112;cc.height=104;const c=cc.getContext('2d');c.translate(56,52);c.shadowColor='rgba(40,20,60,.45)';c.shadowBlur=5;c.shadowOffsetY=1;drawSticker(c,b.dataset.k,80,STK[b.dataset.k][1]);try{b.querySelector('img').src=cc.toDataURL()}catch(e){}})}stkThumbs();
 $$('#stks button').forEach(b=>{
  b.onclick=()=>{const s=Math.round(Math.min(L.W,L.H)*.18);S.items.push({t:'st',k:b.dataset.k,x:L.W/2,y:L.H/2,s,a:0,col:STK[b.dataset.k][1]});S.si=S.items.length-1;syncItem();draw();toast('Pelekat ditambah. Seret untuk alih.')}});
 $('#tAdd').onclick=async()=>{const t=$('#tTxt').value.trim();if(!t)return;S.items.push({t:'tx',txt:t,font:$('#tFont').value,x:L.W/2,y:L.H/2,s:Math.round(Math.min(L.W,L.H)*.1),a:0,col:'#ffffff'});S.si=S.items.length-1;await ensureFonts();syncItem();draw()};
