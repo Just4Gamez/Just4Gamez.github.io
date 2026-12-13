@@ -1319,11 +1319,11 @@ ensureFonts().then(()=>{stkThumbs();thumbsDirty=true;cardGen++;if(curView!=='ed'
 if(document.fonts)document.fonts.ready.then(()=>{thumbsDirty=true;draw()});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-window.__dbg=m=>{let d=document.getElementById('dbg');if(!d){d=document.createElement('div');d.id='dbg';d.setAttribute('role','log');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:999;background:#ff0;color:#000;font:12px monospace;max-height:22vh;overflow:auto';document.body.appendChild(d)}const p=document.createElement('p');p.textContent=m;d.appendChild(p)};
+window.__dbg=m=>{let d=document.getElementById('dbg');if(!d){d=document.createElement('div');d.id='dbg';d.setAttribute('role','log');d.style.cssText='position:fixed;left:0;right:0;top:24px;z-index:999;background:#ff0;color:#000;font:11px monospace;max-height:12vh;pointer-events:none;overflow:auto';document.body.appendChild(d)}const p=document.createElement('p');p.textContent=m;d.appendChild(p)};
 addEventListener('error',e=>__dbg('ERR '+e.message+' @'+e.lineno));addEventListener('unhandledrejection',e=>__dbg('REJ '+(e.reason&&e.reason.message||e.reason)));
 (()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.id='fxTest';i.setAttribute('aria-label','Gambar ujian');i.style.cssText='position:fixed;top:0;left:0;z-index:999;background:#fff';document.body.appendChild(i);
 i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{try{fxTestImg=im;$('#booth').classList.add('on');fxStart();__dbg('booth on '+im.naturalWidth+'x'+im.naturalHeight)}catch(e){__dbg('hook '+e.message)}};im.onerror=()=>__dbg('img err');im.src=URL.createObjectURL(f)}})();
-setInterval(()=>{const s=document.getElementById('fxSt');__dbg('st='+(s&&s.textContent)+' lm='+!!fxLM+' fail='+fxFail+' faces='+fxFaces.length+' gl='+(typeof gl!=='undefined'&&!!gl)+' on='+fxOn);const d=document.getElementById('dbg');while(d&&d.childNodes.length>5)d.removeChild(d.firstChild)},3000);
+setInterval(()=>{const s=document.getElementById('fxSt');__dbg('st='+(s&&s.textContent)+' lm='+!!fxLM+' fail='+fxFail+' faces='+fxFaces.length+' gl='+(typeof gl!=='undefined'&&!!gl)+' on='+fxOn);const d=document.getElementById('dbg');while(d&&d.childNodes.length>4)d.removeChild(d.firstChild)},3000);
 }
 </script>
 </body>
