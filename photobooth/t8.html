@@ -239,7 +239,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
   <p class="d">Pilih frame, letak gambar, hias, kemudian simpan atau hantar ke Canva.</p>
   <div class="row"><button class="btn main" id="hBooth">Mod booth</button><button class="btn" id="hGal">Pilih gambar</button></div>
  </div>
- <div class="row" style="padding:0 16px"><button class="btn" data-tst="s:">T scene</button><button class="btn" data-tst="s:hd">T hd</button><button class="btn" data-tst="p:cut">T cut</button><button class="btn" data-tst="s:erase">T erase</button><button class="btn" data-tst="s:clone">T clone</button></div>
+ <div class="row" style="padding:0 16px"><button class="btn" data-tst="s:">T scene</button><button class="btn" data-tst="s:hd">T hd</button><button class="btn" data-tst="p:cut">T cut</button><button class="btn" data-tst="s:erase">T erase</button><button class="btn" data-tst="s:clone">T clone</button><button class="btn" id="tSrc">T src</button></div>
  <div class="sec"><h3>Studio edit</h3></div>
  <div class="stuRow" id="stuRow">
   <button data-st=""><span class="ic" style="--a:#8b5cf6;--b:#ec4899"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></span>Edit gambar</button>
@@ -1446,7 +1446,9 @@ function sizeSl(){return slider('Saiz berus',8,160,1,STU.bs,v=>{STU.bs=v;STU.cur
 function hardSl(){return slider('Kelembutan',0,100,1,Math.round((1-STU.hard)*100),v=>{STU.hard=1-v/100})}
 function hint(t){const p=document.createElement('p');p.className='shint';p.textContent=t;return p}
 function btn(t,on,main){const b=document.createElement('button');b.className='btn'+(main?' main':'');b.textContent=t;b.onclick=on;return b}
-function groupTabs(g,cur){const list=GROUPS[g];if(list.length<2)return null;return chips(list.map(k=>[k,TOOLS[k].label]),cur,k=>{if(k!==cur)toolOpen(k,true)},'seg')}
+function groupTabs(g,cur){const list=GROUPS[g];if(list.length<2)return null;return chips(list.map(k=>[k,TOOLS[k].label]),cur,k=>{if(k!==cur)toolSwap(k)},'seg')}
+// keep what was done in this tool before moving to the next one in the same group
+async function toolSwap(k){const t=STU.tool;if(t&&t.canUndo&&t.canUndo()){await toolOk();if(STU.tool)return;toast('Perubahan tadi sudah disimpan',2000)}toolOpen(k,true)}
 
 // ---------- tools
 const GROUPS={hd:['hd'],cut:['bg','crop','shape','lasso'],erase:['heal','eraser'],clone:['clone']};
@@ -1668,6 +1670,7 @@ function tScene(){const c=mkc(1600,1200),x=c.getContext('2d');let g=x.createLine
  const id=x.getImageData(0,660,1600,540);for(let i=0;i<id.data.length;i+=4){const n=Math.random()*60;id.data[i]=40+n*.4;id.data[i+1]=110+n;id.data[i+2]=40;id.data[i+3]=255}x.putImageData(id,0,660);
  x.fillStyle='#d22';x.beginPath();x.arc(800,600,90,0,TAU);x.fill();x.fillStyle='#f5d0a0';x.beginPath();x.arc(400,420,110,0,TAU);x.fill();x.fillStyle='#333';x.font='bold 64px sans-serif';x.fillText('VeloPix Ujian',520,160);return c}
 function tPlain(){const c=mkc(1200,1500),x=c.getContext('2d');x.fillStyle='#e9e4f2';x.fillRect(0,0,1200,1500);x.fillStyle='#b07a4f';x.beginPath();x.arc(600,700,300,0,TAU);x.fill();x.beginPath();x.arc(370,420,110,0,TAU);x.arc(830,420,110,0,TAU);x.fill();x.fillStyle='#222';x.beginPath();x.arc(500,650,30,0,TAU);x.arc(700,650,30,0,TAU);x.fill();return c}
+$('#tSrc').onclick=()=>{if(STU.tool&&STU.tool.down)STU.tool.down({x:400,y:420})};
 $$('[data-tst]').forEach(b=>b.onclick=()=>{const k=b.dataset.tst.split(':');stuOpen(k[0]==='p'?tPlain():tScene(),{tool:k[1]||null})});
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))0;
