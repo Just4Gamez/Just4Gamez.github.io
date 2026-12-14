@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><title>diag</title><pre id=o>run</pre><script type=module>
+const o=document.getElementById('o');const L=s=>o.textContent+='\n'+s;
+L('VideoEncoder '+typeof VideoEncoder+' AudioEncoder '+typeof AudioEncoder+' VideoDecoder '+typeof VideoDecoder);
+for(const c of ['avc1.42001f','avc1.640028','vp09.00.10.08','vp8','av01.0.04M.08']){try{const r=await VideoEncoder.isConfigSupported({codec:c,width:720,height:1280,bitrate:4e6});L('enc '+c+' '+r.supported)}catch(e){L('enc '+c+' err '+e.message)}}
+for(const c of ['mp4a.40.2','opus']){try{const r=await AudioEncoder.isConfigSupported({codec:c,sampleRate:48000,numberOfChannels:2,bitrate:128000});L('aenc '+c+' '+r.supported)}catch(e){L('aenc '+c+' err '+e.message)}}
+for(const c of ['avc1.42001f','vp09.00.10.08']){try{const r=await VideoDecoder.isConfigSupported({codec:c});L('dec '+c+' '+r.supported)}catch(e){L('dec err '+e.message)}}
+for(const t of ['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']){L('MR '+t+' '+MediaRecorder.isTypeSupported(t))}
+try{const t0=performance.now();const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.66.7/dist/bundles/mediabunny.min.mjs');L('mediabunny ok '+Math.round(performance.now()-t0)+'ms');L('canEncode avc '+await M.canEncodeVideo('avc')+' vp9 '+await M.canEncodeVideo('vp9')+' aac '+await M.canEncodeAudio('aac')+' opus '+await M.canEncodeAudio('opus'))}catch(e){L('mb err '+e.message)}
+L('done');
+</script>
