@@ -228,9 +228,9 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 .stuRow .ic{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,var(--a),var(--b))}
 .stuRow .ic svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:900px) and (orientation:landscape){#stu{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto minmax(0,1fr)}#sTop{grid-column:1/3}#sStage{grid-column:1;grid-row:2/4}#sTh{grid-column:2;grid-row:2}#sPanel{grid-column:2;grid-row:3;max-height:none}#sBar{grid-column:2;grid-row:3;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;padding:12px;border-top:0}#sBar button{max-width:none;flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:16px;border-radius:12px;background:#1c1924;height:54px}}
-#bInst{flex:none;display:flex;align-items:center;gap:6px;background:#fff;color:#5b32c7;border:0;border-radius:999px;min-height:36px;padding:0 14px;font:600 14px Fredoka,sans-serif;cursor:pointer}
+#bInst{flex:none;display:flex;align-items:center;gap:6px;background:var(--acc);color:#fff;border:0;border-radius:999px;min-height:40px;padding:0 14px;font:600 14px Fredoka,sans-serif;cursor:pointer}
 #bInst[hidden]{display:none}
-#bInst svg{width:18px;height:18px;fill:none;stroke:#5b32c7;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#bInst svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #iSheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 #iSheet[hidden]{display:none}
 #iSheet .ibox{background:#1a1721;color:#f3f0f8;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;max-height:90vh;overflow:auto}
@@ -243,7 +243,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 </head>
 <body>
 <section class="view on" id="vHome"><div class="scroll"><div class="wrap">
- <div class="ph"><h2>VeloPix</h2></div>
+ <div class="ph"><h2>VeloPix</h2><button id="bInst" hidden aria-label="Install VeloPix"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Install</button></div>
  <div class="hero">
   <p class="ey">VELOPIX STUDIO</p>
   <h2>Jom simpan kenangan hari ini</h2>
@@ -304,7 +304,6 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
  <button class="back" id="bBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
  <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="7" width="26" height="18" rx="4" fill="#fff"/><rect x="9" y="3" width="10" height="6" rx="2" fill="#fff"/><circle cx="15" cy="16" r="6" fill="#5b32c7"/><circle cx="15" cy="16" r="3" fill="#fff"/><circle cx="24" cy="11" r="1.6" fill="#e8336f"/></svg>
  <h1>VeloPix</h1>
- <button id="bInst" hidden aria-label="Install VeloPix"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Install</button>
 </header>
 <main>
  <section id="stage">
