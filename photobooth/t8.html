@@ -2837,7 +2837,7 @@ function ustkMainAdd(id){const u=USTK[id];if(!u)return;const s=Math.round(Math.m
  $u('uSkOk').onclick=uskSave;$u('uSkNo').onclick=uskClose;
  ustkLoad().then(()=>{ustkMainFill();try{draw()}catch(e){}});
 })();
-function uskOnPop(){const s=document.getElementById('uSk');if(s&&!s.hidden){uskClose();try{history.pushState({usk:1},'')}catch(e){}return true}return false}
+window.T16={get USK(){return USK},uskOpenBlob,uskSave,uskRun,OWN,USTK,ustkDel,ustkList,ustkUsed,ustkMainFill,get S(){return S},syncItem:()=>syncItem(),draw:()=>draw()};function uskOnPop(){const s=document.getElementById('uSk');if(s&&!s.hidden){uskClose();try{history.pushState({usk:1},'')}catch(e){}return true}return false}
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))0;
 }
