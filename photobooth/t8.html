@@ -331,6 +331,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 .onew .pl{width:46px;height:46px;border-radius:50%;background:linear-gradient(140deg,#8b5cf6,#ec4899);display:flex;align-items:center;justify-content:center;font:500 30px/1 Fredoka,sans-serif}
 .oe svg path{fill:none!important;stroke:#fff!important}
 #ownHint{margin:-2px 16px 4px;font-size:13px;color:var(--mut,#8a8496)}
+.cards .onew{width:auto}
 </style>
 </head>
 <body>
@@ -364,7 +365,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
  <div class="sec"><h3>Wallpaper telefon</h3><button data-more="w">Lihat semua</button></div><div class="hrow" id="rowW"></div>
 </div></div></section>
 <section class="view" id="vGal">
- <div class="ttabs" role="tablist"><button role="tab" data-g="s" aria-selected="true">Photostrip</button><button role="tab" data-g="p" aria-selected="false">Polaroid</button><button role="tab" data-g="g" aria-selected="false">Grid</button><button role="tab" data-g="w" aria-selected="false">Wallpaper</button></div>
+ <div class="ttabs" role="tablist"><button role="tab" data-g="s" aria-selected="true">Photostrip</button><button role="tab" data-g="p" aria-selected="false">Polaroid</button><button role="tab" data-g="g" aria-selected="false">Grid</button><button role="tab" data-g="w" aria-selected="false">Wallpaper</button><button role="tab" data-g="o" aria-selected="false">Frame saya</button></div>
  <div class="scroll"><div class="wrap"><p class="cnt" id="galCnt"></p><div class="cards" id="galGrid"></div></div></div>
 </section>
 <section class="view" id="vFav">
@@ -1344,7 +1345,7 @@ function cardEl(key){const{c,name,col}=infoOf(key);const d=document.createElemen
 function paint(box){box.querySelectorAll('.card').forEach(d=>{if(d._g===cardGen)return;const{col}=infoOf(d._key);d.style.background=cardBg(col);const w=d.clientWidth||112,h=d.clientHeight||190;drawCard(d._cv,d._key,w*.8,(h-30)*.86);d._g=cardGen})}
 function fillBox(box,keys){box.innerHTML='';keys.forEach(k=>box.append(cardEl(k)))}
 let gCat='s';
-function buildGal(){$$('.ttabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===gCat));const keys=keysOf(gCat);fillBox($('#galGrid'),keys);$('#galCnt').textContent=keys.length+' frame '+CATN[gCat]+'. Tekan untuk guna, tekan hati untuk simpan.';requestAnimationFrame(()=>paint($('#galGrid')))}
+function buildGal(){$$('.ttabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===gCat));const keys=gCat==='o'?OWN.ownKeys():keysOf(gCat);if(gCat==='o')OWN.fillInto($('#galGrid'));else fillBox($('#galGrid'),keys);$('#galCnt').textContent=gCat==='o'?(keys.length?keys.length+' frame sendiri. Tekan untuk guna, tekan pensel untuk edit.':'Belum ada frame sendiri. Tekan Frame baru untuk mula.'):keys.length+' frame '+CATN[gCat]+'. Tekan untuk guna, tekan hati untuk simpan.';requestAnimationFrame(()=>paint($('#galGrid')))}
 $$('.ttabs button').forEach(b=>b.onclick=()=>{gCat=b.dataset.g;buildGal();$('#vGal .scroll').scrollTop=0});
 function buildFav(){const ok=FAV.filter(infoOk);fillBox($('#favGrid'),ok);$('#favEmpty').hidden=ok.length>0;requestAnimationFrame(()=>paint($('#favGrid')))}
 let homeBuilt=false;
@@ -2125,10 +2126,13 @@ function reg(rec,img){const k='own_'+rec.id,s=1500/Math.max(rec.iw,rec.ih),W=Mat
   fg(c,W,H){if(!hole)hole=holed(img,rec.iw,rec.ih,rec.slots);c.drawImage(hole,0,0,W,H)}};
  O.recs[rec.id]={rec,img};return k}
 const ownKeys=()=>Object.keys(THEMES).filter(k=>THEMES[k].own).sort((a,b)=>O.recs[THEMES[b].id].rec.t-O.recs[THEMES[a].id].rec.t);
-function fillHome(){const box=$i('rowO');if(!box)return;box.innerHTML='';
+function fillInto(box){box.innerHTML='';
  const nb=document.createElement('button');nb.className='onew';nb.innerHTML='<span class="pl" aria-hidden="true">+</span><span>Frame baru</span>';nb.onclick=()=>open();box.append(nb);
  ownKeys().forEach(k=>{const key='o:'+k,d=cardEl(key),f=d.querySelector('.fv'),e=document.createElement('button');e.className='fv oe';e.setAttribute('aria-label','Edit '+THEMES[k].name);e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>';e.onclick=()=>edit(THEMES[k].id);if(f)f.replaceWith(e);else d.append(e);box.append(d)});
- const h=$i('ownHint');if(h)h.hidden=ownKeys().length>0;requestAnimationFrame(()=>paint(box))}
+ requestAnimationFrame(()=>paint(box))}
+function fillHome(){const box=$i('rowO');if(box)fillInto(box);
+ const h=$i('ownHint');if(h)h.hidden=ownKeys().length>0;
+ if(typeof gCat!=='undefined'&&gCat==='o'&&$i('galGrid'))buildGal()}
 async function loadAll(){let rs=[];try{rs=await dbAll()}catch(e){fillHome();return}
  for(const r of rs){try{reg(r,await loadImg(r.blob))}catch(e){}}fillHome();
  if(typeof OWN0==='string'&&THEMES[OWN0]&&THEMES[OWN0].own&&S.mode==='strip3'&&curView!=='ed'){S.mode='own';S.theme=OWN0;thumbsDirty=true;buildModes();syncFrameFields();relayout();if(curView==='home')buildHome()}}
@@ -2264,7 +2268,7 @@ function init(){const c=$i('oCv');c.addEventListener('pointerdown',down);c.addEv
  $$('#stuRow [data-own]').forEach(b=>b.onclick=()=>open());
  fillHome();loadAll()}
 init();
-return{O,VW,open,openBlob,edit,save,close,onPop,addSlot,setShape,delSlot,sameSize,undo,redo,togPrev,draw,geo,findHoles,fillHome,dbAll}})();
+return{O,VW,ownKeys,fillInto,open,openBlob,edit,save,close,onPop,addSlot,setShape,delSlot,sameSize,undo,redo,togPrev,draw,geo,findHoles,fillHome,dbAll}})();
 function ownOnPop(){return OWN.onPop()}window.OWN=OWN;window.TT={S,get L(){return L},THEMES,MODES,makeBlob,useFrame,relayout};
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))0;
