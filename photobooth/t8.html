@@ -1692,7 +1692,7 @@ const inApp=/FBAN|FBAV|Instagram|Line\/|; wv\)|TikTok|Bytedance|Twitter|Snapchat
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const show=()=>{b.hidden=standalone()};
 show();
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;b.dataset.p='1';b.setAttribute('aria-label','Install VeloPix P');show()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;b.dataset.p='1';show()});
 addEventListener('appinstalled',()=>{dp=null;b.hidden=true;sh.hidden=true;toast('VeloPix sudah dipasang. Buka dari skrin utama.',3200)});
 const li=s=>{const l=document.createElement('li');l.innerHTML=s;return l};
 function steps(){
@@ -1705,7 +1705,7 @@ function steps(){
  else o.append(li('Buka link dalam <b>Chrome</b> atau <b>Edge</b>.'),li('Tekan ikon install di hujung kanan bar alamat, atau tekan <b>⋮</b>.'),li('Pilih <b>Install VeloPix</b>.'));
 }
 b.onclick=async()=>{
- if(dp){const e=dp;dp=null;try{await e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted'){toast('VeloPix sedang dipasang',2600);return}}catch(_){}}
+ if(0&&dp){const e=dp;dp=null;try{await e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted'){toast('VeloPix sedang dipasang',2600);return}}catch(_){}}
  steps();sh.hidden=false;
 };
 const url=location.origin+location.pathname;
