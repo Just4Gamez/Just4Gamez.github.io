@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Photobooth dan polaroid</title>
-<meta name="claude:search" content="Apps photobooth untuk letak gambar dalam frame photostrip (jalur 2, 3, 4, berkembar, grid) dan frame polaroid (klasik, segi empat, mini, lebar, kolaj). Pilih tema seperti tiket, oval, majlis, rock, pemain muzik, filem, vintaj dan comel, tukar warna, edit gambar dengan zum, putar, penapis dan pelarasan, tambah pelekat dan teks, kemudian simpan sebagai PNG atau JPG. Rupa seperti studio photobooth dengan pratonton besar dan panel alat di bawah.">
+<title>VeloPix</title>
+<meta name="claude:search" content="VeloPix: apps photobooth untuk letak gambar dalam frame photostrip (jalur 2, 3, 4, berkembar, grid) dan frame polaroid (klasik, segi empat, mini, lebar, kolaj). Pilih tema seperti tiket, oval, majlis, rock, pemain muzik, filem, vintaj dan comel, tukar warna, edit gambar dengan zum, putar, penapis dan pelarasan, tambah pelekat dan teks, kemudian simpan sebagai PNG atau JPG. Rupa seperti studio photobooth dengan pratonton besar dan panel alat di bawah.">
 <meta name="theme-color" content="#0e0c13">
+<meta name="apple-mobile-web-app-title" content="VeloPix">
+<meta name="application-name" content="VeloPix">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -193,9 +195,9 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 </head>
 <body>
 <section class="view on" id="vHome"><div class="scroll"><div class="wrap">
- <div class="ph"><h2>Photobooth</h2></div>
+ <div class="ph"><h2>VeloPix</h2></div>
  <div class="hero">
-  <p class="ey">STUDIO PHOTOBOOTH</p>
+  <p class="ey">VELOPIX STUDIO</p>
   <h2>Jom simpan kenangan hari ini</h2>
   <p class="d">Pilih frame, letak gambar, hias, kemudian simpan atau hantar ke Canva.</p>
   <div class="row"><button class="btn main" id="hBooth">Mod booth</button><button class="btn" id="hGal">Pilih gambar</button></div>
@@ -245,7 +247,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 <header>
  <button class="back" id="bBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
  <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="7" width="26" height="18" rx="4" fill="#fff"/><rect x="9" y="3" width="10" height="6" rx="2" fill="#fff"/><circle cx="15" cy="16" r="6" fill="#5b32c7"/><circle cx="15" cy="16" r="3" fill="#fff"/><circle cx="24" cy="11" r="1.6" fill="#e8336f"/></svg>
- <h1>Photobooth dan polaroid</h1>
+ <h1>VeloPix</h1>
 </header>
 <main>
  <section id="stage">
@@ -1054,14 +1056,14 @@ async function makeBlob(){await ensureFonts();const f=QS[S.q][1]*(L.wall?.8:1),c
  if(S.fmt==='jpg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}const keep=S.si;S.si=-1;
  if(S.fmt==='jpg'){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;render(t.getContext('2d'),f,L,false);x.drawImage(t,0,0)}else render(x,f,L,false);S.si=keep;S.photos.forEach(p=>p&&(p.cache=null));
  let th='';try{const sc=Math.min(1,360/Math.max(c.width,c.height)),tc=document.createElement('canvas');tc.width=Math.max(1,Math.round(c.width*sc));tc.height=Math.max(1,Math.round(c.height*sc));const tx=tc.getContext('2d');tx.fillStyle='#ffffff';tx.fillRect(0,0,tc.width,tc.height);tx.drawImage(c,0,0,tc.width,tc.height);th=tc.toDataURL('image/jpeg',.82)}catch(e){}
- const type=S.fmt==='jpg'?'image/jpeg':'image/png';const blob=await new Promise(r=>c.toBlob(r,type,.93));const d=new Date();const name=`${L.wall?'wallpaper':'photobooth'}-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}${String(d.getSeconds()).padStart(2,'0')}.${S.fmt}`;return{blob,name,type,th}}
+ const type=S.fmt==='jpg'?'image/jpeg':'image/png';const blob=await new Promise(r=>c.toBlob(r,type,.93));const d=new Date();const name=`${L.wall?'velopix-wallpaper':'velopix'}-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}${String(d.getSeconds()).padStart(2,'0')}.${S.fmt}`;return{blob,name,type,th}}
 let DL;const isViewer=()=>!!(window.claude&&window.claude.use);
 async function getDL(){if(DL!==undefined)return DL;try{DL=await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),8000))])}catch(e){DL=null}return DL}
 $('#bSave').onclick=async()=>{const b=$('#bSave');b.disabled=true;b.textContent='Sedang menyimpan...';try{const{blob,name,type,th}=await makeBlob();if(!blob)throw 0;
  if(isViewer()){const dl=await getDL();if(!dl){DL=undefined;toast('Simpan belum tersedia di paparan ini. Cuba sekejap lagi.');return}try{await dl.save({filename:name,data:blob});albAdd(blob,type,name,th);toast('Gambar disimpan')}catch(e){const c=e&&e.code;toast(c==='declined'?'Gambar tidak disimpan':c==='host_unavailable'?'Apps ini tak dapat simpan fail. Buka halaman ini di Chrome untuk simpan.':c==='rate_limited'?'Tunggu sekejap, kemudian cuba lagi.':'Gambar tidak disimpan')}return}
  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);albAdd(blob,type,name,th);toast('Gambar disimpan ke folder Download')}
  catch(e){toast('Tak dapat simpan. Cuba kualiti Biasa.')}finally{b.disabled=false;b.textContent='Simpan gambar'}};
-$('#bShare').onclick=async()=>{try{const{blob,name,type,th}=await makeBlob();const file=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Photobooth'});albAdd(blob,type,name,th)}else toast('Kongsi tak disokong di sini. Simpan gambar dulu, kemudian muat naik di Canva.')}catch(e){if(e&&e.name==='AbortError')return;toast('Kongsi tak dapat dibuka di sini. Simpan gambar, kemudian muat naik di Canva.')}};
+$('#bShare').onclick=async()=>{try{const{blob,name,type,th}=await makeBlob();const file=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'VeloPix'});albAdd(blob,type,name,th)}else toast('Kongsi tak disokong di sini. Simpan gambar dulu, kemudian muat naik di Canva.')}catch(e){if(e&&e.name==='AbortError')return;toast('Kongsi tak dapat dibuka di sini. Simpan gambar, kemudian muat naik di Canva.')}};
 $('#bNew').onclick=()=>{S.photos=[];fillDemo();S.items=[];S.si=-1;S.sel=0;syncSlots();syncItem();draw();toast('Projek baru dimulakan')};
 
 // ---------- booth
@@ -1263,7 +1265,7 @@ function ensureFonts(){if(!document.fonts)return Promise.resolve();return Promis
 
 
 // ---------- app shell: home, frame gallery, favourites, me
-const verTxt=()=>'Versi 6 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
+const verTxt=()=>'VeloPix versi 6.1 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
 let cardGen=1,curView='home',lastView='home';
 const FAVK='pb-fav';let FAV=[];try{FAV=JSON.parse(localStorage.getItem(FAVK)||'[]').filter(k=>infoOk(k))}catch(e){FAV=[]}
 function infoOk(key){const[c,k]=String(key).split(':');return c==='p'?!!PSTY[k]:c==='w'?!!(THEMES[k]&&THEMES[k].wall):(c==='s'||c==='g')&&!!THEMES[k]&&!THEMES[k].wall}
@@ -1323,7 +1325,7 @@ function albClose(){$('#albView').classList.remove('on');albCur=null}
 $('#avClose').onclick=albClose;$('#albView').onclick=e=>{if(e.target.id==='albView')albClose()};
 $('#avSave').onclick=async()=>{const it=albCur;if(!it)return;try{if(isViewer()){const dl=await getDL();if(!dl){DL=undefined;toast('Simpan belum tersedia di paparan ini.');return}await dl.save({filename:it.name,data:it.blob});toast('Gambar disimpan');return}
  const u=URL.createObjectURL(it.blob);const a=document.createElement('a');a.href=u;a.download=it.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Gambar disimpan ke folder Download')}catch(e){toast('Gambar tidak disimpan')}};
-$('#avShare').onclick=async()=>{const it=albCur;if(!it)return;try{const f=new File([it.blob],it.name,{type:it.type});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Photobooth'});else toast('Kongsi tak disokong di sini. Tekan Simpan semula.')}catch(e){if(e&&e.name==='AbortError')return;toast('Kongsi tak dapat dibuka di sini.')}};
+$('#avShare').onclick=async()=>{const it=albCur;if(!it)return;try{const f=new File([it.blob],it.name,{type:it.type});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'VeloPix'});else toast('Kongsi tak disokong di sini. Tekan Simpan semula.')}catch(e){if(e&&e.name==='AbortError')return;toast('Kongsi tak dapat dibuka di sini.')}};
 $('#avDel').onclick=async()=>{const it=albCur;if(!it)return;if(!albDelArm){albDelArm=1;$('#avDel').textContent='Ya, padam';toast('Tekan Ya, padam sekali lagi untuk buang gambar ini');return}try{await albTx('readwrite',st=>st.delete(it.id));albClose();await buildAlb();albHome();toast('Gambar dipadam dari album')}catch(e){toast('Tak dapat padam')}};
 $('#albBack').onclick=()=>show('me');$('#mAlb').onclick=()=>show('alb');$('#albMore').onclick=()=>show('alb');
 $$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));

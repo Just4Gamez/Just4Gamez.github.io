@@ -1,6 +1,6 @@
 {
- "name": "Photobooth dan polaroid",
- "short_name": "Photobooth",
+ "name": "VeloPix",
+ "short_name": "VeloPix",
  "description": "Letak gambar dalam frame photostrip dan polaroid, edit dan simpan.",
  "lang": "ms",
  "start_url": "./",
