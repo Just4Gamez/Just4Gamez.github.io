@@ -240,13 +240,13 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 #vpInstSheet .btn{min-height:48px;background:#211e29;border-color:#2f2a3a;color:#f3f0f8}
 #vpInstSheet .btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
 /* video editor */
-#vid{position:fixed;inset:0;z-index:31;background:#0d0c11;color:#f3f0f8;display:flex;flex-direction:column;color-scheme:dark}
-#vid[hidden]{display:none!important}
+#vidEd{position:fixed;inset:0;z-index:31;background:#0d0c11;color:#f3f0f8;display:flex;flex-direction:column;color-scheme:dark}
+#vidEd[hidden]{display:none!important}
 #vTop{flex:none;display:flex;align-items:center;gap:4px;padding:6px 8px;background:#141219;border-bottom:1px solid #26222f}
 #vTop b{flex:1;font:600 17px Fredoka,sans-serif;padding-left:4px}
-#vid .btn{background:#211e29;border-color:#2f2a3a;color:#f3f0f8}
-#vid .btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
-#vid .btn:disabled{opacity:.4}
+#vidEd .btn{background:#211e29;border-color:#2f2a3a;color:#f3f0f8}
+#vidEd .btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
+#vidEd .btn:disabled{opacity:.4}
 #vSave{min-height:40px;border-radius:20px;padding:0 18px}
 #vStage{flex:1;min-height:120px;position:relative;overflow:hidden;background:#060509}
 #vCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -548,7 +548,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 </div>
 <div id="vpInstSheet" hidden role="dialog" aria-modal="true" aria-labelledby="vpInstTitle"><div class="ibox"><h3 id="vpInstTitle">Install VeloPix</h3><p class="ihint" id="vpInstWhere"></p><ol id="vpInstSteps"></ol>
  <button class="btn main" id="vpInstCopy">Salin link VeloPix</button><button class="btn" id="vpInstClose">Tutup</button></div></div>
-<div id="vid" hidden>
+<div id="vidEd" hidden>
  <div id="vTop">
   <button class="sib" id="vX" aria-label="Tutup edit video"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <b id="vTitle">Edit video</b>
@@ -2010,8 +2010,8 @@ async function audioPass(MB,aSrc,prog){const SR=48000,TT=total()||1;let done=0;
 async function dl(){if(!V.out)return;const a=document.createElement('a');a.href=URL.createObjectURL(V.out.blob);a.download=V.out.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Video sedang disimpan ke telefon',2400)}
 async function share(){if(!V.out)return;try{await navigator.share({files:[new File([V.out.blob],V.out.name,{type:V.out.mime})],title:'VeloPix'})}catch(e){if(e&&e.name!=='AbortError')toast('Tak boleh kongsi, cuba Simpan ke telefon',2600)}}
 // ---------- open / close
-function open(mode){if(V.open)return;V.open=true;$i('vid').hidden=false;document.body.classList.add('stu');try{history.pushState({vid:1},'')}catch(e){}V.afterLoad=mode==='conv'?()=>{openEx()}:null;syncUI();setPlayIc();requestAnimationFrame(()=>{layoutTl();draw()});if(!window.__noPick)$i('vFile').click()}
-function hide(){pause();V.open=false;$i('vid').hidden=true;document.body.classList.remove('stu');for(const s of V.srcs){try{s.el.pause();s.el.removeAttribute('src');s.el.load();s.el.remove()}catch(_){}URL.revokeObjectURL(s.url);if(s.inp)try{s.inp.dispose&&s.inp.dispose()}catch(_){}}
+function open(mode){if(V.open)return;V.open=true;$i('vidEd').hidden=false;document.body.classList.add('stu');try{history.pushState({vid:1},'')}catch(e){}V.afterLoad=mode==='conv'?()=>{openEx()}:null;syncUI();setPlayIc();requestAnimationFrame(()=>{layoutTl();draw()});if(!window.__noPick)$i('vFile').click()}
+function hide(){pause();V.open=false;$i('vidEd').hidden=true;document.body.classList.remove('stu');for(const s of V.srcs){try{s.el.pause();s.el.removeAttribute('src');s.el.load();s.el.remove()}catch(_){}URL.revokeObjectURL(s.url);if(s.inp)try{s.inp.dispose&&s.inp.dispose()}catch(_){}}
  V.srcs=[];V.clips=[];V.ovs=[];V.hist=[];V.fut=[];V.sel=null;V.t=0;V.changed=false;V.saved=false;V.out=null;V.ratio='asal';V.fit='contain';V.vol=1;V.mute=false;V.panel='';for(const id of['vEx','vDone','vAsk','vTxt'])$i(id).hidden=true}
 function close(){if(V.busy&&!$i('vEx').hidden){toast('Tunggu sampai siap atau tekan Batal',2200);return}if(V.changed&&!V.saved&&V.clips.length){$i('vAsk').hidden=false;return}V.closing=true;history.back()}
 function onPop(){if(!V.open)return false;if(V.closing){V.closing=false;hide();return true}const back=()=>{try{history.pushState({vid:1},'')}catch(e){}};
@@ -2053,8 +2053,8 @@ async function gen(label,w,h,dur,hue,freq,fmt){const MB=await import('./lib/medi
  const SR=48000,n=Math.round(dur*SR),ab=new AudioBuffer({length:n,numberOfChannels:2,sampleRate:SR});for(let ch=0;ch<2;ch++){const d=ab.getChannelData(ch);for(let i=0;i<n;i++)d[i]=.3*Math.sin(2*Math.PI*freq*i/SR)}await as.add(ab);as.close();
  const F=Math.round(dur*30);for(let i=0;i<F;i++){const tt=i/30;x.fillStyle='hsl('+hue+',70%,'+(30+20*tt/dur)+'%)';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold '+(h/5)+'px sans-serif';x.textAlign='center';x.fillText(label+' '+tt.toFixed(1),w/2,h/2);x.fillRect((tt/dur)*w-5,h-20,10,20);await vs.add(tt,1/30)}
  await o.finalize();return new File([t.buffer],label+'.'+fmt,{type:fmt==='webm'?'video/webm':'video/mp4'})}
-document.getElementById('tGen').onclick=async()=>{try{window.__noPick=1;document.querySelector('#stuRow [data-vid="edit"]').click();log('opened '+!document.getElementById('vid').hidden);
- const a=await gen('A',640,360,4,0,440,'webm');const b=await gen('B',360,640,3,220,880,'mp4');log('gen '+a.size+' '+b.size);window.__files=[a,b];await VID.addFiles([a,b]);log('clips '+VID.V.clips.length+' total '+VID.total().toFixed(3));const dbg=()=>{const v=document.getElementById('vid'),r=v.getBoundingClientRect();log('vid hidden='+v.hidden+' open='+VID.V.open+' disp='+getComputedStyle(v).display+' rect='+[r.x,r.y,r.width,r.height].map(Math.round)+' parent='+v.parentElement.tagName+'#'+v.parentElement.id+'.'+v.parentElement.className+' hist='+JSON.stringify(history.state))};dbg();setTimeout(dbg,1500)}catch(e){log('GENERR '+e.stack)}};
+document.getElementById('tGen').onclick=async()=>{try{window.__noPick=1;document.querySelector('#stuRow [data-vid="edit"]').click();log('opened '+!document.getElementById('vidEd').hidden);
+ const a=await gen('A',640,360,4,0,440,'webm');const b=await gen('B',360,640,3,220,880,'mp4');log('gen '+a.size+' '+b.size);window.__files=[a,b];await VID.addFiles([a,b]);log('clips '+VID.V.clips.length+' total '+VID.total().toFixed(3));const dbg=()=>{const v=document.getElementById('vidEd'),r=v.getBoundingClientRect();log('vid hidden='+v.hidden+' open='+VID.V.open+' disp='+getComputedStyle(v).display+' rect='+[r.x,r.y,r.width,r.height].map(Math.round)+' parent='+v.parentElement.tagName+'#'+v.parentElement.id+'.'+v.parentElement.className+' hist='+JSON.stringify(history.state))};dbg();setTimeout(dbg,1500)}catch(e){log('GENERR '+e.stack)}};
 const sk=t=>{document.getElementById('vTl').scrollLeft=t*VID.V.pps;setTimeout(()=>log('t='+VID.V.t.toFixed(3)),200)};
 document.getElementById('tSeek1').onclick=()=>sk(1.5);document.getElementById('tSeek3').onclick=()=>sk(3);
 document.getElementById('tHide').onclick=()=>{P.style.display='none';setTimeout(()=>P.style.display='',15000)};
