@@ -1559,6 +1559,13 @@ TOOLS.lasso={label:'Bebas',title:'Cut',make(){const W=STU.W;let pts=[],closed=fa
    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;pts.forEach(q=>{x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x);y1=Math.max(y1,q.y)});x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(W.width,Math.ceil(x1));y1=Math.min(W.height,Math.ceil(y1));if(x1-x0<4||y1-y0<4){toast('Kawasan terlalu kecil.');return false}
    const n=mkc(x1-x0,y1-y0),x=n.getContext('2d');x.save();path(x,q=>({x:q.x-x0,y:q.y-y0}));x.clip();x.drawImage(W,-x0,-y0);x.restore();return n}}}};
 
+// run the fill in a background worker so the screen stays alive; fall back to the main thread
+let stWk=null;function stInpaint(d,w,h,mk,seed){return new Promise(res=>{const sync=()=>{SX.inpaint(d,w,h,mk,seed);res()};
+ try{if(!stWk){const src='const SX={};SX.inpaint='+SX.inpaint.toString()+';onmessage=e=>{const m=e.data;SX.inpaint(m.d,m.w,m.h,m.mk,m.seed);postMessage(m.d,[m.d.buffer])}';stWk=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}}catch(_){stWk=null}
+ if(!stWk){setTimeout(sync,30);return}
+ const buf=new Uint8ClampedArray(d);const done=e=>{stWk.onmessage=stWk.onerror=null;d.set(e.data);res()};
+ stWk.onmessage=done;stWk.onerror=ev=>{ev.preventDefault&&ev.preventDefault();stWk.onmessage=stWk.onerror=null;try{stWk.terminate()}catch(_){}stWk=null;sync()};
+ try{stWk.postMessage({d:buf,w,h,mk,seed},[buf.buffer])}catch(_){stWk.onmessage=stWk.onerror=null;sync()}})}
 // ---- remove object (heal)
 TOOLS.heal={label:'Hilangkan objek',title:'Erase',make(){let T=dup(STU.W);const M=mkc(T.width,T.height),mx=M.getContext('2d');let last=null,box=null,mode='paint';const st=stack(()=>T,c=>{freeC(T);T=c});
  function grow(p,r){if(!box)box={x0:p.x-r,y0:p.y-r,x1:p.x+r,y1:p.y+r};else{box.x0=Math.min(box.x0,p.x-r);box.y0=Math.min(box.y0,p.y-r);box.x1=Math.max(box.x1,p.x+r);box.y1=Math.max(box.y1,p.y+r)}}
@@ -1571,7 +1578,7 @@ TOOLS.heal={label:'Hilangkan objek',title:'Erase',make(){let T=dup(STU.W);const 
    const mc=mkc(sw,sh),mcx=mc.getContext('2d',{willReadFrequently:true});mcx.drawImage(M,rx,ry,rw,rh,0,0,sw,sh);const md=mcx.getImageData(0,0,sw,sh).data;let mk=new Uint8Array(sw*sh);for(let i=0;i<mk.length;i++)mk[i]=md[i*4+3]>20?1:0;
    // grow the mask by a pixel or two to cover soft edges of the object
    const gr=Math.max(1,Math.round(2*f));for(let g=0;g<gr;g++){const n=mk.slice();for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const i=y*sw+x;if(mk[i])continue;if((x>0&&mk[i-1])||(x<sw-1&&mk[i+1])||(y>0&&mk[i-sw])||(y<sh-1&&mk[i+sw]))n[i]=1}mk=n}
-   SX.inpaint(id.data,sw,sh,mk,(Math.random()*1e9)|0);
+   await stInpaint(id.data,sw,sh,mk,(Math.random()*1e9)|0);
    sx.putImageData(id,0,0);
    // put the fill back, soft at the edge
    st.push();const big=mkc(rw,rh),bx=big.getContext('2d');bx.imageSmoothingQuality='high';bx.drawImage(sc,0,0,rw,rh);
