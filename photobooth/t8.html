@@ -1283,14 +1283,14 @@ SX.inpaint=(d,w,h,mk,seed)=>{let rs=(seed>>>0)||7;const rnd=()=>{rs^=rs<<13;rs>>
    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!dist[i])continue;let v=dist[i];if(x>0)v=Math.min(v,dist[i-1]+1);if(y>0){v=Math.min(v,dist[i-w]+1);if(x>0)v=Math.min(v,dist[i-w-1]+1);if(x<w-1)v=Math.min(v,dist[i-w+1]+1)}dist[i]=v}
    for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;if(!dist[i])continue;let v=dist[i];if(x<w-1)v=Math.min(v,dist[i+1]+1);if(y<h-1){v=Math.min(v,dist[i+w]+1);if(x<w-1)v=Math.min(v,dist[i+w+1]+1);if(x>0)v=Math.min(v,dist[i+w-1]+1)}dist[i]=v;if(v>thick)thick=v}}
   // build the pyramid (known pixels averaged; a coarse pixel is a hole if any child is)
-  const pyr=[{w,h,C,M}];while(true){const t=pyr[pyr.length-1];const tk=thick/Math.pow(2,pyr.length-1);if(tk<=2.5||Math.min(t.w,t.h)<2*(P+6))break;
+  const pyr=[{w,h,C,M}];while(true){const t=pyr[pyr.length-1];const tk=thick/Math.pow(2,pyr.length-1);if(tk<=5||Math.min(t.w,t.h)<2*(P+6))break;
    const W2=t.w>>1,H2=t.h>>1,N2=W2*H2,C2=[new Float32Array(N2),new Float32Array(N2),new Float32Array(N2)],M2=new Uint8Array(N2);
    for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){const o=y*W2+x;let s0=0,s1=0,s2=0,k=0,hole=0;for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const i=(2*y+dy)*t.w+2*x+dx;if(t.M[i]){hole=1;continue}s0+=t.C[0][i];s1+=t.C[1][i];s2+=t.C[2][i];k++}
     M2[o]=hole;if(k){C2[0][o]=s0/k;C2[1][o]=s1/k;C2[2][o]=s2/k}}
    // keep this level only if enough whole patches stay outside the hole to copy from
    {const I2=new Int32Array((W2+1)*(H2+1));for(let y=0;y<H2;y++){let row=0;for(let x=0;x<W2;x++){row+=M2[y*W2+x];I2[(y+1)*(W2+1)+x+1]=I2[y*(W2+1)+x+1]+row}}
     let ns=0;for(let y=R;y<H2-R;y++)for(let x=R;x<W2-R;x++){const x0=x-R,y0=y-R;if(I2[(y0+P)*(W2+1)+x0+P]-I2[y0*(W2+1)+x0+P]-I2[(y0+P)*(W2+1)+x0]+I2[y0*(W2+1)+x0]===0)ns++}
-    if(ns<60)break}
+    let nh2=0;for(let i=0;i<N2;i++)nh2+=M2[i];if(ns<Math.max(150,nh2*1.5))break}
    pyr.push({w:W2,h:H2,C:C2,M:M2})}
   let prevNN=null,prevW=0,prevH=0;
   for(let L=pyr.length-1;L>=0;L--){const lv=pyr[L],W=lv.w,H=lv.h,N=W*H,Cl=lv.C,Ml=lv.M;
@@ -1299,19 +1299,32 @@ SX.inpaint=(d,w,h,mk,seed)=>{let rs=(seed>>>0)||7;const rnd=()=>{rs^=rs<<13;rs>>
    const holeIn=(cx,cy)=>{const x0=cx-R,y0=cy-R;return I[(y0+P)*(W+1)+x0+P]-I[y0*(W+1)+x0+P]-I[(y0+P)*(W+1)+x0]+I[y0*(W+1)+x0]};
    const src=[];const ok=new Uint8Array(N);for(let y=R;y<H-R;y++)for(let x=R;x<W-R;x++)if(holeIn(x,y)===0){ok[y*W+x]=1;src.push(y*W+x)}
    const tgt=[];for(let y=R;y<H-R;y++)for(let x=R;x<W-R;x++)if(holeIn(x,y)>0)tgt.push(y*W+x);
+   // confidence: known pixels 1, hole pixels fade with distance from the edge
+   const cf=new Float32Array(N);{const dd=new Int32Array(N);for(let i=0;i<N;i++)dd[i]=Ml[i]?1e6:0;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!dd[i])continue;let v=dd[i];if(x>0)v=Math.min(v,dd[i-1]+1);if(y>0)v=Math.min(v,dd[i-W]+1);dd[i]=v}
+    for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;if(!dd[i])continue;let v=dd[i];if(x<W-1)v=Math.min(v,dd[i+1]+1);if(y<H-1)v=Math.min(v,dd[i+W]+1);dd[i]=v}
+    for(let i=0;i<N;i++)cf[i]=Ml[i]?Math.pow(1.3,-Math.min(dd[i],60)):1}
+   const pc=new Float32Array(N);for(const t of tgt){const tx=t%W,ty=(t-tx)/W;let s=0;for(let dy=-R;dy<=R;dy++){const a=(ty+dy)*W+tx-R;for(let dx=0;dx<P;dx++)s+=cf[a+dx]}pc[t]=s/(P*P)}
    if(!src.length||!tgt.length){// nothing to copy from: smooth fill only
     for(let it=0;it<200;it++)for(let i=0;i<N;i++)if(Ml[i]){const x=i%W,y=(i-x)/W;let s0=0,s1=0,s2=0,k=0;const add=j=>{s0+=Cl[0][j];s1+=Cl[1][j];s2+=Cl[2][j];k++};if(x>0)add(i-1);if(x<W-1)add(i+1);if(y>0)add(i-W);if(y<H-1)add(i+W);Cl[0][i]=s0/k;Cl[1][i]=s1/k;Cl[2][i]=s2/k}
     prevNN=null;if(L>0){const up=pyr[L-1];for(let i=0;i<up.w*up.h;i++)if(up.M[i]){const x=Math.min(W-1,(i%up.w)>>1),y=Math.min(H-1,((i/up.w)|0)>>1);for(let c=0;c<3;c++)up.C[c][i]=Cl[c][y*W+x]}}continue}
    const nn=new Int32Array(N).fill(-1),nd=new Float32Array(N);
-   const cost=(t,s,lim)=>{let e=0;const tx=t%W,ty=(t-tx)/W,sx=s%W,sy=(s-sx)/W;for(let dy=-R;dy<=R;dy++){const a=(ty+dy)*W+tx-R,b=(sy+dy)*W+sx-R;for(let dx=0;dx<P;dx++){const i=a+dx,j=b+dx;const wt=Ml[i]?1:2;const r=Cl[0][i]-Cl[0][j],g=Cl[1][i]-Cl[1][j],bl=Cl[2][i]-Cl[2][j];e+=wt*(r*r+g*g+bl*bl)}if(e>=lim)return e}return e};
+   const cost=(t,s,lim)=>{let e=0;const tx=t%W,ty=(t-tx)/W,sx=s%W,sy=(s-sx)/W;for(let dy=-R;dy<=R;dy++){const a=(ty+dy)*W+tx-R,b=(sy+dy)*W+sx-R;for(let dx=0;dx<P;dx++){const i=a+dx,j=b+dx;const wt=Ml[i]?1:4;const r=Cl[0][i]-Cl[0][j],g=Cl[1][i]-Cl[1][j],bl=Cl[2][i]-Cl[2][j];e+=wt*(r*r+g*g+bl*bl)}if(e>=lim)return e}return e};
    const randSrc=()=>src[(rnd()*src.length)|0];
    // first estimate of the hole colours
    if(L===pyr.length-1||!prevNN){if(L===pyr.length-1){// onion peel from the edge inwards
-    const kn=new Uint8Array(N);for(let i=0;i<N;i++)kn[i]=Ml[i]?0:1;let left=0;for(let i=0;i<N;i++)if(!kn[i])left++;
-    while(left){const fr=[];for(let i=0;i<N;i++)if(!kn[i]){const x=i%W,y=(i-x)/W;if((x>0&&kn[i-1])||(x<W-1&&kn[i+1])||(y>0&&kn[i-W])||(y<H-1&&kn[i+W]))fr.push(i)}if(!fr.length)break;
-     const v=fr.map(i=>{const x=i%W,y=(i-x)/W;let s0=0,s1=0,s2=0,k=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(!kn[j])continue;s0+=Cl[0][j];s1+=Cl[1][j];s2+=Cl[2][j];k++}return[s0/k,s1/k,s2/k]});
-     fr.forEach((i,f)=>{Cl[0][i]=v[f][0];Cl[1][i]=v[f][1];Cl[2][i]=v[f][2];kn[i]=1;left--})}
-    for(let it=0;it<150;it++)for(let i=0;i<N;i++)if(Ml[i]){const x=i%W,y=(i-x)/W;let s0=0,s1=0,s2=0,k=0;const add=j=>{s0+=Cl[0][j];s1+=Cl[1][j];s2+=Cl[2][j];k++};if(x>0)add(i-1);if(x<W-1)add(i+1);if(y>0)add(i-W);if(y<H-1)add(i+W);Cl[0][i]=s0/k;Cl[1][i]=s1/k;Cl[2][i]=s2/k}
+     // fill patch by patch from the edge in, strongest lines first (keeps horizons and edges straight)
+     const kn=new Uint8Array(N),cq=new Float32Array(N);let left=0;for(let i=0;i<N;i++){if(Ml[i])left++;else{kn[i]=1;cq[i]=1}}
+     const lu=i=>.3*Cl[0][i]+.59*Cl[1][i]+.11*Cl[2][i];let guard=0;
+     while(left>0&&guard++<N){let bp=-1,bv=-1,bcx=0,bcy=0,bconf=0;
+      for(let i=0;i<N;i++){if(kn[i])continue;const x=i%W,y=(i-x)/W;if(!((x>0&&kn[i-1])||(x<W-1&&kn[i+1])||(y>0&&kn[i-W])||(y<H-1&&kn[i+W])))continue;
+       const cx=Math.min(W-1-R,Math.max(R,x)),cy=Math.min(H-1-R,Math.max(R,y));let cs=0;for(let dy=-R;dy<=R;dy++){const a=(cy+dy)*W+cx-R;for(let dx=0;dx<P;dx++)cs+=cq[a+dx]}cs/=P*P;
+       const nx=(x<W-1?kn[i+1]:0)-(x>0?kn[i-1]:0),ny=(y<H-1?kn[i+W]:0)-(y>0?kn[i-W]:0),nl=Math.hypot(nx,ny)||1;let gx=0,gy=0,gm=0;
+       for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<1||yy<1||xx>=W-1||yy>=H-1)continue;const j=yy*W+xx;if(!kn[j]||!kn[j-1]||!kn[j+1]||!kn[j-W]||!kn[j+W])continue;const a=(lu(j+1)-lu(j-1))/2,b=(lu(j+W)-lu(j-W))/2,m=a*a+b*b;if(m>gm){gm=m;gx=a;gy=b}}
+       const dt=Math.abs(-gy*nx+gx*ny)/(nl*255)+.001,pr=cs*dt;if(pr>bv){bv=pr;bp=i;bcx=cx;bcy=cy;bconf=cs}}
+      if(bp<0)break;
+      let bs=-1,bc=1e30;for(const s of src){const sx=s%W,sy=(s-sx)/W;let e=0;for(let dy=-R;dy<=R&&e<bc;dy++){const a=(bcy+dy)*W+bcx-R,b=(sy+dy)*W+sx-R;for(let dx=0;dx<P;dx++){const i=a+dx;if(!kn[i])continue;const j=b+dx,r=Cl[0][i]-Cl[0][j],g=Cl[1][i]-Cl[1][j],q=Cl[2][i]-Cl[2][j];e+=r*r+g*g+q*q}}if(e<bc){bc=e;bs=s}}
+      const sx=bs%W,sy=(bs-sx)/W;for(let dy=-R;dy<=R;dy++){const a=(bcy+dy)*W+bcx-R,b=(sy+dy)*W+sx-R;for(let dx=0;dx<P;dx++){const i=a+dx;if(kn[i])continue;const j=b+dx;Cl[0][i]=Cl[0][j];Cl[1][i]=Cl[1][j];Cl[2][i]=Cl[2][j];kn[i]=1;cq[i]=bconf;left--}}}
     }for(const t of tgt){const s=randSrc();nn[t]=s;nd[t]=cost(t,s,1e30)}
    }else{// grow the coarser match field
     for(const t of tgt){const tx=t%W,ty=(t-tx)/W;let best=-1,bc=1e30;
@@ -1319,7 +1332,7 @@ SX.inpaint=(d,w,h,mk,seed)=>{let rs=(seed>>>0)||7;const rnd=()=>{rs^=rs<<13;rs>>
       const sx=2*(ps%prevW)+(tx-2*px),sy=2*((ps/prevW)|0)+(ty-2*py);if(sx<R||sy<R||sx>=W-R||sy>=H-R)continue;const s=sy*W+sx;if(!ok[s])continue;const c=cost(t,s,bc);if(c<bc){bc=c;best=s}}
      if(best<0){best=randSrc();bc=cost(t,best,1e30)}nn[t]=best;nd[t]=bc}
    }
-   const its=L===pyr.length-1?7:L===0?3:5;
+   const its=L===0?3:L===1?5:12;
    const accW=new Float32Array(N),acc=[new Float32Array(N),new Float32Array(N),new Float32Array(N)];
    for(let it=0;it<its;it++){
     // patch match: propagate, random search
@@ -1334,7 +1347,7 @@ SX.inpaint=(d,w,h,mk,seed)=>{let rs=(seed>>>0)||7;const rnd=()=>{rs^=rs<<13;rs>>
     // vote
     const ds=Array.from(tgt,t=>nd[t]).sort((a,b)=>a-b);const s2=Math.max(1,ds[Math.floor(ds.length*.75)]);
     accW.fill(0);acc[0].fill(0);acc[1].fill(0);acc[2].fill(0);
-    for(const t of tgt){const s=nn[t],wt=Math.exp(-nd[t]/s2)+1e-6;const tx=t%W,ty=(t-tx)/W,sx=s%W,sy=(s-sx)/W;
+    for(const t of tgt){const s=nn[t],wt=(Math.exp(-nd[t]/s2)+1e-6)*pc[t];const tx=t%W,ty=(t-tx)/W,sx=s%W,sy=(s-sx)/W;
      for(let dy=-R;dy<=R;dy++){const a=(ty+dy)*W+tx-R,b=(sy+dy)*W+sx-R;for(let dx=0;dx<P;dx++){const i=a+dx;if(!Ml[i])continue;const j=b+dx;acc[0][i]+=wt*Cl[0][j];acc[1][i]+=wt*Cl[1][j];acc[2][i]+=wt*Cl[2][j];accW[i]+=wt}}}
     for(let i=0;i<N;i++)if(Ml[i]&&accW[i]>0){Cl[0][i]=acc[0][i]/accW[i];Cl[1][i]=acc[1][i]/accW[i];Cl[2][i]=acc[2][i]/accW[i]}
     for(const t of tgt)nd[t]=cost(t,nn[t],1e30)}
