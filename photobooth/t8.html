@@ -2242,9 +2242,9 @@ function down(e){if(!O.img)return;try{e.target.setPointerCapture(e.pointerId)}ca
 function move(e){if(!PT.has(e.pointerId))return;const p=pos(e);PT.set(e.pointerId,p);if(!drag)return;
  if(drag.k==='pinch'){if(PT.size<2)return;const[a,b]=[...PT.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};zoomAt(drag.z0*d/drag.d0,drag.m.x,drag.m.y);VW.px+=m.x-drag.m.x;VW.py+=m.y-drag.m.y;drag.m=m;drag.z0=VW.z;drag.d0=d||1;clampPan();draw();return}
  const G=geo(),dx=(p.x-drag.p0.x)/G.w,dy=(p.y-drag.p0.y)/G.h;
- if(drag.k==='mv'){const s=O.slots[O.sel],s0=drag.s0;s.x=clamp(s0.x+dx,-s.w*.4,1-s.w*.6);s.y=clamp(s0.y+dy,-s.h*.4,1-s.h*.6)}
+ if(drag.k==='mv'){const s=O.slots[O.sel],s0=drag.s0;s.x=clamp(s0.x+dx,Math.min(0,1-s.w),Math.max(0,1-s.w));s.y=clamp(s0.y+dy,Math.min(0,1-s.h),Math.max(0,1-s.h))}
  else if(drag.k==='rs'){const s0=drag.s0,s=O.slots[O.sel],ci=drag.ci,mw=.03,mh=.03*O.iw/O.ih;let x0=s0.x,y0=s0.y,x1=s0.x+s0.w,y1=s0.y+s0.h;
-  if(ci===0||ci===3)x0=Math.min(x0+dx,x1-mw);else x1=Math.max(x1+dx,x0+mw);if(ci===0||ci===1)y0=Math.min(y0+dy,y1-mh);else y1=Math.max(y1+dy,y0+mh);
+  if(ci===0||ci===3)x0=clamp(x0+dx,Math.min(0,x0),x1-mw);else x1=clamp(x1+dx,x0+mw,Math.max(1,x1));if(ci===0||ci===1)y0=clamp(y0+dy,Math.min(0,y0),y1-mh);else y1=clamp(y1+dy,y0+mh,Math.max(1,y1));
   s.x=x0;s.y=y0;s.w=x1-x0;s.h=y1-y0}
  else if(drag.k==='pan'){if(Math.hypot(p.x-drag.p0.x,p.y-drag.p0.y)>6)drag.tap=false;if(!drag.tap){VW.px=drag.px+(p.x-drag.p0.x);VW.py=drag.py+(p.y-drag.p0.y);clampPan()}}
  draw()}
@@ -2272,7 +2272,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.tes
 </script>
 <script>// ---------- TEST ONLY (own frames)
 (()=>{const P=document.createElement('div');P.id='TP';P.style.cssText='position:fixed;left:0;width:60%;top:58px;z-index:99;background:rgba(255,255,238,.88);color:#000;font:10px monospace;max-height:40vh;overflow:auto;padding:4px';
-P.innerHTML='<button id="tA">OGEN</button> <button id="tB">OGENT</button> <button id="tI">INFO</button> <button id="tV">VER</button> <button id="tH">hide</button> <button id="tC">clr</button><pre id="tLog" style="white-space:pre-wrap;margin:2px 0"></pre><div id="tTh"></div>';document.body.appendChild(P);
+P.innerHTML='<button id="tA">OGEN</button> <button id="tB">OGENT</button> <button id="tF">FIT</button> <button id="tI">INFO</button> <button id="tV">VER</button> <button id="tH">hide</button> <button id="tC">clr</button><pre id="tLog" style="white-space:pre-wrap;margin:2px 0"></pre><div id="tTh"></div>';document.body.appendChild(P);
 const log=m=>{document.getElementById('tLog').textContent+=m+'\n'};window.tlog=log;
 addEventListener('popstate',e=>log('POP '+JSON.stringify(e.state)));window.onerror=(m,s,l)=>log('ERR '+m+' @'+l);addEventListener('unhandledrejection',e=>log('REJ '+(e.reason&&e.reason.stack||e.reason)));
 const blobOf=c=>new Promise(r=>c.toBlob(r,'image/png'));
@@ -2288,7 +2288,7 @@ window.tInfo=()=>{const O=OWN.O;log('open '+O.open+' sel '+O.sel+' n '+O.slots.l
  log('mode '+TT.S.mode+' theme '+TT.S.theme+' np '+TT.L.np+' W '+TT.L.W+'x'+TT.L.H+' own '+Object.keys(TT.THEMES).filter(k=>TT.THEMES[k].own).join(','));log('hist '+history.length+' view '+document.querySelector('.view.on').id)};
 window.tVer=async()=>{const r=await TT.makeBlob();const u=URL.createObjectURL(r.blob);const im=new Image();im.src=u;await im.decode();log('blob '+r.name+' '+r.blob.size+' '+im.naturalWidth+'x'+im.naturalHeight);im.style.cssText='height:220px;border:1px solid #000';document.getElementById('tTh').innerHTML='';document.getElementById('tTh').appendChild(im)};
 const on=(id,f)=>document.getElementById(id).onclick=async()=>{try{await f()}catch(e){log('E '+(e.stack||e))}};
-on('tA',tGenA);on('tB',tGenB);on('tI',tInfo);on('tV',tVer);on('tH',()=>{P.style.display='none';setTimeout(()=>P.style.display='',8000)});on('tC',()=>{document.getElementById('tLog').textContent=''});
+on('tA',tGenA);on('tB',tGenB);on('tI',tInfo);on('tF',()=>{OWN.O.slots=[{x:.1,y:80/1800,w:.8,h:420/1800,shape:'rect'},{x:.1,y:560/1800,w:.8,h:420/1800,shape:'oval'},{x:.1,y:1040/1800,w:.8,h:420/1800,shape:'rect'}];OWN.O.sel=-1;OWN.O.changed=true;OWN.draw();log('fit')});on('tV',tVer);on('tH',()=>{P.style.display='none';setTimeout(()=>P.style.display='',8000)});on('tC',()=>{document.getElementById('tLog').textContent=''});
 window.__noPick=1;})();
 </script></body>
 </html>
