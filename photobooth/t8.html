@@ -2206,27 +2206,28 @@ function syncUI(){if(!O.open)return;const bar=$i('oTools');bar.innerHTML='';for(
 function defName(){let n=Object.keys(THEMES).filter(k=>THEMES[k].own).length+1,nm;do{nm='Frame saya '+n++}while(Object.keys(THEMES).some(k=>THEMES[k].own&&THEMES[k].name===nm));return nm}
 async function setImage(blob){if(!blob)return;O.busy=true;try{let im=await loadImg(blob),iw=im.naturalWidth,ih=im.naturalHeight;if(!iw||!ih)throw new Error('Gambar tak boleh dibuka');
   const M=2000;if(Math.max(iw,ih)>M){const s=M/Math.max(iw,ih),c=document.createElement('canvas');c.width=Math.round(iw*s);c.height=Math.round(ih*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const png=/png|webp|gif/.test(blob.type||'');blob=await new Promise(r=>c.toBlob(r,png?'image/png':'image/jpeg',.93));im=await loadImg(blob);iw=c.width;ih=c.height}
-  O.img=im;O.blob=blob;O.iw=iw;O.ih=ih;O.prev=false;O.changed=true;if(!O.name)O.name=defName();fitView();
+  O.img=im;O.blob=blob;O.iw=iw;O.ih=ih;O.prev=false;O.changed=true;O.imgCh=true;if(!O.name)O.name=defName();fitView();
   if(!O.slots.length){const f=findHoles(im,iw,ih);if(f.length){const pre=snap();O.slots=f;commit(pre);toast('Jumpa '+f.length+' ruang kosong dalam frame. Semak dan ubah kalau perlu.',3400)}}
  }catch(e){toast(e.message||'Gambar tak boleh dibuka',3000)}O.busy=false;syncUI();draw()}
 
 // --- open / close
-function reset(){O.img=null;O.blob=null;O.iw=O.ih=0;O.slots=[];O.sel=-1;O.id=null;O.name='';O.changed=false;O.hist=[];O.fut=[];O.prev=false;O.busy=false;pvC=null;pvKey='';fitView();for(const id of['oAsk','oDel'])$i(id).hidden=true}
+function reset(){O.base='';O.imgCh=false;O.img=null;O.blob=null;O.iw=O.ih=0;O.slots=[];O.sel=-1;O.id=null;O.name='';O.changed=false;O.hist=[];O.fut=[];O.prev=false;O.busy=false;pvC=null;pvKey='';fitView();for(const id of['oAsk','oDel'])$i(id).hidden=true}
 function show2(){O.open=true;$i('ownEd').hidden=false;document.body.classList.add('stu');try{history.pushState({own:1},'')}catch(e){}syncUI();requestAnimationFrame(draw)}
 function open(){if(O.open)return;reset();show2();if(!window.__noPick)$i('oFile').click()}
 function openBlob(b){if(!O.open){reset();show2()}return setImage(b)}
-function edit(id){const r=O.recs[id];if(!r||O.open)return;reset();O.id=id;O.img=r.img;O.blob=r.rec.blob;O.iw=r.rec.iw;O.ih=r.rec.ih;O.slots=r.rec.slots.map(s=>({...s}));O.name=r.rec.name;show2()}
+function edit(id){const r=O.recs[id];if(!r||O.open)return;reset();O.id=id;O.img=r.img;O.blob=r.rec.blob;O.iw=r.rec.iw;O.ih=r.rec.ih;O.slots=r.rec.slots.map(s=>({...s}));O.name=r.rec.name;O.base=snap()+'|'+O.name;show2()}
 function hide(){O.open=false;$i('ownEd').hidden=true;document.body.classList.remove('stu');const f=O.after;O.after=null;reset();if(f)f()}
-function close(){if(O.busy)return;if(O.changed&&O.img){$i('oAsk').hidden=false;return}O.closing=true;history.back()}
+const dirty=()=>!!O.img&&(O.imgCh||snap()+'|'+O.name!==O.base);
+function close(){if(O.busy)return;if(dirty()){$i('oAsk').hidden=false;return}O.closing=true;history.back()}
 function onPop(){if(!O.open)return false;if(O.closing){O.closing=false;hide();return true}const back=()=>{try{history.pushState({own:1},'')}catch(e){}};
  for(const id of['oAsk','oDel'])if(!$i(id).hidden){$i(id).hidden=true;back();return true}
  if(O.sel>=0){O.sel=-1;syncUI();draw();back();return true}
- if(O.changed&&O.img){back();$i('oAsk').hidden=false;return true}hide();return true}
+ if(dirty()){back();$i('oAsk').hidden=false;return true}hide();return true}
 async function save(){if(!O.img||O.busy)return;if(!O.slots.length){toast('Tambah sekurang-kurangnya satu ruang gambar dulu',2600);return}O.busy=true;syncUI();
  const sl=sortSl(O.slots.map(s=>{const q={x:+s.x.toFixed(5),y:+s.y.toFixed(5),w:+s.w.toFixed(5),h:+s.h.toFixed(5),shape:s.shape};if(s.cut===false)q.cut=false;return q}));
  const id=O.id||('f'+Date.now().toString(36)),old=O.recs[id];const rec={id,name:(O.name||'').trim()||defName(),blob:O.blob,iw:O.iw,ih:O.ih,slots:sl,col:avgCol(O.img),t:old?old.rec.t:Date.now()};
  try{await dbPut(rec)}catch(e){O.busy=false;syncUI();toast('Tak dapat simpan frame dalam telefon ni',3000);return}
- const k=reg(rec,O.img);thumbsDirty=true;cardGen++;fillHome();O.busy=false;O.changed=false;
+ const k=reg(rec,O.img);thumbsDirty=true;cardGen++;fillHome();O.busy=false;O.changed=false;O.imgCh=false;O.base=snap()+'|'+O.name;
  O.after=()=>{useFrame('o:'+k);toast('Frame disimpan. Pilih gambar untuk ruang 1 hingga '+sl.length+'.',3000)};O.closing=true;history.back()}
 async function delFrame(){const id=O.id;if(!id)return;$i('oDel').hidden=true;try{await dbDel(id)}catch(e){toast('Tak dapat padam frame',2400);return}
  const k='own_'+id;delete THEMES[k];delete O.recs[id];thumbsDirty=true;cardGen++;
