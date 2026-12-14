@@ -1287,6 +1287,10 @@ SX.inpaint=(d,w,h,mk,seed)=>{let rs=(seed>>>0)||7;const rnd=()=>{rs^=rs<<13;rs>>
    const W2=t.w>>1,H2=t.h>>1,N2=W2*H2,C2=[new Float32Array(N2),new Float32Array(N2),new Float32Array(N2)],M2=new Uint8Array(N2);
    for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){const o=y*W2+x;let s0=0,s1=0,s2=0,k=0,hole=0;for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const i=(2*y+dy)*t.w+2*x+dx;if(t.M[i]){hole=1;continue}s0+=t.C[0][i];s1+=t.C[1][i];s2+=t.C[2][i];k++}
     M2[o]=hole;if(k){C2[0][o]=s0/k;C2[1][o]=s1/k;C2[2][o]=s2/k}}
+   // keep this level only if enough whole patches stay outside the hole to copy from
+   {const I2=new Int32Array((W2+1)*(H2+1));for(let y=0;y<H2;y++){let row=0;for(let x=0;x<W2;x++){row+=M2[y*W2+x];I2[(y+1)*(W2+1)+x+1]=I2[y*(W2+1)+x+1]+row}}
+    let ns=0;for(let y=R;y<H2-R;y++)for(let x=R;x<W2-R;x++){const x0=x-R,y0=y-R;if(I2[(y0+P)*(W2+1)+x0+P]-I2[y0*(W2+1)+x0+P]-I2[(y0+P)*(W2+1)+x0]+I2[y0*(W2+1)+x0]===0)ns++}
+    if(ns<60)break}
    pyr.push({w:W2,h:H2,C:C2,M:M2})}
   let prevNN=null,prevW=0,prevH=0;
   for(let L=pyr.length-1;L>=0;L--){const lv=pyr[L],W=lv.w,H=lv.h,N=W*H,Cl=lv.C,Ml=lv.M;
@@ -1302,12 +1306,13 @@ SX.inpaint=(d,w,h,mk,seed)=>{let rs=(seed>>>0)||7;const rnd=()=>{rs^=rs<<13;rs>>
    const cost=(t,s,lim)=>{let e=0;const tx=t%W,ty=(t-tx)/W,sx=s%W,sy=(s-sx)/W;for(let dy=-R;dy<=R;dy++){const a=(ty+dy)*W+tx-R,b=(sy+dy)*W+sx-R;for(let dx=0;dx<P;dx++){const i=a+dx,j=b+dx;const wt=Ml[i]?1:2;const r=Cl[0][i]-Cl[0][j],g=Cl[1][i]-Cl[1][j],bl=Cl[2][i]-Cl[2][j];e+=wt*(r*r+g*g+bl*bl)}if(e>=lim)return e}return e};
    const randSrc=()=>src[(rnd()*src.length)|0];
    // first estimate of the hole colours
-   if(L===pyr.length-1){// onion peel from the edge inwards
+   if(L===pyr.length-1||!prevNN){if(L===pyr.length-1){// onion peel from the edge inwards
     const kn=new Uint8Array(N);for(let i=0;i<N;i++)kn[i]=Ml[i]?0:1;let left=0;for(let i=0;i<N;i++)if(!kn[i])left++;
     while(left){const fr=[];for(let i=0;i<N;i++)if(!kn[i]){const x=i%W,y=(i-x)/W;if((x>0&&kn[i-1])||(x<W-1&&kn[i+1])||(y>0&&kn[i-W])||(y<H-1&&kn[i+W]))fr.push(i)}if(!fr.length)break;
      const v=fr.map(i=>{const x=i%W,y=(i-x)/W;let s0=0,s1=0,s2=0,k=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(!kn[j])continue;s0+=Cl[0][j];s1+=Cl[1][j];s2+=Cl[2][j];k++}return[s0/k,s1/k,s2/k]});
      fr.forEach((i,f)=>{Cl[0][i]=v[f][0];Cl[1][i]=v[f][1];Cl[2][i]=v[f][2];kn[i]=1;left--})}
-    for(const t of tgt){const s=randSrc();nn[t]=s;nd[t]=cost(t,s,1e30)}
+    for(let it=0;it<150;it++)for(let i=0;i<N;i++)if(Ml[i]){const x=i%W,y=(i-x)/W;let s0=0,s1=0,s2=0,k=0;const add=j=>{s0+=Cl[0][j];s1+=Cl[1][j];s2+=Cl[2][j];k++};if(x>0)add(i-1);if(x<W-1)add(i+1);if(y>0)add(i-W);if(y<H-1)add(i+W);Cl[0][i]=s0/k;Cl[1][i]=s1/k;Cl[2][i]=s2/k}
+    }for(const t of tgt){const s=randSrc();nn[t]=s;nd[t]=cost(t,s,1e30)}
    }else{// grow the coarser match field
     for(const t of tgt){const tx=t%W,ty=(t-tx)/W;let best=-1,bc=1e30;
      for(const [ox,oy] of [[0,0],[1,0],[0,1],[-1,0],[0,-1]]){const px=Math.min(prevW-1,Math.max(0,(tx>>1)+ox)),py=Math.min(prevH-1,Math.max(0,(ty>>1)+oy));const ps=prevNN[py*prevW+px];if(ps<0)continue;
@@ -1560,7 +1565,7 @@ TOOLS.lasso={label:'Bebas',title:'Cut',make(){const W=STU.W;let pts=[],closed=fa
    const n=mkc(x1-x0,y1-y0),x=n.getContext('2d');x.save();path(x,q=>({x:q.x-x0,y:q.y-y0}));x.clip();x.drawImage(W,-x0,-y0);x.restore();return n}}}};
 
 // run the fill in a background worker so the screen stays alive; fall back to the main thread
-let stWk=null;function stInpaint(d,w,h,mk,seed){return new Promise(res=>{const sync=()=>{SX.inpaint(d,w,h,mk,seed);res()};
+let stWk=null;function stInpaint(d,w,h,mk,seed){return new Promise((res,rej)=>{const sync=()=>{try{SX.inpaint(d,w,h,mk,seed);res()}catch(er){rej(er)}};
  try{if(!stWk){const src='const SX={};SX.inpaint='+SX.inpaint.toString()+';onmessage=e=>{const m=e.data;SX.inpaint(m.d,m.w,m.h,m.mk,m.seed);postMessage(m.d,[m.d.buffer])}';stWk=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}}catch(_){stWk=null}
  if(!stWk){setTimeout(sync,30);return}
  const buf=new Uint8ClampedArray(d);const done=e=>{stWk.onmessage=stWk.onerror=null;d.set(e.data);res()};
@@ -1578,7 +1583,7 @@ TOOLS.heal={label:'Hilangkan objek',title:'Erase',make(){let T=dup(STU.W);const 
    const mc=mkc(sw,sh),mcx=mc.getContext('2d',{willReadFrequently:true});mcx.drawImage(M,rx,ry,rw,rh,0,0,sw,sh);const md=mcx.getImageData(0,0,sw,sh).data;let mk=new Uint8Array(sw*sh);for(let i=0;i<mk.length;i++)mk[i]=md[i*4+3]>20?1:0;
    // grow the mask by a pixel or two to cover soft edges of the object
    const gr=Math.max(1,Math.round(2*f));for(let g=0;g<gr;g++){const n=mk.slice();for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const i=y*sw+x;if(mk[i])continue;if((x>0&&mk[i-1])||(x<sw-1&&mk[i+1])||(y>0&&mk[i-sw])||(y<sh-1&&mk[i+sw]))n[i]=1}mk=n}
-   await stInpaint(id.data,sw,sh,mk,(Math.random()*1e9)|0);
+   try{await stInpaint(id.data,sw,sh,mk,(Math.random()*1e9)|0)}catch(er){console.error(er);toast('Tak dapat hilangkan bahagian ini. Cuba warnakan kawasan yang lebih kecil.',3500);[sc,mc].forEach(freeC);return}
    sx.putImageData(id,0,0);
    // put the fill back, soft at the edge
    st.push();const big=mkc(rw,rh),bx=big.getContext('2d');bx.imageSmoothingQuality='high';bx.drawImage(sc,0,0,rw,rh);
