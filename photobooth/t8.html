@@ -367,6 +367,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 .ogrid button svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .ogrid button[aria-pressed=true]{border-color:#a78bfa;background:#2f2640}
 .ogrid.ostk{grid-template-columns:repeat(4,1fr);max-height:52vh;overflow:auto}
+.ogrid.ostk button{background:#f4effb;border-color:#e2d9f0}
 .ogrid.ostk canvas{width:48px;height:48px}
 #oTxIn{width:100%;box-sizing:border-box;min-height:48px;border-radius:12px;border:2px solid #3a3346;padding:8px 12px;font-size:20px}
 .ofnt{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
@@ -395,7 +396,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
  <button data-vid="conv"><span class="ic" style="--a:#22c55e;--b:#0ea5e9"><svg viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg></span>Tukar format</button>
  </div>
  <div class="sec"><h3>Frame saya</h3></div>
- <p id="ownHint">Guna gambar frame sendiri, contohnya dari Pinterest, dan tanda tempat letak gambar.</p>
+ <p id="ownHint">Reka frame sendiri dari halaman kosong, warna atau gambar. Tambah ruang gambar, tulisan dan pelekat.</p>
  <div class="hrow" id="rowO"></div>
  <div id="albHome" hidden><div class="sec"><h3>Album saya</h3><button id="albMore">Lihat semua</button></div><div class="arow" id="rowA"></div></div>
  <button class="cur" id="hCur" hidden><canvas id="hCurCv"></canvas><div><b>Sambung projek</b><span>Gambar awak masih ada. Tekan untuk teruskan edit.</span></div></button>
@@ -2273,7 +2274,7 @@ function openShp(mode){shpMode=mode;const g=$i('oShpG'),cur=mode==='set'&&O.slot
 // sticker sheet
 let stkDone=false;
 function openStk(){const g=$i('oStkG');if(!stkDone){stkDone=true;g.innerHTML='';Object.entries(STK).forEach(([k,[n,col]])=>{const b=document.createElement('button'),cc=document.createElement('canvas');cc.width=96;cc.height=96;const c=cc.getContext('2d');c.translate(48,48);try{drawSticker(c,k,70,col)}catch(e){}
-  b.append(cc);b.setAttribute('aria-label',n);b.title=n;b.onclick=()=>{sheet('oStk',0);const p=centre();addItem({t:'st',k,x:p.x,y:p.y,s:Math.round(Math.min(O.iw,O.ih)*.2),a:0,col})};g.append(b)})}
+  b.append(cc);b.setAttribute('aria-label',n);b.title=n;b.onclick=()=>{sheet('oStk',0);const p=centre();addItem({t:'st',k,x:p.x,y:p.y,s:Math.round(Math.min(O.iw,O.ih)*.24),a:0,col})};g.append(b)})}
  sheet('oStk',1)}
 // text sheet
 const TX={edit:false,font:'round',col:'#ffffff'};
@@ -2281,7 +2282,7 @@ function txUI(){const f=$i('oTxF');f.innerHTML='';FNL.forEach(([k,n])=>{const b=
  colRow($i('oTxC'),TX.col,c=>{TX.col=c;txUI()});const i=$i('oTxIn');i.style.fontFamily='';i.style.font=F(TX.font,20);i.style.color=TX.col;i.style.background=lum(TX.col)>.62?'#2b2638':'#f3f0f8'}
 function openTx(edit){const it=edit?O.items[O.isel]:null;TX.edit=!!it;TX.font=it?it.font:TX.font;TX.col=it?it.col:inkOn(avgCol(O.img));$i('oTxIn').value=it?it.txt:'';$i('oTxT').textContent=it?'Ubah tulisan':'Tambah tulisan';$i('oTxOk').textContent=it?'Simpan tulisan':'Tambah';txUI();sheet('oTx',1);setTimeout(()=>{try{$i('oTxIn').focus()}catch(e){}},60)}
 function txOk(){const t=$i('oTxIn').value.trim();if(!t){toast('Tulis sesuatu dulu',1600);return}sheet('oTx',0);
- if(TX.edit)itemOp(it=>{it.txt=t;it.font=TX.font;it.col=TX.col});else{const p=centre();addItem({t:'tx',txt:t,font:TX.font,x:p.x,y:p.y,s:Math.round(Math.min(O.iw,O.ih)*.09),a:0,col:TX.col})}}
+ if(TX.edit)itemOp(it=>{it.txt=t;it.font=TX.font;it.col=TX.col});else{const p=centre();addItem({t:'tx',txt:t,font:TX.font,x:p.x,y:p.y,s:Math.round(Math.min(O.iw,O.ih)*.12),a:0,col:TX.col})}}
 // colour row + item colour sheet
 function colRow(box,cur,fn){box.innerHTML='';ICOL.forEach(v=>{const b=document.createElement('button');b.style.background=v;b.setAttribute('aria-label','Warna '+v);b.setAttribute('aria-checked',v===cur?'true':'false');b.onclick=()=>fn(v);box.append(b)});
  const own=!ICOL.includes(cur),l=document.createElement('label');l.setAttribute('aria-label','Warna lain');l.innerHTML='+<input type="color" value="'+(own&&/^#[0-9a-f]{6}$/i.test(cur)?cur:'#ff7aa8')+'">';if(own){l.style.background=cur;l.style.outline='3px solid #a78bfa';l.style.outlineOffset='2px'}l.querySelector('input').onchange=e=>fn(e.target.value);box.append(l)}
