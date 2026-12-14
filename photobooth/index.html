@@ -458,6 +458,15 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 #uStkMain .urow .btn{min-height:34px}
 .ochips.ocvp{overflow:visible;flex-wrap:wrap}
 .ofnt button span{display:block;height:30px;line-height:30px!important;overflow:hidden}
+#oCvBar{flex:none;background:#141219;border-top:1px solid #26222f;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px}
+#oCvBar[hidden]{display:none}
+#oCvBar .ocvh{display:flex;align-items:center;gap:8px}
+#oCvBar .ocvh b{font:600 16px Fredoka,sans-serif}
+#oCvBar .ocvh output{color:#c4b0ff;font:500 15px Fredoka,sans-serif;flex:1}
+#oCvBar .ocvh .btn{min-height:40px;padding:6px 18px}
+#oCvB{width:100%;accent-color:#8b5cf6;height:32px}
+#oCvBar .ohint{margin:0}
+#oTxPv{position:sticky;top:0;z-index:2;box-shadow:0 -18px 0 #1a1721,0 6px 14px rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
@@ -777,6 +786,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
  </div>
  <p id="oHint"></p>
  <div id="oNameR"><label for="oName">Nama</label><input type="text" id="oName" maxlength="30" placeholder="Nama frame"></div>
+ <div id="oCvBar" hidden><div class="ocvh"><b>Lengkung</b><output id="oCvBO">Lurus</output><button class="btn main" id="oCvBDone">Siap</button></div><input type="range" id="oCvB" min="-100" max="100" step="1" value="0" aria-label="Lengkung tulisan"><div class="ochips ocvp" id="oCvBP"><button data-cv="0">Lurus</button><button data-cv="35">Lengkung atas</button><button data-cv="-35">Lengkung bawah</button><button data-cv="100">Bulatan</button></div><p class="ohint">Tarik slider dan tengok tulisan berubah di atas.</p></div>
  <div id="oTools"></div>
  <input type="file" id="oFile" accept="image/*" hidden>
  <div class="vsheet" id="oAsk" hidden><div class="vbox"><h3>Keluar tanpa simpan?</h3><p class="vhint">Perubahan pada frame ni belum disimpan.</p>
@@ -1512,7 +1522,7 @@ function ensureFonts(){if(!document.fonts)return Promise.resolve();let us=[];try
 
 
 // ---------- app shell: home, frame gallery, favourites, me
-const verTxt=()=>'VeloPix versi 16 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
+const verTxt=()=>'VeloPix versi 17 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
 let cardGen=1,curView='home',lastView='home';
 const FAVK='pb-fav';let FAV=[];try{FAV=JSON.parse(localStorage.getItem(FAVK)||'[]').filter(k=>infoOk(k))}catch(e){FAV=[]}
 function infoOk(key){const[c,k]=String(key).split(':');return c==='o'?!!(THEMES[k]&&THEMES[k].own):c==='p'?!!PSTY[k]:c==='w'?!!(THEMES[k]&&THEMES[k].wall):(c==='s'||c==='g')&&!!THEMES[k]&&!THEMES[k].wall}
@@ -2583,6 +2593,11 @@ function txUI(){const f=$i('oTxF');f.innerHTML='';FNL.forEach(([k,n])=>{const b=
 function txPv(){const c=$i('oTxPv');if(!c)return;const dpr=Math.min(3,devicePixelRatio||1),cw=c.clientWidth||300,ch=c.clientHeight||110;c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,cw,ch);c.style.background=lum(TX.col)>.62?'#2b2638':'#f3f0f8';
  const t=$i('oTxIn').value.trim()||'Tulisan awak';const it={t:'tx',txt:t,font:TX.font,x:0,y:0,s:40,a:0,col:TX.col,cv:TX.cv};const b=itemBox(it),k=Math.min((cw-16)/b.w,(ch-12)/b.h,1.4);it.s=40*k;it.x=cw/2;it.y=ch/2;drawItem(x,it);
  if(document.fonts&&!document.fonts.check(F(TX.font,40))){const f=TX.font;document.fonts.load(F(f,40)).then(()=>{if(TX.font===f)txPv()},()=>{})}}
+let CVB=null;const cvLbl=v=>v===0?'Lurus':v>0?'Atas '+v:'Bawah '+(-v);
+function cvBUI(){const it=O.items[O.isel],v=it?(it.cv||0):0;$i('oCvB').value=v;$i('oCvBO').textContent=cvLbl(v);document.querySelectorAll('#oCvBP button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cv===v?'true':'false'))}
+function openCvB(){const it=O.items[O.isel];if(!it||it.t!=='tx')return;CVB={pre:snap()};$i('oCvBar').hidden=false;$i('oTools').hidden=true;cvBUI();draw()}
+function cvBSet(v,fin){const it=O.items[O.isel];if(!CVB||!it||it.t!=='tx')return;if(v)it.cv=v;else delete it.cv;cvBUI();draw();if(fin){const pre=CVB.pre;CVB.pre=snap();commit(pre)}}
+function closeCvB(){if(!CVB)return;const pre=CVB.pre;CVB=null;$i('oCvBar').hidden=true;$i('oTools').hidden=false;commit(pre);syncUI();draw()}
 function openTx(edit,cvFocus){const it=edit?O.items[O.isel]:null;TX.edit=!!it;TX.font=it?it.font:TX.font;TX.cv=it?(it.cv||0):0;TX.col=it?it.col:inkOn(avgCol(O.img));$i('oTxIn').value=it?it.txt:'';$i('oTxT').textContent=it?'Ubah tulisan':'Tambah tulisan';$i('oTxOk').textContent=it?'Simpan tulisan':'Tambah';sheet('oTx',1);txUI();setTimeout(()=>{try{(cvFocus?$i('oTxCv'):$i('oTxIn')).focus()}catch(e){}},60)}
 async function txOk(){const t=$i('oTxIn').value.trim();if(!t){toast('Tulis sesuatu dulu',1600);return}sheet('oTx',0);try{document.fonts&&await document.fonts.load(F(TX.font,40))}catch(e){}
  const cv=TX.cv||0;if(TX.edit)itemOp(it=>{it.txt=t;it.font=TX.font;it.col=TX.col;if(cv)it.cv=cv;else delete it.cv});else{const p=centre(),it={t:'tx',txt:t,font:TX.font,x:p.x,y:p.y,s:Math.round(Math.min(O.iw,O.ih)*.12),a:0,col:TX.col};if(cv)it.cv=cv;addItem(it)}}
@@ -2606,7 +2621,7 @@ const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[k]||'')+'</svg>'
 function tb(k,label,fn,dis,pressed){return{k,label,fn,dis,pressed}}
 function tools(){const s=O.slots[O.sel],it=O.items[O.isel];
  if(it){const us=it.t==='st'&&String(it.k).startsWith('u:'),a=[];if(!us)a.push(tb('pal','Warna',openIc));a.push(tb('big','Besar',()=>itemOp(q=>{q.s=Math.min(Math.max(O.iw,O.ih)*1.5,q.s*1.15)})),tb('small','Kecil',()=>itemOp(q=>{q.s=Math.max(8,q.s/1.15)})),tb('rot','Putar',()=>itemOp(q=>{q.a=((q.a||0)+15)%360})));
-  if(it.t==='tx')a.push(tb('curve','Lengkung',()=>openTx(true,true)),tb('edit','Ubah tulisan',()=>openTx(true)));a.push(tb('dup','Salin',dupItem),tb('front','Ke depan',frontItem,O.isel===O.items.length-1),tb('del','Padam',delItem),tb('done','Siap',()=>{O.isel=-1;syncUI();draw()}));return a}
+  if(it.t==='tx')a.push(tb('curve','Lengkung',openCvB),tb('edit','Ubah tulisan',()=>openTx(true)));a.push(tb('dup','Salin',dupItem),tb('front','Ke depan',frontItem,O.isel===O.items.length-1),tb('del','Padam',delItem),tb('done','Siap',()=>{O.isel=-1;syncUI();draw()}));return a}
  if(s)return[tb(s.shape,'Bentuk: '+SHN[s.shape],()=>openShp('set')),
   tb('dup','Tambah sama',()=>addSlot(s.shape)),tb('same','Sama saiz',sameSize,O.slots.length<2),tb('mid','Ke tengah',centerX),tb('del','Padam ruang',delSlot),tb('done','Siap',()=>{O.sel=-1;syncUI();draw()})];
  const has=!!O.img,a=[tb('plus','+ Ruang gambar',()=>openShp('add'),!has),tb('text','Tulisan',()=>openTx(false),!has),tb('stk','Pelekat',openStk,!has),
@@ -2614,7 +2629,7 @@ function tools(){const s=O.slots[O.sel],it=O.items[O.isel];
  if(O.id)a.push(tb('trash','Padam frame',()=>{$i('oDel').hidden=false}));return a}
 function hint(){if(!O.img)return'';if(O.prev)return'Ini rupa frame dengan gambar contoh. Tekan Pratonton sekali lagi untuk sambung edit.';if(!O.slots.length)return'Tekan + Kotak atau + Bulat untuk tanda tempat letak gambar.';
  if(O.isel>=0)return'Seret untuk alih. Tarik bulatan kanan atas untuk putar, kanan bawah untuk besar kecil. Dua jari pun boleh.';if(O.sel>=0)return'Seret untuk alih. Tarik bulatan putih di bucu untuk ubah saiz. Cubit untuk zum.';return'Tekan ruang untuk pilih dan ubah. Nombor ialah susunan gambar. Cubit untuk zum.'}
-function syncUI(){if(!O.open)return;const bar=$i('oTools');bar.innerHTML='';for(const b of tools()){const e=document.createElement('button');e.innerHTML=svg(b.k)+b.label;e.disabled=!!b.dis;e.dataset.k=b.label;if(b.pressed!==undefined)e.setAttribute('aria-pressed',b.pressed?'true':'false');e.onclick=b.fn;bar.appendChild(e)}
+function syncUI(){if(!O.open)return;if(CVB){const ci=O.items[O.isel];if(ci&&ci.t==='tx'){CVB.pre=snap();cvBUI()}else{CVB=null;$i('oCvBar').hidden=true;$i('oTools').hidden=false}}const bar=$i('oTools');bar.innerHTML='';for(const b of tools()){const e=document.createElement('button');e.innerHTML=svg(b.k)+b.label;e.disabled=!!b.dis;e.dataset.k=b.label;if(b.pressed!==undefined)e.setAttribute('aria-pressed',b.pressed?'true':'false');e.onclick=b.fn;bar.appendChild(e)}
  $i('oEmpty').hidden=!!O.img&&!O.bgOpen;$i('oZoom').hidden=!O.img||!!O.bgOpen;$i('oNameR').hidden=!O.img;$i('oHint').textContent=hint();$i('oUndo').disabled=!O.hist.length;$i('oRedo').disabled=!O.fut.length;$i('oSave').disabled=!O.img||!O.slots.length||O.busy;if(document.activeElement!==$i('oName'))$i('oName').value=O.name}
 
 // --- image
@@ -2673,11 +2688,12 @@ function show2(){O.open=true;$i('ownEd').hidden=false;document.body.classList.ad
 function open(){if(O.open)return;reset();show2();stUI()}
 function openBlob(b){if(!O.open){reset();show2()}return setImage(b)}
 function edit(id){const r=O.recs[id];if(!r||O.open)return;reset();O.id=id;O.img=r.img;O.blob=r.rec.blob;O.iw=r.rec.iw;O.ih=r.rec.ih;O.slots=r.rec.slots.map(s=>({...s}));O.items=(r.rec.items||[]).map(q=>({...q}));O.name=r.rec.name;O.base=snap()+'|'+O.name;show2()}
-function hide(){O.open=false;$i('ownEd').hidden=true;document.body.classList.remove('stu');const f=O.after;O.after=null;reset();if(f)f()}
+function hide(){O.open=false;if(CVB){CVB=null;$i('oCvBar').hidden=true;$i('oTools').hidden=false}$i('ownEd').hidden=true;document.body.classList.remove('stu');const f=O.after;O.after=null;reset();if(f)f()}
 const dirty=()=>!!O.img&&(O.imgCh||snap()+'|'+O.name!==O.base);
 function close(){if(O.busy)return;if(dirty()){$i('oAsk').hidden=false;return}O.closing=true;history.back()}
 function onPop(){if(!O.open)return false;if(O.closing){O.closing=false;hide();return true}const back=()=>{try{history.pushState({own:1},'')}catch(e){}};
  for(const id of SHEETS)if(!$i(id).hidden){$i(id).hidden=true;back();return true}
+ if(CVB){closeCvB();back();return true}
  if(O.bgOpen){hideStart();back();return true}
  if(O.sel>=0||O.isel>=0){O.sel=-1;O.isel=-1;syncUI();draw();back();return true}
  if(dirty()){back();$i('oAsk').hidden=false;return true}hide();return true}
@@ -2729,7 +2745,7 @@ function init(){const c=$i('oCv');c.addEventListener('pointerdown',down);c.addEv
  $i('oName').oninput=e=>{O.name=e.target.value;O.changed=true};
  $i('oAskSave').onclick=()=>{$i('oAsk').hidden=true;save()};$i('oAskGo').onclick=()=>{$i('oAsk').hidden=true;O.changed=false;O.closing=true;history.back()};$i('oAskNo').onclick=()=>{$i('oAsk').hidden=true};
  $i('oDelGo').onclick=delFrame;$i('oTxOk').onclick=txOk;$i('oTxIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();txOk()}};$i('oTxIn').oninput=()=>txPv();
- $i('oTxCv').oninput=e=>{TX.cv=+e.target.value;txUI()};document.querySelectorAll('#oTxCvP button').forEach(b=>b.onclick=()=>{TX.cv=+b.dataset.cv;txUI()});
+ $i('oTxCv').oninput=e=>{TX.cv=+e.target.value;txUI()};$i('oCvB').oninput=e=>cvBSet(+e.target.value);$i('oCvB').onchange=e=>cvBSet(+e.target.value,1);document.querySelectorAll('#oCvBP button').forEach(b=>b.onclick=()=>cvBSet(+b.dataset.cv,1));$i('oCvBDone').onclick=closeCvB;document.querySelectorAll('#oTxCvP button').forEach(b=>b.onclick=()=>{TX.cv=+b.dataset.cv;txUI()});
  $i('oStkAdd').onclick=()=>{sheet('oStk',0);uskPick(id=>addUstk(id))};$i('oStkMng').onclick=()=>{stkMng=!stkMng;stkMy()};
  for(const id of['oShp','oStk','oTx','oIc'])$i(id).addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.dataset.x)sheet(id,0)});$i('oDelNo').onclick=()=>{$i('oDel').hidden=true};
  addEventListener('resize',()=>{if(O.open)draw()});try{new ResizeObserver(()=>{if(O.open)draw()}).observe($i('oStage'))}catch(_){}
