@@ -239,7 +239,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
   <p class="d">Pilih frame, letak gambar, hias, kemudian simpan atau hantar ke Canva.</p>
   <div class="row"><button class="btn main" id="hBooth">Mod booth</button><button class="btn" id="hGal">Pilih gambar</button></div>
  </div>
- <div class="row" style="padding:0 16px"><button class="btn" data-tst="s:">T scene</button><button class="btn" data-tst="s:hd">T hd</button><button class="btn" data-tst="p:cut">T cut</button><button class="btn" data-tst="s:erase">T erase</button><button class="btn" data-tst="s:clone">T clone</button><button class="btn" id="tSrc" style="position:fixed;top:64px;right:6px;z-index:99999;padding:6px 10px">T src</button></div>
+ <div class="row" style="padding:0 16px"><button class="btn" data-tst="s:">T scene</button><button class="btn" data-tst="s:hd">T hd</button><button class="btn" data-tst="p:cut">T cut</button><button class="btn" data-tst="s:erase">T erase</button><button class="btn" data-tst="s:clone">T clone</button><button class="btn" id="tLas" style="position:fixed;top:104px;right:6px;z-index:99999;padding:6px 10px">T las</button><button class="btn" id="tSrc" style="position:fixed;top:64px;right:6px;z-index:99999;padding:6px 10px">T src</button></div>
  <div class="sec"><h3>Studio edit</h3></div>
  <div class="stuRow" id="stuRow">
   <button data-st=""><span class="ic" style="--a:#8b5cf6;--b:#ec4899"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></span>Edit gambar</button>
@@ -1559,7 +1559,7 @@ TOOLS.crop={label:'Potong',title:'Cut',make(){let T=STU.W,ratio=0,R={x:0,y:0,w:T
 const SHAPES=[['circle','Bulat'],['oval','Bujur'],['heart','Hati'],['star','Bintang'],['hex','Segi enam'],['round','Bulat sudut'],['diamond','Berlian']];
 function stShape(c,k,x,y,w,h,cont){if(!cont)c.beginPath();const cx=x+w/2,cy=y+h/2;
  if(k==='circle'||k==='oval'){c.moveTo(cx+w/2,cy);c.ellipse(cx,cy,w/2,h/2,0,0,TAU)}
- else if(k==='heart'){c.moveTo(cx,y+h*.3);c.bezierCurveTo(cx,y+h*.08,x+w*.08,y,x+w*.08,y+h*.3);c.bezierCurveTo(x,y+h*.6,cx-w*.08,y+h*.78,cx,y+h);c.bezierCurveTo(cx+w*.08,y+h*.78,x+w,y+h*.6,x+w*.92,y+h*.3);c.bezierCurveTo(x+w*.92,y,cx,y+h*.08,cx,y+h*.3)}
+ else if(k==='heart'){const N=96;let P=[],a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(let i=0;i<N;i++){const t=i/N*TAU,px=16*Math.sin(t)**3,py=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));P.push([px,py]);a0=Math.min(a0,px);a1=Math.max(a1,px);b0=Math.min(b0,py);b1=Math.max(b1,py)}P.forEach(([px,py],i)=>c[i?'lineTo':'moveTo'](x+(px-a0)/(a1-a0)*w,y+(py-b0)/(b1-b0)*h))}
  else if(k==='star'){for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?.4:1;c[i?'lineTo':'moveTo'](cx+Math.cos(a)*w/2*r,cy+h*.04+Math.sin(a)*h/2*r)}}
  else if(k==='hex'){for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;c[i?'lineTo':'moveTo'](cx+Math.cos(a)*w/2,cy+Math.sin(a)*h/2)}}
  else if(k==='round'){const r=Math.min(w,h)*.18;c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
@@ -1571,7 +1571,7 @@ TOOLS.shape={label:'Bentuk',title:'Cut',make(){const W=STU.W;let k='circle',sz=M
    const mx=Math.max(W.width,W.height)*1.2;p.append(slider('Saiz bentuk',10,100,1,Math.round(sz/mx*100),v=>{sz=mx*v/100;sRender()}));const t=document.createElement('div');t.className='srow';const lb=document.createElement('button');lb.className='schip';lb.textContent='Garis putih di tepi';lb.setAttribute('aria-pressed','false');lb.onclick=()=>{line=!line;lb.setAttribute('aria-pressed',line);sRender()};t.append(lb);p.append(t,hint('Seret bentuk untuk alih. Cubit dua jari untuk zum gambar.'))},
   down(p){const[w,h]=dims();if(Math.abs(p.x-cx)<w/2&&Math.abs(p.y-cy)<h/2){drag={dx:p.x-cx,dy:p.y-cy};return true}return false},move(p){if(drag){cx=p.x-drag.dx;cy=p.y-drag.dy}},up(){drag=null},
   overlay(c){const[w,h]=dims(),a=I2S(cx-w/2,cy-h/2),sw=w*STU.v.s,sh=h*STU.v.s;c.save();c.fillStyle='rgba(0,0,0,.6)';c.beginPath();c.rect(0,0,STU.cw,STU.ch);stShape(c,k,a.x,a.y,sw,sh,true);c.fill('evenodd');stShape(c,k,a.x,a.y,sw,sh);c.strokeStyle='#fff';c.lineWidth=line?Math.max(2,sw*.02):1.5;c.stroke();c.restore()},
-  ok(){const[w,h]=dims(),bw=Math.round(w),bh=Math.round(h),x0=cx-w/2,y0=cy-h/2;const n=mkc(bw,bh),x=n.getContext('2d');x.save();stShape(x,k,0,0,bw,bh);x.clip();x.drawImage(W,-x0,-y0);x.restore();if(line){x.lineWidth=Math.max(3,bw*.025);x.strokeStyle='#fff';stShape(x,k,x.lineWidth/2,x.lineWidth/2,bw-x.lineWidth,bh-x.lineWidth);x.stroke()}return n}}}};
+  ok(){const[w,h]=dims(),bw=Math.round(w),bh=Math.round(h),x0=cx-w/2,y0=cy-h/2;const n=mkc(bw,bh),x=n.getContext('2d');x.save();stShape(x,k,0,0,bw,bh);x.clip();x.drawImage(W,-x0,-y0);x.restore();if(line){x.save();stShape(x,k,0,0,bw,bh);x.clip();x.lineWidth=Math.max(3,bw*.025)*2;x.lineJoin='round';x.strokeStyle='#fff';stShape(x,k,0,0,bw,bh);x.stroke();x.restore()}return n}}}};
 
 // ---- free cut (lasso)
 TOOLS.lasso={label:'Bebas',title:'Cut',make(){const W=STU.W;let pts=[],closed=false,keepIn=true;
@@ -1674,6 +1674,7 @@ function tScene(){const c=mkc(1600,1200),x=c.getContext('2d');let g=x.createLine
  const id=x.getImageData(0,660,1600,540);for(let i=0;i<id.data.length;i+=4){const n=Math.random()*60;id.data[i]=40+n*.4;id.data[i+1]=110+n;id.data[i+2]=40;id.data[i+3]=255}x.putImageData(id,0,660);
  x.fillStyle='#d22';x.beginPath();x.arc(800,600,90,0,TAU);x.fill();x.fillStyle='#f5d0a0';x.beginPath();x.arc(400,420,110,0,TAU);x.fill();x.fillStyle='#333';x.font='bold 64px sans-serif';x.fillText('VeloPix Ujian',520,160);return c}
 function tPlain(){const c=mkc(1200,1500),x=c.getContext('2d');x.fillStyle='#e9e4f2';x.fillRect(0,0,1200,1500);x.fillStyle='#b07a4f';x.beginPath();x.arc(600,700,300,0,TAU);x.fill();x.beginPath();x.arc(370,420,110,0,TAU);x.arc(830,420,110,0,TAU);x.fill();x.fillStyle='#222';x.beginPath();x.arc(500,650,30,0,TAU);x.arc(700,650,30,0,TAU);x.fill();return c}
+$('#tLas').onclick=()=>{const t=STU.tool;if(!t||!t.down)return;const W=STU.W,cx=W.width/2,cy=W.height/2,r=Math.min(cx,cy)*.6;t.down({x:cx+r,y:cy});for(let i=1;i<=60;i++){const a=i/60*Math.PI*2;t.move({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r})}t.up();sRender();syncTop()};
 $('#tSrc').onclick=()=>{if(STU.tool&&STU.tool.down)STU.tool.down({x:400,y:420})};
 $$('[data-tst]').forEach(b=>b.onclick=()=>{const k=b.dataset.tst.split(':');stuOpen(k[0]==='p'?tPlain():tScene(),{tool:k[1]||null})});
 
