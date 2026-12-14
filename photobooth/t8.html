@@ -456,6 +456,8 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 #uStkMain .stk:empty{display:none}
 #uStkMain .hint{margin:0}
 #uStkMain .urow .btn{min-height:34px}
+.ochips.ocvp{overflow:visible;flex-wrap:wrap}
+.ofnt button span{display:block;height:30px;line-height:30px!important;overflow:hidden}
 </style>
 </head>
 <body>
@@ -2575,7 +2577,7 @@ function openStk(){stkMng=false;stkMy();const g=$i('oStkG');if(!stkDone){stkDone
  sheet('oStk',1)}
 // text sheet
 const TX={edit:false,font:'round',col:'#ffffff',cv:0};
-function txUI(){const f=$i('oTxF');f.innerHTML='';FNL.forEach(([k,n])=>{const b=document.createElement('button');b.innerHTML='<span style="font:'+F(k,22)+'">Aa</span>'+n;b.setAttribute('aria-pressed',k===TX.font?'true':'false');b.onclick=()=>{TX.font=k;txUI()};f.append(b)});
+function txUI(){const f=$i('oTxF');f.innerHTML='';FNL.forEach(([k,n])=>{const b=document.createElement('button');const sp=document.createElement('span');sp.textContent='Aa';sp.style.font=F(k,22);sp.style.lineHeight='1.2';b.append(sp,n);b.setAttribute('aria-pressed',k===TX.font?'true':'false');b.onclick=()=>{TX.font=k;txUI()};f.append(b)});
  $i('oTxCv').value=TX.cv;$i('oTxCvO').textContent=TX.cv===0?'Lurus':TX.cv>0?'Atas '+TX.cv:'Bawah '+(-TX.cv);document.querySelectorAll('#oTxCvP button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cv===TX.cv?'true':'false'));txPv();
  colRow($i('oTxC'),TX.col,c=>{TX.col=c;txUI()});const i=$i('oTxIn');i.style.fontFamily='';i.style.font=F(TX.font,20);i.style.color=TX.col;i.style.background=lum(TX.col)>.62?'#2b2638':'#f3f0f8'}
 function txPv(){const c=$i('oTxPv');if(!c)return;const dpr=Math.min(3,devicePixelRatio||1),cw=c.clientWidth||300,ch=c.clientHeight||110;c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,cw,ch);c.style.background=lum(TX.col)>.62?'#2b2638':'#f3f0f8';
