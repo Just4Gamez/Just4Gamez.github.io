@@ -2037,7 +2037,7 @@ function init(){cv=$i('vCv');cx=cv.getContext('2d');tl=$i('vTl');tlIn=$i('vTlIn'
  $$('#stuRow [data-vid]').forEach(b=>b.onclick=()=>open(b.dataset.vid))}
 init();
 return{V,open,onPop:onPop,addFiles,play,pause,exportRun,EX,segSync,draw,layoutTl,syncUI,locate,total,undo,redo,splitHere,trim,askText,txtOk,addImg}})();
-function vidOnPop(){return VID.onPop()}
+function vidOnPop(){return VID.onPop()}window.VID=VID;
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))0;
 }
