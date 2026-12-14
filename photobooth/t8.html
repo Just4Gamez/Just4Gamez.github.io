@@ -1910,7 +1910,7 @@ function scrollTo(t){const x=Math.round(t*V.pps);if(Math.abs(tl.scrollLeft-x)>=1
 function layoutTl(){if(!tl)return;const p=pad(),T=total();tlIn.style.width=(p*2+T*V.pps)+'px';
  let a=0;trC.innerHTML='';V.clips.forEach((c,i)=>{const d=c.out-c.in,b=document.createElement('div');b.className='vclip'+(V.sel&&V.sel.k==='c'&&V.sel.id===c.id?' on':'');b.style.left=(p+a*V.pps)+'px';b.style.width=Math.max(4,d*V.pps-2)+'px';
   if(c.src.strip){b.style.backgroundImage='url('+c.src.strip+')';b.style.backgroundSize=(c.src.dur*V.pps)+'px 100%';b.style.backgroundPosition=(-c.in*V.pps)+'px 0';b.style.backgroundRepeat='no-repeat'}
-  b.innerHTML='<span>'+fmt(d)+'</span>';b.setAttribute('role','button');b.setAttribute('aria-label','Klip '+(i+1)+', '+fmt(d));b.onclick=ev=>{ev.stopPropagation();pause();V.sel=V.sel&&V.sel.k==='c'&&V.sel.id===c.id?null:{k:'c',id:c.id};V.panel='';syncUI();layoutTl()};trC.appendChild(b);a+=d});
+  b.innerHTML='<span>'+fmt(d)+'</span>';b.setAttribute('role','button');b.setAttribute('aria-label','Klip '+(i+1)+', '+fmt(d));b.onclick=ev=>{ev.stopPropagation();pause();V.sel=V.sel&&V.sel.k==='c'&&V.sel.id===c.id?null:{k:'c',id:c.id};if(V.sel){const L=locate(V.t);if(!L||L.c.id!==c.id){V.t=cStart(V.clips.indexOf(c))+Math.min(0.01,d/2)}}V.panel='';syncUI();layoutTl();seekPreview()};trC.appendChild(b);a+=d});
  trO.innerHTML='';V.ovs.forEach(o=>{const s=Math.min(o.start,T),e=Math.min(o.end,T);const b=document.createElement('div');b.className='vov'+(o.type==='img'?' img':'')+(V.sel&&V.sel.k==='o'&&V.sel.id===o.id?' on':'');b.style.left=(p+s*V.pps)+'px';b.style.width=Math.max(10,(e-s)*V.pps)+'px';b.textContent=o.type==='img'?'Gambar':(o.text||'Tulisan').split('\n')[0];b.setAttribute('role','button');b.onclick=ev=>{ev.stopPropagation();pause();selOv(o)};trO.appendChild(b)});
  scrollTo(V.t)}
 function selOv(o){V.sel=V.sel&&V.sel.k==='o'&&V.sel.id===o.id?null:{k:'o',id:o.id};if(V.sel&&(V.t<o.start||V.t>=o.end)){V.t=Math.min(o.start+0.01,total());scrollTo(V.t)}V.panel='';syncUI();layoutTl();seekPreview()}
@@ -2043,7 +2043,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.tes
 }
 </script>
 <script>// ---------- TEST ONLY
-(()=>{const P=document.createElement('div');P.id='TP';P.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#ffe;color:#000;font:11px monospace;max-height:42vh;overflow:auto;padding:4px';
+(()=>{const P=document.createElement('div');P.id='TP';P.style.cssText='position:fixed;left:0;width:62%;top:58px;z-index:99;background:rgba(255,255,238,.85);color:#000;font:10px monospace;max-height:34vh;overflow:auto;padding:4px';
 P.innerHTML='<button id="tGen">GEN</button> <button id="tSeek1">seek1.5</button> <button id="tSeek3">seek3</button> <button id="tVer">VERIFY</button> <button id="tHide">hide</button><pre id="tLog" style="white-space:pre-wrap;margin:2px 0"></pre><div id="tTh"></div>';document.body.appendChild(P);
 const log=m=>{document.getElementById('tLog').textContent+=m+'\n'};window.tlog=log;
 window.__pops=0;addEventListener('popstate',e=>log('POP '+JSON.stringify(e.state)));window.onerror=(m,s,l)=>log('ERR '+m+' @'+l);addEventListener('unhandledrejection',e=>log('REJ '+(e.reason&&e.reason.stack||e.reason)));
