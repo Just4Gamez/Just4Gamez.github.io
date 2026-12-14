@@ -328,6 +328,30 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 #vPanel .vpill{display:flex;align-items:center;gap:6px;border:1px solid #3a3446;background:#211e29;color:#f3f0f8;border-radius:999px;padding:6px 14px;font:500 13px Fredoka,sans-serif;cursor:pointer}
 #vPanel .vpill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #vPanel .vcrh .sib svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+#vProj{position:absolute;inset:0;z-index:2;background:#0d0c11;display:flex;flex-direction:column}
+#vProj[hidden]{display:none}
+#vpTop{flex:none;display:flex;align-items:center;gap:4px;padding:6px 8px;background:#141219;border-bottom:1px solid #26222f}
+#vpTop b{flex:1;font:600 17px Fredoka,sans-serif;padding-left:4px}
+#vpBody{flex:1;overflow:auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+#vpNew{display:flex;align-items:center;justify-content:center;gap:10px;min-height:68px;border:0;border-radius:18px;background:var(--acc);color:#fff;font:600 19px Fredoka,sans-serif;cursor:pointer}
+#vpNew svg{width:30px;height:30px;fill:#fff;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round}
+#vpInfo{text-align:center}
+#vpList{display:flex;flex-direction:column;gap:10px}
+.vpCard{display:flex;align-items:stretch;background:#1a1721;border-radius:16px;overflow:hidden}
+.vpMain{flex:1;min-width:0;display:flex;gap:12px;align-items:stretch;background:none;border:0;color:inherit;text-align:left;padding:10px;cursor:pointer;font:inherit}
+.vpTh{flex:none;width:92px;height:92px;border-radius:12px;background:#2b2638;overflow:hidden}
+.vpTh img{width:100%;height:100%;object-fit:cover;display:block}
+.vpTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.vpDt{color:#a9a1b8;font-size:13px}
+.vpTx b{font:600 16px Fredoka,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vpMeta{margin-top:auto;display:flex;gap:14px;color:#cfc8dc;font-size:13.5px}
+.vpMeta span{display:flex;align-items:center;gap:5px}
+.vpMeta svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.vpMore{flex:none;width:48px;background:none;border:0;color:#f3f0f8;cursor:pointer}
+.vpMore svg{width:24px;height:24px;fill:currentColor}
+#vpNameIn{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #2f2a3a;background:#0d0c11;color:#f3f0f8;font:500 16px Fredoka,sans-serif;padding:12px}
+#vidEd .btn.vdanger{background:#e11d48;border-color:#e11d48}
 /* own frame editor */
 #ownEd{position:fixed;inset:0;z-index:32;background:#0d0c11;color:#f3f0f8;display:flex;flex-direction:column;color-scheme:dark}
 #ownEd[hidden]{display:none!important}
@@ -656,6 +680,11 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 <div id="vpInstSheet" hidden role="dialog" aria-modal="true" aria-labelledby="vpInstTitle"><div class="ibox"><h3 id="vpInstTitle">Install VeloPix</h3><p class="ihint" id="vpInstWhere"></p><ol id="vpInstSteps"></ol>
  <button class="btn main" id="vpInstCopy">Salin link VeloPix</button><button class="btn" id="vpInstClose">Tutup</button></div></div>
 <div id="vidEd" hidden>
+ <div id="vProj" hidden>
+  <div id="vpTop"><button class="sib" id="vpX" aria-label="Tutup edit video"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>Projek video</b></div>
+  <div id="vpBody"><button id="vpNew"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>Projek baru</button>
+   <p class="vhint" id="vpInfo"></p><div id="vpList"></div></div>
+ </div>
  <div id="vTop">
   <button class="sib" id="vX" aria-label="Tutup edit video"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <b id="vTitle">Edit video</b>
@@ -681,10 +710,13 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
   <button class="btn main" id="vGo">Mula simpan</button><button class="btn" id="vExNo">Batal</button></div></div>
  <div class="vsheet" id="vDone" hidden><div class="vbox"><h3>Video siap</h3><p class="vhint" id="vDoneInfo"></p>
   <button class="btn main" id="vDl">Simpan ke telefon</button><button class="btn" id="vSh">Kongsi</button><button class="btn" id="vDoneNo">Teruskan edit</button></div></div>
- <div class="vsheet" id="vAsk" hidden><div class="vbox"><h3>Keluar dari edit video?</h3><p class="vhint">Video yang belum disimpan akan hilang.</p>
+ <div class="vsheet" id="vAsk" hidden><div class="vbox"><h3 id="vAskT">Keluar dari edit video?</h3><p class="vhint" id="vAskH">Video yang belum disimpan akan hilang.</p>
   <button class="btn main" id="vAskSave">Simpan dulu</button><button class="btn" id="vAskGo">Keluar</button><button class="btn" id="vAskNo">Batal</button></div></div>
  <div class="vsheet" id="vTxt" hidden><div class="vbox"><h3>Tulisan</h3><textarea id="vTxtIn" rows="3" maxlength="200" placeholder="Taip tulisan"></textarea>
   <button class="btn main" id="vTxtOk">Guna</button><button class="btn" id="vTxtNo">Batal</button></div></div>
+ <div class="vsheet" id="vpMenu" hidden><div class="vbox"><h3 id="vpMT"></h3><button class="btn main" id="vpOpen">Sambung edit</button><button class="btn" id="vpDup">Duplikat</button><button class="btn" id="vpRen">Tukar nama</button><button class="btn" id="vpDel">Padam</button><button class="btn" id="vpNo">Batal</button></div></div>
+ <div class="vsheet" id="vpName" hidden><div class="vbox"><h3>Tukar nama projek</h3><input id="vpNameIn" maxlength="60" aria-label="Nama projek"><button class="btn main" id="vpNameOk">Simpan nama</button><button class="btn" id="vpNameNo">Batal</button></div></div>
+ <div class="vsheet" id="vpAskDel" hidden><div class="vbox"><h3 id="vpDelT">Padam projek?</h3><p class="vhint">Projek ni akan dipadam dari VeloPix. Video asal dalam galeri telefon awak tak terjejas.</p><button class="btn main vdanger" id="vpDelOk">Padam</button><button class="btn" id="vpDelNo">Batal</button></div></div>
 </div>
 <div id="ownEd" hidden>
  <div id="oTop">
@@ -1439,7 +1471,7 @@ function ensureFonts(){if(!document.fonts)return Promise.resolve();return Promis
 
 
 // ---------- app shell: home, frame gallery, favourites, me
-const verTxt=()=>'VeloPix versi 14 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
+const verTxt=()=>'VeloPix versi 15 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
 let cardGen=1,curView='home',lastView='home';
 const FAVK='pb-fav';let FAV=[];try{FAV=JSON.parse(localStorage.getItem(FAVK)||'[]').filter(k=>infoOk(k))}catch(e){FAV=[]}
 function infoOk(key){const[c,k]=String(key).split(':');return c==='o'?!!(THEMES[k]&&THEMES[k].own):c==='p'?!!PSTY[k]:c==='w'?!!(THEMES[k]&&THEMES[k].wall):(c==='s'||c==='g')&&!!THEMES[k]&&!THEMES[k].wall}
@@ -2038,7 +2070,7 @@ async function loadSrc(file){const el=document.createElement('video');el.preload
  if(!isFinite(dur)||dur<=0){el.remove();URL.revokeObjectURL(url);throw new Error('Panjang video tak dapat dibaca')}
  if(!el.videoWidth){el.remove();URL.revokeObjectURL(url);throw new Error('Fail ni tiada gambar video')}
  if(el.readyState<2)await waitEv(el,'loadeddata','error',5000).catch(()=>{});
- const s={id:V.seq++,file,url,el,dur,w:el.videoWidth,h:el.videoHeight,name:(file.name||'video').replace(/\.[^.]+$/,''),strip:null};V.srcs.push(s);el.onseeked=()=>{if(!V.playing)draw()};makeStrip(s);return s}
+ const s={id:V.seq++,fid:uid(),file,url,el,dur,w:el.videoWidth,h:el.videoHeight,name:(file.name||'video').replace(/\.[^.]+$/,''),strip:null};V.srcs.push(s);el.onseeked=()=>{if(!V.playing)draw()};makeStrip(s);return s}
 async function makeStrip(s){try{const th=56,tw=Math.max(24,Math.round(th*s.w/s.h)),n=Math.min(40,Math.max(1,Math.ceil(s.dur/3)));const c=document.createElement('canvas');c.width=tw*n;c.height=th;const x=c.getContext('2d');
  const e=document.createElement('video');e.muted=true;e.preload='auto';e.playsInline=true;e.src=s.url;await waitEv(e,'loadeddata','error',8000);
  for(let i=0;i<n;i++){e.currentTime=Math.min(s.dur-0.05,(i+.5)*s.dur/n);await waitEv(e,'seeked','error',4000);try{x.drawImage(e,i*tw,0,tw,th)}catch(_){}
@@ -2051,9 +2083,9 @@ function busy(m){const e=$i('vEmpty'),p=e.querySelector('p');if(m){if(V.clips.le
 // ---------- history
 function snap(){return{clips:V.clips.map(cpC),ovs:V.ovs.map(o=>({...o})),ratio:V.ratio,fit:V.fit,vol:V.vol,mute:V.mute}}
 function restore(s){V.clips=s.clips.map(cpC);V.ovs=s.ovs.map(o=>({...o}));V.ratio=s.ratio;V.fit=s.fit;V.vol=s.vol;V.mute=s.mute;if(V.sel&&!findSel())V.sel=null;V.t=Math.min(V.t,total());layoutAll();seekPreview()}
-function commit(pre){V.hist.push(pre);if(V.hist.length>50)V.hist.shift();V.fut=[];V.changed=true;V.saved=false;syncUI()}
-function undo(){if(!V.hist.length)return;pause();V.fut.push(snap());restore(V.hist.pop());V.changed=true;V.saved=false;syncUI()}
-function redo(){if(!V.fut.length)return;pause();V.hist.push(snap());restore(V.fut.pop());V.changed=true;V.saved=false;syncUI()}
+function commit(pre){V.hist.push(pre);if(V.hist.length>50)V.hist.shift();V.fut=[];V.changed=true;V.saved=false;V.dirty=true;pSoon();syncUI()}
+function undo(){if(!V.hist.length)return;pause();V.fut.push(snap());restore(V.hist.pop());V.changed=true;V.saved=false;V.dirty=true;pSoon();syncUI()}
+function redo(){if(!V.fut.length)return;pause();V.hist.push(snap());restore(V.fut.pop());V.changed=true;V.saved=false;V.dirty=true;pSoon();syncUI()}
 function findSel(){if(!V.sel)return null;return V.sel.k==='c'?V.clips.find(c=>c.id===V.sel.id):V.ovs.find(o=>o.id===V.sel.id)}
 // ---------- drawing
 function ovBox(ctx,o,W,H){if(o.type==='img'){const m=o.s*Math.min(W,H)*.6,r=o.iw/o.ih,w=r>=1?m:m*r;return{w,h:w/r}}
@@ -2280,16 +2312,85 @@ async function audioPass(MB,aSrc,prog){const SR=48000,TT=total()||1;let done=0;
   if(w<need)await silence(need-w);done+=d;prog(done/TT)}}
 async function dl(){if(!V.out)return;const a=document.createElement('a');a.href=URL.createObjectURL(V.out.blob);a.download=V.out.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Video sedang disimpan ke telefon',2400)}
 async function share(){if(!V.out)return;try{await navigator.share({files:[new File([V.out.blob],V.out.name,{type:V.out.mime})],title:'VeloPix'})}catch(e){if(e&&e.name!=='AbortError')toast('Tak boleh kongsi, cuba Simpan ke telefon',2600)}}
+// ---------- projects (saved on this phone in IndexedDB)
+const PDB={p:null,persist:0};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function pdb(){return PDB.p||(PDB.p=new Promise((res,rej)=>{const r=indexedDB.open('velopix-vid',1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('proj'))d.createObjectStore('proj',{keyPath:'id'});if(!d.objectStoreNames.contains('file'))d.createObjectStore('file')};r.onsuccess=()=>res(r.result);r.onerror=()=>{PDB.p=null;rej(r.error)}}))}
+function idbq(store,mode,fn){return pdb().then(d=>new Promise((res,rej)=>{const tx=d.transaction(store,mode),st=tx.objectStore(store);let out;const q=fn(st);if(q)q.onsuccess=()=>{out=q.result};tx.oncomplete=()=>res(out);tx.onerror=tx.onabort=()=>rej(tx.error||new Error('db'))}))}
+const pAll=()=>idbq('proj','readonly',s=>s.getAll()).then(a=>(a||[]).sort((x,y)=>y.upd-x.upd));
+const pGet=id=>idbq('proj','readonly',s=>s.get(id));
+const pPut=p=>idbq('proj','readwrite',s=>s.put(p));
+const fGet=k=>idbq('file','readonly',s=>s.get(k));
+const fHas=k=>idbq('file','readonly',s=>s.count(k)).then(n=>n>0);
+const fPut=(k,b)=>idbq('file','readwrite',s=>s.put(b,k));
+const fKeys=()=>idbq('file','readonly',s=>s.getAllKeys());
+async function fGC(){try{const ps=await pAll(),keep=new Set();for(const p of ps)for(const f of p.files||[])keep.add(f.fid);const del=((await fKeys())||[]).filter(k=>!keep.has(k));if(del.length)await idbq('file','readwrite',s=>{for(const k of del)s.delete(k)})}catch(_){}}
+function uniqName(base,names){if(!names.has(base))return base;for(let i=1;;i++){const n=base+'('+i+')';if(!names.has(n))return n}}
+const p2=n=>String(n).padStart(2,'0');
+function defName(){const d=new Date();return 'Projek '+p2(d.getDate())+'-'+p2(d.getMonth()+1)}
+function ratioLabel(){if(V.ratio!=='asal')return V.ratio;if(!V.clips.length)return 'Asal';const F=frameSize(0),r=F.w/F.h;for(const k in RV)if(Math.abs(RV[k]-r)<.02)return k;return 'Asal'}
+function pState(){const used=new Set(V.clips.map(c=>c.src));const files=V.srcs.filter(s=>used.has(s)).map(s=>({fid:s.fid,name:s.name,type:s.file.type||'video/mp4'}));
+ return{files,st:{clips:V.clips.map(c=>({...c,cr:{...c.cr},src:c.src.fid})),ovs:V.ovs.map(o=>{const x={...o};if(o.type==='img'){x.imgUrl=o.imgUrl||(o.imgUrl=o.img.toDataURL('image/png'));delete x.img}return x}),ratio:V.ratio,fit:V.fit,vol:V.vol,mute:V.mute,seq:V.seq,t:V.t}}}
+function pThumb(){const sel=V.sel,pn=V.panel;try{if(V.crop||!V.clips.length)return null;V.sel=null;V.panel='';draw();const W=fr.w*fr.s*dpr,H=fr.h*fr.s*dpr;if(!(W>4&&H>4))return null;const k=Math.min(1,240/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(2,Math.round(W*k));c.height=Math.max(2,Math.round(H*k));c.getContext('2d').drawImage(cv,fr.x*dpr,fr.y*dpr,W,H,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}catch(_){return null}finally{if(sel!==V.sel||pn!==V.panel){V.sel=sel;V.panel=pn;draw()}}}
+let pTimer=0,pChain=Promise.resolve();
+function pSoon(){if(V.noProj||!V.open)return;clearTimeout(pTimer);pTimer=setTimeout(()=>{pSave().catch(e=>toast(saveErr(e),3200))},1500)}
+function pSave(){clearTimeout(pTimer);pTimer=0;const job=pChain.then(()=>pSaveNow());pChain=job.catch(()=>{});return job}
+function saveErr(e){return e&&/quota/i.test(e.name+' '+e.message)?'Ruang simpanan telefon penuh. Projek tak dapat disimpan.':'Projek tak dapat disimpan'}
+async function pSaveNow(){if(V.noProj||!V.open)return true;if(!V.pid&&!V.clips.length)return true;
+ const thumb=pThumb(),{files,st}=pState(),srcs=V.srcs.slice();
+ for(const f of files){const s=srcs.find(x=>x.fid===f.fid);if(!s||s.stored)continue;if(!(await fHas(f.fid)))await fPut(f.fid,s.file);s.stored=true}
+ const now=Date.now(),old=V.pid?await pGet(V.pid):null;
+ if(!V.pid){const ps=await pAll();V.pid=uid();V.pname=uniqName(V.pname||defName(),new Set(ps.map(p=>p.name)))}
+ await pPut({id:V.pid,name:V.pname,created:old?old.created:now,upd:now,ratio:ratioLabel(),dur:total(),thumb:thumb||(old&&old.thumb)||null,files,st});
+ V.dirty=false;
+ if(!PDB.persist){PDB.persist=1;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(_){}}
+ if(old&&old.files.some(f=>!files.find(g=>g.fid===f.fid)))fGC();
+ return true}
+function loadImgUrl(u){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u})}
+async function pOpen(id){const p=await pGet(id).catch(()=>null);if(!p){toast('Projek ni tak dijumpai',2400);pRender();return}
+ reset();V.pid=p.id;V.pname=p.name;showEd();V.busy=true;busy('Membuka projek...');const map={};let miss=0;
+ for(const f of p.files){try{const b=await fGet(f.fid);if(!b)throw 0;const file=b instanceof File?b:new File([b],(f.name||'video')+'.mp4',{type:f.type||b.type});const s=await loadSrc(file);s.fid=f.fid;s.stored=true;if(f.name)s.name=f.name;map[f.fid]=s}catch(_){miss++}}
+ if(!V.open||V.pid!==p.id)return;
+ const st=p.st;V.clips=st.clips.filter(c=>map[c.src]).map(c=>({...c,cr:{...c.cr},src:map[c.src]}));
+ V.ovs=[];for(const o of st.ovs){if(o.type==='img'){if(!o.imgUrl)continue;try{const im=await loadImgUrl(o.imgUrl);const c=document.createElement('canvas');c.width=o.iw;c.height=o.ih;c.getContext('2d').drawImage(im,0,0,o.iw,o.ih);V.ovs.push({...o,img:c})}catch(_){}}else V.ovs.push({...o})}
+ V.ratio=st.ratio;V.fit=st.fit;V.vol=st.vol;V.mute=st.mute;V.seq=Math.max(V.seq,st.seq||0)+1;V.t=Math.min(st.t||0,total());V.hist=[];V.fut=[];V.sel=null;V.changed=false;V.saved=true;V.dirty=false;V.busy=false;busy(null);layoutAll();seekPreview();requestAnimationFrame(()=>scrollTo(V.t));
+ if(miss)toast('Sebahagian video dalam projek ni tak dapat dibuka',3200)}
+async function pDup(id){try{const p=await pGet(id);if(!p)return;const ps=await pAll();const now=Date.now();await pPut({...p,id:uid(),name:uniqName(p.name,new Set(ps.map(x=>x.name))),created:now,upd:now});toast('Projek diduplikat',1600)}catch(e){toast(saveErr(e),3000)}pRender()}
+async function pRen(id,name){try{const p=await pGet(id);if(!p)return;p.name=name;await pPut(p)}catch(e){toast('Nama tak dapat ditukar',2400)}pRender()}
+async function pDelete(id){try{await idbq('proj','readwrite',s=>s.delete(id));await fGC();toast('Projek dipadam',1600)}catch(_){toast('Projek tak dapat dipadam',2400)}pRender()}
+function fmtDate(ms){const d=new Date(ms),h=d.getHours(),hh=h%12||12;return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()+'  '+hh+':'+p2(d.getMinutes())+' '+(h<12?'AM':'PM')}
+function fmtDur(t){t=Math.round(t||0);return p2(Math.floor(t/3600))+':'+p2(Math.floor(t/60)%60)+':'+p2(t%60)}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+let pMenuId=null,pRenderN=0;
+async function pRender(){const n=++pRenderN,L=$i('vpList');let ps=[];try{ps=await pAll()}catch(_){if(n===pRenderN){L.innerHTML='';$i('vpInfo').textContent='Projek tak dapat dibuka di pelayar ini.'}return}
+ if(n!==pRenderN)return;L.innerHTML='';
+ for(const p of ps){const d=document.createElement('div');d.className='vpCard';d.innerHTML='<button class="vpMain"><span class="vpTh">'+(p.thumb?'<img alt="" src="'+p.thumb+'">':'')+'</span><span class="vpTx"><span class="vpDt">'+fmtDate(p.upd)+'</span><b>'+esc(p.name)+'</b><span class="vpMeta"><span><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 7h3M6 11h3M6 15h3M15 7h3M15 11h3M15 15h3"/></svg>'+esc(p.ratio||'Asal')+'</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'+fmtDur(p.dur)+'</span></span></span></button><button class="vpMore" aria-label="Pilihan untuk '+esc(p.name)+'"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>';
+  d.querySelector('.vpMain').onclick=()=>pOpen(p.id);d.querySelector('.vpMore').onclick=()=>{pMenuId=p.id;$i('vpMT').textContent=p.name;$i('vpMenu').hidden=false};L.appendChild(d)}
+ let info=ps.length?ps.length+' projek. Tekan projek untuk sambung edit, tekan ⋮ untuk duplikat, tukar nama atau padam.':'Belum ada projek. Tekan Projek baru untuk mula edit video. Projek disimpan sendiri semasa awak edit.';
+ try{if(ps.length&&navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();if(n===pRenderN&&e.usage)info+=' Ruang digunakan: '+(e.usage/1048576<1024?Math.round(e.usage/1048576)+' MB':(e.usage/1073741824).toFixed(1)+' GB')+'.'}}catch(_){}
+ if(n===pRenderN)$i('vpInfo').textContent=info}
+const EDP=['vTop','vStage','vBar','vTlW','vPanel','vTools'];function edInert(on){for(const id of EDP){const e=$i(id);if(on)e.setAttribute('inert','');else e.removeAttribute('inert')}}
+function showList(){V.inList=true;$i('vProj').hidden=false;edInert(true);pRender()}
+function showEd(){V.inList=false;$i('vProj').hidden=true;edInert(false);syncUI();setPlayIc();requestAnimationFrame(()=>{layoutTl();draw()})}
+function pNew(){reset();V.noProj=false;showEd();if(!window.__noPick)$i('vFile').click()}
+async function toList(){if(V.busy){toast('Tunggu sampai siap atau tekan Batal',2200);return}pause();if(V.crop)endCrop(false);
+ if(V.clips.length||V.pid){toast('Menyimpan projek...',1200);try{await pSave()}catch(e){V.askFail=1;$i('vAskT').textContent='Projek tak dapat disimpan';$i('vAskH').textContent=saveErr(e)+' Awak boleh simpan video dulu, atau keluar tanpa simpan.';$i('vAskSave').textContent='Simpan video';$i('vAskGo').textContent='Keluar tanpa simpan';$i('vAsk').hidden=false;return}}
+ const had=V.pid;reset();showList();if(had)toast('Projek disimpan',1600)}
 // ---------- open / close
-function open(mode){if(V.open)return;V.open=true;$i('vidEd').hidden=false;document.body.classList.add('stu');try{history.pushState({vid:1},'')}catch(e){}V.afterLoad=mode==='conv'?()=>{openEx()}:null;syncUI();setPlayIc();requestAnimationFrame(()=>{layoutTl();draw()});if(!window.__noPick)$i('vFile').click()}
-function hide(){pause();V.open=false;$i('vidEd').hidden=true;document.body.classList.remove('stu');for(const s of V.srcs){try{s.el.pause();s.el.removeAttribute('src');s.el.load();s.el.remove()}catch(_){}URL.revokeObjectURL(s.url);if(s.inp)try{s.inp.dispose&&s.inp.dispose()}catch(_){}}
- V.crop=null;$i('vTlW').hidden=false;$i('vBar').hidden=false;V.srcs=[];V.clips=[];V.ovs=[];V.hist=[];V.fut=[];V.sel=null;V.t=0;V.changed=false;V.saved=false;V.out=null;V.ratio='asal';V.fit='contain';V.vol=1;V.mute=false;V.panel='';for(const id of['vEx','vDone','vAsk','vTxt'])$i(id).hidden=true}
-function close(){if(V.busy&&!$i('vEx').hidden){toast('Tunggu sampai siap atau tekan Batal',2200);return}if(V.changed&&!V.saved&&V.clips.length){$i('vAsk').hidden=false;return}V.closing=true;history.back()}
+function open(mode){if(V.open)return;V.open=true;$i('vidEd').hidden=false;document.body.classList.add('stu');try{history.pushState({vid:1},'')}catch(e){}
+ if(mode==='conv'){V.noProj=true;V.afterLoad=()=>{openEx()};showEd();if(!window.__noPick)$i('vFile').click()}else{V.noProj=false;V.afterLoad=null;showList()}}
+function reset(){pause();clearTimeout(pTimer);pTimer=0;for(const s of V.srcs){try{s.el.pause();s.el.removeAttribute('src');s.el.load();s.el.remove()}catch(_){}URL.revokeObjectURL(s.url);if(s.inp)try{s.inp.dispose&&s.inp.dispose()}catch(_){}}
+ if(V.crop){V.crop=null;cropMode(false)}$i('vTlW').hidden=false;$i('vBar').hidden=false;V.srcs=[];V.clips=[];V.ovs=[];V.hist=[];V.fut=[];V.sel=null;V.t=0;V.changed=false;V.saved=false;V.dirty=false;V.out=null;V.ratio='asal';V.fit='contain';V.vol=1;V.mute=false;V.panel='';V.pid=null;V.pname=null;V.askFail=0;for(const id of['vEx','vDone','vAsk','vTxt'])$i(id).hidden=true;askText0();busy(null);if(V.open){syncUI();layoutTl();draw()}}
+function askText0(){$i('vAskT').textContent='Keluar dari edit video?';$i('vAskH').textContent='Video yang belum disimpan akan hilang.';$i('vAskSave').textContent='Simpan dulu';$i('vAskGo').textContent='Keluar'}
+function hide(){reset();V.open=false;V.inList=false;$i('vidEd').hidden=true;$i('vProj').hidden=true;edInert(false);for(const id of['vpMenu','vpName','vpAskDel'])$i(id).hidden=true;document.body.classList.remove('stu')}
+function close(){if(V.busy&&!$i('vEx').hidden){toast('Tunggu sampai siap atau tekan Batal',2200);return}if(!V.noProj){toList();return}if(V.changed&&!V.saved&&V.clips.length){$i('vAsk').hidden=false;return}V.closing=true;history.back()}
 function onPop(){if(!V.open)return false;if(V.closing){V.closing=false;hide();return true}const back=()=>{try{history.pushState({vid:1},'')}catch(e){}};
- if(V.busy){back();toast('Tunggu sampai siap atau tekan Batal',2200);return true}
- for(const id of['vDone','vAsk','vTxt','vEx'])if(!$i(id).hidden){$i(id).hidden=true;back();return true}
+ if(V.busy&&!V.inList){back();toast('Tunggu sampai siap atau tekan Batal',2200);return true}
+ for(const id of['vDone','vAsk','vTxt','vEx','vpMenu','vpName','vpAskDel'])if(!$i(id).hidden){$i(id).hidden=true;back();return true}
+ if(V.inList){hide();return true}
  if(V.crop){endCrop(false);back();return true}
  if(V.sel){V.sel=null;syncUI();layoutTl();draw();back();return true}
+ if(!V.noProj){back();toList();return true}
  if(V.changed&&!V.saved&&V.clips.length){back();$i('vAsk').hidden=false;return true}hide();return true}
 function init(){cv=$i('vCv');cx=cv.getContext('2d');tl=$i('vTl');tlIn=$i('vTlIn');trC=$i('vTrC');trO=$i('vTrO');hold=document.createElement('div');hold.style.cssText='position:absolute;width:64px;height:64px;opacity:.01;pointer-events:none;overflow:hidden;left:0;top:0';$i('vStage').appendChild(hold);
  $i('vX').onclick=close;$i('vUndo').onclick=undo;$i('vRedo').onclick=redo;$i('vSave').onclick=openEx;$i('vPick').onclick=()=>$i('vFile').click();
@@ -2301,14 +2402,21 @@ function init(){cv=$i('vCv');cx=cv.getContext('2d');tl=$i('vTl');tlIn=$i('vTlIn'
  for(const[id,k]of[['vFmt','fmt'],['vRes','res'],['vQ','q']])$i(id).onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||V.busy)return;EX[k]=b.dataset.v;segSync()};
  $i('vGo').onclick=exportRun;$i('vExNo').onclick=()=>{if(V.busy){V.cancel=true;return}$i('vEx').hidden=true};
  $i('vDl').onclick=dl;$i('vSh').onclick=share;$i('vDoneNo').onclick=()=>{$i('vDone').hidden=true};
- $i('vAskSave').onclick=()=>{$i('vAsk').hidden=true;openEx()};$i('vAskGo').onclick=()=>{$i('vAsk').hidden=true;V.closing=true;history.back()};$i('vAskNo').onclick=()=>{$i('vAsk').hidden=true};
+ $i('vAskSave').onclick=()=>{$i('vAsk').hidden=true;openEx()};$i('vAskGo').onclick=()=>{$i('vAsk').hidden=true;if(V.noProj){V.closing=true;history.back()}else{reset();showList()}};$i('vAskNo').onclick=()=>{$i('vAsk').hidden=true};
+ $i('vpX').onclick=()=>{V.closing=true;history.back()};$i('vpNew').onclick=pNew;
+ $i('vpOpen').onclick=()=>{$i('vpMenu').hidden=true;pOpen(pMenuId)};$i('vpDup').onclick=()=>{$i('vpMenu').hidden=true;pDup(pMenuId)};
+ $i('vpRen').onclick=()=>{$i('vpMenu').hidden=true;$i('vpNameIn').value=$i('vpMT').textContent;$i('vpName').hidden=false;setTimeout(()=>{$i('vpNameIn').focus();$i('vpNameIn').select()},50)};
+ $i('vpNameOk').onclick=()=>{const v=$i('vpNameIn').value.trim().slice(0,60);$i('vpName').hidden=true;if(v)pRen(pMenuId,v)};$i('vpNameNo').onclick=()=>{$i('vpName').hidden=true};
+ $i('vpNameIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$i('vpNameOk').click()}};
+ $i('vpDel').onclick=()=>{$i('vpMenu').hidden=true;$i('vpDelT').textContent='Padam '+$i('vpMT').textContent+'?';$i('vpAskDel').hidden=false};$i('vpDelOk').onclick=()=>{$i('vpAskDel').hidden=true;pDelete(pMenuId)};$i('vpDelNo').onclick=()=>{$i('vpAskDel').hidden=true};$i('vpNo').onclick=()=>{$i('vpMenu').hidden=true};
+ const bg=()=>{if(V.open&&!V.inList&&!V.noProj&&(V.dirty||V.clips.length&&!V.pid))pSave().catch(()=>{})};document.addEventListener('visibilitychange',()=>{if(document.hidden)bg()});addEventListener('pagehide',bg);
  $i('vTxtOk').onclick=txtOk;$i('vTxtNo').onclick=()=>{$i('vTxt').hidden=true;txtFor=null};
  addEventListener('resize',()=>{if(V.open){layoutTl();draw()}});if(window.ResizeObserver)new ResizeObserver(()=>{if(V.open)draw()}).observe($i('vStage'));
  addEventListener('keydown',e=>{if(!V.open||(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)))return;if(e.key===' '){e.preventDefault();V.playing?pause():play()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}});
  document.fonts&&document.fonts.ready.then(()=>{if(V.open)draw()});
  $$('#stuRow [data-vid]').forEach(b=>b.onclick=()=>open(b.dataset.vid))}
 init();
-return{V,open,openCrop,endCrop,setRat,openTf,ovFill,rot90,flipC,cropCorner,onPop:onPop,addFiles,play,pause,exportRun,EX,segSync,draw,layoutTl,syncUI,locate,total,undo,redo,splitHere,trim,askText,txtOk,addImg}})();
+return{V,open,pNew,pOpen,pAll,pGet,pDup,pRen,pDelete,pSave,toList,showList,fKeys,openCrop,endCrop,setRat,openTf,ovFill,rot90,flipC,cropCorner,onPop:onPop,addFiles,play,pause,exportRun,EX,segSync,draw,layoutTl,syncUI,locate,total,undo,redo,splitHere,trim,askText,txtOk,addImg}})();
 function vidOnPop(){return VID.onPop()}
 
 // ---------- own frames (Frame sendiri)
