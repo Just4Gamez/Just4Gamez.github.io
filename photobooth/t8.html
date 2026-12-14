@@ -1256,11 +1256,15 @@ SX.denoise=(d,w,h,strength)=>{if(strength<=0)return;const n=w*h,r=2,eps=Math.pow
 const cd2=(d,i,r,g,b)=>{const x=d[i]-r,y=d[i+1]-g,z=d[i+2]-b;return x*x*.6+y*y+z*z*.5};
 
 // plain background guess: flood from every border pixel through similar colours. returns Uint8 keep mask (1 = keep)
-SX.floodBg=(d,w,h,tol)=>{const n=w*h,bg=new Uint8Array(n),q=new Int32Array(n);let qh=0,qt=0;const T=tol*tol;
- const seed=i=>{if(bg[i])return;bg[i]=1;q[qt++]=i};for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x)}for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1)}
+SX.floodBg=(d,w,h,tol)=>{const n=w*h,bg=new Uint8Array(n),q=new Int32Array(n),og=new Int32Array(n);let qh=0,qt=0;const T=tol*tol,T2=T*6.25;
+ const seed=i=>{if(bg[i])return;bg[i]=1;og[i]=i;q[qt++]=i};
+ // trust the top edge and the upper half of the sides as background; the rest of the edge (where a body often touches) counts only if it matches those colours
+ const tr=[];for(let x=0;x<w;x++)tr.push(x);for(let y=0;y<h>>1;y++){tr.push(y*w);tr.push(y*w+w-1)}const smp=[];const stp=Math.max(1,Math.floor(tr.length/96));for(let i=0;i<tr.length;i+=stp)smp.push(tr[i]*4);
+ const likeBg=i=>{for(const o of smp)if(cd2(d,i*4,d[o],d[o+1],d[o+2])<T2)return true;return false};
+ for(const i of tr)seed(i);for(let x=0;x<w;x++){const i=(h-1)*w+x;if(likeBg(i))seed(i)}for(let y=h>>1;y<h;y++){if(likeBg(y*w))seed(y*w);if(likeBg(y*w+w-1))seed(y*w+w-1)}
  while(qh<qt){const p=q[qh++],x=p%w,y=(p-x)/w,j=p*4,r=d[j],g=d[j+1],b=d[j+2];
-  const tryN=k=>{if(bg[k])return;if(cd2(d,k*4,r,g,b)<T){bg[k]=1;q[qt++]=k}};if(x>0)tryN(p-1);if(x<w-1)tryN(p+1);if(y>0)tryN(p-w);if(y<h-1)tryN(p+w)}
- // also drift guard: compare with border average so gradients don't eat the subject
+  const o=og[p]*4,or=d[o],ogg=d[o+1],ob=d[o+2];const tryN=k=>{if(bg[k])return;if(cd2(d,k*4,r,g,b)<T&&cd2(d,k*4,or,ogg,ob)<T2){bg[k]=1;og[k]=og[p];q[qt++]=k}};if(x>0)tryN(p-1);if(x<w-1)tryN(p+1);if(y>0)tryN(p-w);if(y<h-1)tryN(p+w)}
+ // each pixel also stays close to the border colour it grew from, so slow colour changes don't eat the subject
  const keep=new Uint8Array(n);for(let i=0;i<n;i++)keep[i]=bg[i]?0:1;return keep};
 // tap selection: connected area similar to the tapped colour
 SX.wand=(d,w,h,sx,sy,tol)=>{const n=w*h,sel=new Uint8Array(n);sx=Math.max(0,Math.min(w-1,sx|0));sy=Math.max(0,Math.min(h-1,sy|0));const s=sy*w+sx,j=s*4,r=d[j],g=d[j+1],b=d[j+2],T=tol*tol,q=new Int32Array(n);let qh=0,qt=0;sel[s]=1;q[qt++]=s;
@@ -1509,7 +1513,7 @@ TOOLS.bg={label:'Buang latar',title:'Cut',make(){const W=STU.W;const[MW,MH]=capS
  async function autoAI(){return stBusy('Mencari orang dalam gambar...',async()=>{st.push();try{await segLoad();const[iw,ih]=capSize(W.width,W.height,1024,1.1e6);const ic=mkc(iw,ih);ic.getContext('2d').drawImage(W,0,0,iw,ih);const r=SEG.segment(ic);const m=r.confidenceMasks[0],bgA=m.getAsFloat32Array(),w=m.width,h=m.height;const keep=new Uint8ClampedArray(w*h);let on=0;for(let i=0;i<w*h;i++){const v=clamp((1-bgA[i]-.3)/.4,0,1);keep[i]=v*255;if(v>.5)on++}try{r.confidenceMasks.forEach(x=>x.close())}catch(e){}
    const fr=on/(w*h);if(fr<.01||fr>.98){toast('Tak jumpa orang. Saya cuba buang latar ikut warna.',3500);flood(true);return}const mc=maskFrom(keep,w,h);mx.clearRect(0,0,MW,MH);mx.imageSmoothingQuality='high';mx.drawImage(mc,0,0,MW,MH);freeC(mc);refeather()}catch(e){console.warn(e);toast('Auto orang tak dapat dimuat (perlukan internet). Saya guna buang latar ikut warna.',4500);flood(true)}})}
  function flood(noPush){if(!noPush)st.push();const[fw,fh]=capSize(MW,MH,900,7e5),c=mkc(fw,fh),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(W,0,0,fw,fh);const d=x.getImageData(0,0,fw,fh).data;const k=SX.clean(SX.floodBg(d,fw,fh,tol),fw,fh,.003);const keep=new Uint8ClampedArray(fw*fh);let on=0;for(let i=0;i<k.length;i++){keep[i]=k[i]*255;on+=k[i]}
-  if(on===k.length){toast('Latar tak rata. Guna berus Padam untuk buang latar.',4000)}const mc=maskFrom(keep,fw,fh);mx.clearRect(0,0,MW,MH);mx.imageSmoothingQuality='high';mx.drawImage(mc,0,0,MW,MH);freeC(mc);refeather();syncTop()}
+  if(on===k.length||on<k.length*.03){if(on<k.length*.03){keep.fill(255)}toast('Latar tak rata. Guna berus Padam, atau Tongkat ajaib pada latar.',4500)}const mc=maskFrom(keep,fw,fh);mx.clearRect(0,0,MW,MH);mx.imageSmoothingQuality='high';mx.drawImage(mc,0,0,MW,MH);freeC(mc);refeather();syncTop()}
  function wand(p){st.push();const d=proxyPix(),sel=SX.wand(d,MW,MH,p.x*sc,p.y*sc,tol);const keep=new Uint8ClampedArray(MW*MH);for(let i=0;i<keep.length;i++)keep[i]=sel[i]?255:0;const m=maskFrom(keep,MW,MH);mx.globalCompositeOperation='destination-out';mx.drawImage(m,0,0);mx.globalCompositeOperation='source-over';freeC(m);refeather();syncTop()}
  function seg(a,b){mx.save();mx.globalCompositeOperation=mode==='erase'?'destination-out':'source-over';mx.strokeStyle='#fff';mx.fillStyle='#fff';mx.lineCap='round';mx.lineJoin='round';mx.lineWidth=brushR()*2*sc;mx.beginPath();if(a){mx.moveTo(a.x*sc,a.y*sc);mx.lineTo(b.x*sc,b.y*sc);mx.stroke()}else{mx.arc(b.x*sc,b.y*sc,brushR()*sc,0,TAU);mx.fill()}mx.restore();dirty=true}
  const bgRow=()=>{const g=document.createElement('div');g.className='sbg';const add=(lab,paint,val,aria)=>{const b=document.createElement('button');b.setAttribute('aria-label',aria);const cv=mkc(88,88);paint(cv.getContext('2d'));b.append(cv);if(lab){const s=document.createElement('span');s.textContent=lab;b.append(s)}b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(val==='file'){$('#sBgFile').click();return}bg=val;dirty=true;sRender()};b.setAttribute('aria-pressed',val&&val.t==='none');g.append(b);return b};
@@ -1670,6 +1674,7 @@ function tScene(){const c=mkc(1600,1200),x=c.getContext('2d');let g=x.createLine
  const id=x.getImageData(0,660,1600,540);for(let i=0;i<id.data.length;i+=4){const n=Math.random()*60;id.data[i]=40+n*.4;id.data[i+1]=110+n;id.data[i+2]=40;id.data[i+3]=255}x.putImageData(id,0,660);
  x.fillStyle='#d22';x.beginPath();x.arc(800,600,90,0,TAU);x.fill();x.fillStyle='#f5d0a0';x.beginPath();x.arc(400,420,110,0,TAU);x.fill();x.fillStyle='#333';x.font='bold 64px sans-serif';x.fillText('VeloPix Ujian',520,160);return c}
 function tPlain(){const c=mkc(1200,1500),x=c.getContext('2d');x.fillStyle='#e9e4f2';x.fillRect(0,0,1200,1500);x.fillStyle='#b07a4f';x.beginPath();x.arc(600,700,300,0,TAU);x.fill();x.beginPath();x.arc(370,420,110,0,TAU);x.arc(830,420,110,0,TAU);x.fill();x.fillStyle='#222';x.beginPath();x.arc(500,650,30,0,TAU);x.arc(700,650,30,0,TAU);x.fill();return c}
+$('#tSrc').onclick=()=>{if(STU.tool&&STU.tool.down)STU.tool.down({x:400,y:420})};
 $('#tSrc').onclick=()=>{if(STU.tool&&STU.tool.down)STU.tool.down({x:400,y:420})};
 $('#tSrc').onclick=()=>{if(STU.tool&&STU.tool.down)STU.tool.down({x:400,y:420})};
 $$('[data-tst]').forEach(b=>b.onclick=()=>{const k=b.dataset.tst.split(':');stuOpen(k[0]==='p'?tPlain():tScene(),{tool:k[1]||null})});
