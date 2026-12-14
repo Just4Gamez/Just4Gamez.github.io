@@ -200,7 +200,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
   <p class="ey">VELOPIX STUDIO</p>
   <h2>Jom simpan kenangan hari ini</h2>
   <p class="d">Pilih frame, letak gambar, hias, kemudian simpan atau hantar ke Canva.</p>
-  <div class="row"><button class="btn main" id="hBooth">Mod booth</button><button class="btn" id="hGal">Pilih gambar</button></div>
+  <div class="row"><button class="btn main" id="hBooth">Kamera efek wajah</button><button class="btn" id="hGal">Pilih gambar</button></div>
  </div>
  <div id="albHome" hidden><div class="sec"><h3>Album saya</h3><button id="albMore">Lihat semua</button></div><div class="arow" id="rowA"></div></div>
  <button class="cur" id="hCur" hidden><canvas id="hCurCv"></canvas><div><b>Sambung projek</b><span>Gambar awak masih ada. Tekan untuk teruskan edit.</span></div></button>
@@ -239,7 +239,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
  </div>
  <div class="list" id="mHelp">
   <h4>Cara guna</h4>
-  <ol><li>Pilih frame di Utama atau Frame.</li><li>Tekan ruang gambar untuk letak gambar, atau guna Mod booth untuk ambil gambar dengan kiraan.</li><li>Edit gambar dan tambah hiasan.</li><li>Pergi ke Simpan. Simpan ke telefon, atau tekan Kongsi dan pilih Canva.</li></ol>
+  <ol><li>Pilih frame di Utama atau Frame.</li><li>Tekan ruang gambar untuk letak gambar, atau tekan Kamera efek wajah (butang tengah di menu bawah) untuk ambil gambar dengan efek wajah.</li><li>Edit gambar dan tambah hiasan.</li><li>Pergi ke Simpan. Simpan ke telefon, atau tekan Kongsi dan pilih Canva.</li></ol>
  </div>
  <p class="ver" id="verMe"></p>
 </div></div></section>
@@ -308,9 +308,9 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
    <div class="row">
     <button class="btn main" id="bGal">Pilih dari galeri</button>
     <button class="btn" id="bCam">Ambil gambar</button>
-    <button class="btn" id="bBooth">Mod booth</button>
+    <button class="btn" id="bBooth">Kamera efek wajah</button>
    </div>
-   <p class="hint">Galeri isi ruang kosong ikut turutan. Mod booth ambil gambar satu demi satu dengan kiraan, dan boleh pilih efek wajah.</p>
+   <p class="hint">Galeri isi ruang kosong ikut turutan. Kamera efek wajah ambil gambar satu demi satu dengan kiraan, dan awak pilih efek wajah di bawah gambar kamera.</p>
    <h3>Ruang gambar</h3>
    <div class="slots" id="slots"></div>
    <div class="row" style="margin-top:12px"><button class="btn" id="bClear">Buang semua gambar</button></div>
@@ -1069,7 +1069,7 @@ $('#bNew').onclick=()=>{S.photos=[];fillDemo();S.items=[];S.si=-1;S.sel=0;syncSl
 // ---------- booth
 let stream=null,facing='user',secs=3,busy=false;
 async function openCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}},audio:false});const v=$('#vid');v.srcObject=stream;await v.play().catch(()=>{});fxPrev=[];$('#bcv').classList.toggle('mirror',facing==='user')}
-$('#bBooth').onclick=async()=>{try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;await openCam();$('#booth').classList.add('on');fxStart();$('#bInfo').textContent=`Mod booth · ${L.np} gambar`}catch(e){toast('Kamera langsung tak dapat dibuka di sini. Guna butang Ambil gambar atau Pilih dari galeri.')}};
+$('#bBooth').onclick=async()=>{try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;await openCam();$('#booth').classList.add('on');fxStart();$('#bInfo').textContent=`Mod booth · ${L.np} gambar`}catch(e){const n=e&&e.name||'';let m;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!isSecureContext)m='Pelayar ini tak benarkan kamera. Buka pautan apps dalam Chrome atau Safari, kemudian tekan Kamera efek wajah.';else if(n==='NotAllowedError'||n==='SecurityError')m='Kamera belum dibenarkan. Benarkan kamera untuk laman ini dalam tetapan pelayar, kemudian cuba lagi.';else if(n==='NotFoundError'||n==='OverconstrainedError')m='Tiada kamera dijumpai pada peranti ini.';else if(n==='NotReadableError'||n==='AbortError')m='Kamera sedang diguna oleh apps lain. Tutup apps itu dan cuba lagi.';else m='Kamera tak dapat dibuka di sini. Buka pautan apps dalam Chrome atau Safari dan cuba lagi.';toast(m,7000)}};
 function closeBooth(){fxStop();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;busy=false;$('#booth').classList.remove('on');$('#cd').textContent=''}
 $('#bClose').onclick=closeBooth;$('#bFlipCam').onclick=async()=>{facing=facing==='user'?'environment':'user';try{await openCam()}catch(e){toast('Kamera lain tak dapat dibuka')}};
 $('#bSec').onclick=()=>{secs=secs===3?5:secs===5?10:3;$('#bSec').textContent=`Kiraan ${secs} saat`};
@@ -1260,12 +1260,12 @@ $('#fxK').oninput=e=>{fxK=e.target.value/100;$('#fxKv').textContent=e.target.val
 fxBuild();$('#fxKw').hidden=fxCur==='asli';
 
 // ---------- misc
-let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+let tt=0;function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms||2600)}
 function ensureFonts(){if(!document.fonts)return Promise.resolve();return Promise.all(['700 40px "Dancing Script"','600 40px Caveat','40px "Bebas Neue"','40px "Special Elite"','600 40px Fredoka','40px Pacifico'].map(f=>document.fonts.load(f).catch(()=>{})))}
 
 
 // ---------- app shell: home, frame gallery, favourites, me
-const verTxt=()=>'VeloPix versi 6.1 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
+const verTxt=()=>'VeloPix versi 6.2 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
 let cardGen=1,curView='home',lastView='home';
 const FAVK='pb-fav';let FAV=[];try{FAV=JSON.parse(localStorage.getItem(FAVK)||'[]').filter(k=>infoOk(k))}catch(e){FAV=[]}
 function infoOk(key){const[c,k]=String(key).split(':');return c==='p'?!!PSTY[k]:c==='w'?!!(THEMES[k]&&THEMES[k].wall):(c==='s'||c==='g')&&!!THEMES[k]&&!THEMES[k].wall}
@@ -1328,7 +1328,7 @@ $('#avSave').onclick=async()=>{const it=albCur;if(!it)return;try{if(isViewer()){
 $('#avShare').onclick=async()=>{const it=albCur;if(!it)return;try{const f=new File([it.blob],it.name,{type:it.type});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'VeloPix'});else toast('Kongsi tak disokong di sini. Tekan Simpan semula.')}catch(e){if(e&&e.name==='AbortError')return;toast('Kongsi tak dapat dibuka di sini.')}};
 $('#avDel').onclick=async()=>{const it=albCur;if(!it)return;if(!albDelArm){albDelArm=1;$('#avDel').textContent='Ya, padam';toast('Tekan Ya, padam sekali lagi untuk buang gambar ini');return}try{await albTx('readwrite',st=>st.delete(it.id));albClose();await buildAlb();albHome();toast('Gambar dipadam dari album')}catch(e){toast('Tak dapat padam')}};
 $('#albBack').onclick=()=>show('me');$('#mAlb').onclick=()=>show('alb');$('#albMore').onclick=()=>show('alb');
-$$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$$('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='ed')$('#hBooth').click();else show(b.dataset.v)});
 $('#bBack').onclick=()=>{if(history.state&&history.state.ed)history.back();else show(lastView==='ed'?'home':lastView,true)};
 addEventListener('popstate',()=>{if(curView==='ed'){if($('#booth').classList.contains('on'))closeBooth();show(lastView==='ed'?'home':lastView,true)}});
 $('#hGal').onclick=()=>{show('ed');tab('pic');$('#fGal').click()};
