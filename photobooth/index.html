@@ -228,11 +228,22 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 .stuRow .ic{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,var(--a),var(--b))}
 .stuRow .ic svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:900px) and (orientation:landscape){#stu{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto minmax(0,1fr)}#sTop{grid-column:1/3}#sStage{grid-column:1;grid-row:2/4}#sTh{grid-column:2;grid-row:2}#sPanel{grid-column:2;grid-row:3;max-height:none}#sBar{grid-column:2;grid-row:3;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;padding:12px;border-top:0}#sBar button{max-width:none;flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:16px;border-radius:12px;background:#1c1924;height:54px}}
+#bInst{flex:none;display:flex;align-items:center;gap:6px;background:var(--acc);color:#fff;border:0;border-radius:999px;min-height:40px;padding:0 14px;font:600 14px Fredoka,sans-serif;cursor:pointer}
+#bInst[hidden]{display:none}
+#bInst svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#vpInstSheet{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+#vpInstSheet[hidden]{display:none}
+#vpInstSheet .ibox{background:#1a1721;color:#f3f0f8;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;max-height:90vh;overflow:auto}
+#vpInstSheet h3{margin:0;font:600 19px Fredoka,sans-serif}
+#vpInstSheet ol{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15px;line-height:1.45}
+#vpInstSheet .ihint{color:#a9a1b8;font-size:13.5px;margin:0;line-height:1.4}
+#vpInstSheet .btn{min-height:48px;background:#211e29;border-color:#2f2a3a;color:#f3f0f8}
+#vpInstSheet .btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
 </style>
 </head>
 <body>
 <section class="view on" id="vHome"><div class="scroll"><div class="wrap">
- <div class="ph"><h2>VeloPix</h2></div>
+ <div class="ph"><h2>VeloPix</h2><button id="bInst" hidden aria-label="Install VeloPix"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Install</button></div>
  <div class="hero">
   <p class="ey">VELOPIX STUDIO</p>
   <h2>Jom simpan kenangan hari ini</h2>
@@ -473,6 +484,8 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
  <div class="ssheet" id="sAsk" hidden><div class="sbox"><h3>Keluar tanpa simpan?</h3><p class="shint">Perubahan pada gambar ini akan hilang.</p>
   <button class="btn main" id="sAskSave">Simpan dulu</button><button class="btn" id="sAskGo">Keluar</button><button class="btn" id="sAskNo">Batal</button></div></div>
 </div>
+<div id="vpInstSheet" hidden role="dialog" aria-modal="true" aria-labelledby="vpInstTitle"><div class="ibox"><h3 id="vpInstTitle">Install VeloPix</h3><p class="ihint" id="vpInstWhere"></p><ol id="vpInstSteps"></ol>
+ <button class="btn main" id="vpInstCopy">Salin link VeloPix</button><button class="btn" id="vpInstClose">Tutup</button></div></div>
 <div id="toast" role="status"></div>
 <input type="file" id="fGal" accept="image/*" multiple hidden>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
@@ -1156,7 +1169,7 @@ function ensureFonts(){if(!document.fonts)return Promise.resolve();return Promis
 
 
 // ---------- app shell: home, frame gallery, favourites, me
-const verTxt=()=>'VeloPix versi 8 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
+const verTxt=()=>'VeloPix versi 9 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
 let cardGen=1,curView='home',lastView='home';
 const FAVK='pb-fav';let FAV=[];try{FAV=JSON.parse(localStorage.getItem(FAVK)||'[]').filter(k=>infoOk(k))}catch(e){FAV=[]}
 function infoOk(key){const[c,k]=String(key).split(':');return c==='p'?!!PSTY[k]:c==='w'?!!(THEMES[k]&&THEMES[k].wall):(c==='s'||c==='g')&&!!THEMES[k]&&!THEMES[k].wall}
@@ -1667,6 +1680,41 @@ let stuPend=null;
 $('#sFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const c=await loadBig(f);stuOpen(c,{tool:stuPend})}catch(_){toast('Gambar tak dapat dibuka. Cuba format JPG atau PNG.')}};
 $$('#stuRow button').forEach(b=>b.onclick=()=>{stuPend=b.dataset.st||null;$('#sFile').click()});
 $('#eStu').onclick=()=>{const p=curPhoto();if(!p){toast('Letak gambar dulu');return}stuOpen(toCanvas(p.img),{from:S.sel})};
+
+// ---------- install button
+(function(){
+const b=document.getElementById('bInst'),sh=document.getElementById('vpInstSheet');if(!b||!sh)return;
+let dp=null;
+const ua=navigator.userAgent||'';
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAnd=/Android/.test(ua);
+const inApp=/FBAN|FBAV|Instagram|Line\/|; wv\)|TikTok|Bytedance|Twitter|Snapchat|MicroMessenger/i.test(ua);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+const show=()=>{b.hidden=standalone()};
+show();
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;b.dataset.p='1';show()});
+addEventListener('appinstalled',()=>{dp=null;b.hidden=true;sh.hidden=true;toast('VeloPix sudah dipasang. Buka dari skrin utama.',3200)});
+const li=s=>{const l=document.createElement('li');l.innerHTML=s;return l};
+function steps(){
+ const o=document.getElementById('vpInstSteps'),w=document.getElementById('vpInstWhere');o.textContent='';
+ const open1=isIOS?'Safari':'Chrome';
+ w.textContent=inApp?'Link ni dibuka dalam apps lain, jadi install tak boleh dibuat di sini.':'Kalau link dibuka dari apps lain (contoh WhatsApp atau Claude Duet), buka dalam '+open1+' dulu.';
+ if(inApp)o.append(li('Tekan <b>Salin link VeloPix</b> di bawah.'),li('Buka <b>'+open1+'</b> dan tampal link tu.'),li('Tekan butang <b>Install</b> sekali lagi.'));
+ else if(isIOS)o.append(li('Buka link dalam <b>Safari</b>.'),li('Tekan butang <b>Kongsi</b> (petak dengan anak panah ke atas).'),li('Pilih <b>Add to Home Screen</b> (Tambah ke Skrin Utama), kemudian <b>Add</b>.'));
+ else if(isAnd)o.append(li('Buka link dalam <b>Chrome</b>.'),li('Tekan <b>⋮</b> di atas kanan.'),li('Pilih <b>Install app</b> atau <b>Add to Home screen</b>, kemudian <b>Install</b>.'));
+ else o.append(li('Buka link dalam <b>Chrome</b> atau <b>Edge</b>.'),li('Tekan ikon install di hujung kanan bar alamat, atau tekan <b>⋮</b>.'),li('Pilih <b>Install VeloPix</b>.'));
+}
+b.onclick=async()=>{
+ if(dp){const e=dp;dp=null;try{await e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted'){toast('VeloPix sedang dipasang',2600);return}}catch(_){}}
+ steps();sh.hidden=false;
+};
+const url=location.origin+location.pathname;
+document.getElementById('vpInstCopy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(url);toast('Link disalin',2000)}catch(_){prompt('Salin link ni:',url)}
+};
+document.getElementById('vpInstClose').onclick=()=>{sh.hidden=true};
+sh.addEventListener('click',e=>{if(e.target===sh)sh.hidden=true});
+})();
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
