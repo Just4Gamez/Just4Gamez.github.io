@@ -2194,7 +2194,7 @@ function splitHere(){const L=locate(V.t);if(!L)return;const c=L.c;if(L.lt-c.in<0
  const pre=snap();const n={...cpC(c),id:V.seq++,in:L.lt,out:c.out};c.out=L.lt;V.clips.splice(L.i+1,0,n);V.sel={k:'c',id:n.id};commit(pre);layoutTl();toast('Klip dipotong dua',1600)}
 function trim(side){const s=findSel(),L=locate(V.t);if(!s||!L||L.c.id!==s.id)return;if(side==='L'){if(L.lt-s.in<0.05)return;const pre=snap();s.in=L.lt;commit(pre);V.t=L.a}else{if(s.out-L.lt<0.05)return;const pre=snap();s.out=L.lt;commit(pre);V.t=Math.max(0,L.a+(s.out-s.in)-0.05)}layoutTl();seekPreview()}
 function move(d){const s=findSel(),i=V.clips.indexOf(s),j=i+d;if(i<0||j<0||j>=V.clips.length)return;const pre=snap();V.clips.splice(i,1);V.clips.splice(j,0,s);commit(pre);V.t=cStart(j);layoutTl();seekPreview()}
-function delSel(){const s=findSel();if(!s)return;const pre=snap();if(V.sel.k==='c'){V.clips=V.clips.filter(c=>c!==s)}else V.ovs=V.ovs.filter(o=>o!==s);V.sel=null;V.t=Math.min(V.t,total());commit(pre);layoutAll();seekPreview()}
+function delSel(){const s=findSel();if(!s)return;const pre=snap();if(V.sel.k==='c'){const i=V.clips.indexOf(s),a0=cStart(i);V.clips=V.clips.filter(c=>c!==s);V.t=a0+0.001}else V.ovs=V.ovs.filter(o=>o!==s);V.sel=null;V.t=Math.min(V.t,total());commit(pre);layoutAll();seekPreview()}
 function ovTime(w){const s=findSel();if(!s)return;const pre=snap();if(w==='s'){if(V.t>=s.end-0.1){toast('Mula mesti sebelum tamat',1800);return}s.start=V.t}else{if(V.t<=s.start+0.1){toast('Tamat mesti selepas mula',1800);return}s.end=V.t}commit(pre);layoutTl();panel()}
 function newOvTimes(){const T=total();let st=V.t,en=Math.min(T,V.t+5);if(en-st<1){en=T;st=Math.max(0,T-5)}return{start:st,end:en}}
 let txtFor=null;
