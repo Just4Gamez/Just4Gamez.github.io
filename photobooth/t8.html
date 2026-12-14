@@ -2331,7 +2331,7 @@ function defName(){const d=new Date();return 'Projek '+p2(d.getDate())+'-'+p2(d.
 function ratioLabel(){if(V.ratio!=='asal')return V.ratio;if(!V.clips.length)return 'Asal';const F=frameSize(0),r=F.w/F.h;for(const k in RV)if(Math.abs(RV[k]-r)<.02)return k;return 'Asal'}
 function pState(){const used=new Set(V.clips.map(c=>c.src));const files=V.srcs.filter(s=>used.has(s)).map(s=>({fid:s.fid,name:s.name,type:s.file.type||'video/mp4'}));
  return{files,st:{clips:V.clips.map(c=>({...c,cr:{...c.cr},src:c.src.fid})),ovs:V.ovs.map(o=>{const x={...o};if(o.type==='img'){x.imgUrl=o.imgUrl||(o.imgUrl=o.img.toDataURL('image/png'));delete x.img}return x}),ratio:V.ratio,fit:V.fit,vol:V.vol,mute:V.mute,seq:V.seq,t:V.t}}}
-function pThumb(){try{if(V.crop||!V.clips.length)return null;const W=fr.w*fr.s*dpr,H=fr.h*fr.s*dpr;if(!(W>4&&H>4))return null;const k=Math.min(1,240/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(2,Math.round(W*k));c.height=Math.max(2,Math.round(H*k));c.getContext('2d').drawImage(cv,fr.x*dpr,fr.y*dpr,W,H,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}catch(_){return null}}
+function pThumb(){const sel=V.sel,pn=V.panel;try{if(V.crop||!V.clips.length)return null;V.sel=null;V.panel='';draw();const W=fr.w*fr.s*dpr,H=fr.h*fr.s*dpr;if(!(W>4&&H>4))return null;const k=Math.min(1,240/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(2,Math.round(W*k));c.height=Math.max(2,Math.round(H*k));c.getContext('2d').drawImage(cv,fr.x*dpr,fr.y*dpr,W,H,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}catch(_){return null}finally{if(sel!==V.sel||pn!==V.panel){V.sel=sel;V.panel=pn;draw()}}}
 let pTimer=0,pChain=Promise.resolve();
 function pSoon(){if(V.noProj||!V.open)return;clearTimeout(pTimer);pTimer=setTimeout(()=>{pSave().catch(e=>toast(saveErr(e),3200))},1500)}
 function pSave(){clearTimeout(pTimer);pTimer=0;const job=pChain.then(()=>pSaveNow());pChain=job.catch(()=>{});return job}
@@ -2369,8 +2369,9 @@ async function pRender(){const n=++pRenderN,L=$i('vpList');let ps=[];try{ps=awai
  let info=ps.length?ps.length+' projek. Tekan projek untuk sambung edit, tekan ⋮ untuk duplikat, tukar nama atau padam.':'Belum ada projek. Tekan Projek baru untuk mula edit video. Projek disimpan sendiri semasa awak edit.';
  try{if(ps.length&&navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();if(n===pRenderN&&e.usage)info+=' Ruang digunakan: '+(e.usage/1048576<1024?Math.round(e.usage/1048576)+' MB':(e.usage/1073741824).toFixed(1)+' GB')+'.'}}catch(_){}
  if(n===pRenderN)$i('vpInfo').textContent=info}
-function showList(){V.inList=true;$i('vProj').hidden=false;pRender()}
-function showEd(){V.inList=false;$i('vProj').hidden=true;syncUI();setPlayIc();requestAnimationFrame(()=>{layoutTl();draw()})}
+const EDP=['vTop','vStage','vBar','vTlW','vPanel','vTools'];function edInert(on){for(const id of EDP){const e=$i(id);if(on)e.setAttribute('inert','');else e.removeAttribute('inert')}}
+function showList(){V.inList=true;$i('vProj').hidden=false;edInert(true);pRender()}
+function showEd(){V.inList=false;$i('vProj').hidden=true;edInert(false);syncUI();setPlayIc();requestAnimationFrame(()=>{layoutTl();draw()})}
 function pNew(){reset();V.noProj=false;showEd();if(!window.__noPick)$i('vFile').click()}
 async function toList(){if(V.busy){toast('Tunggu sampai siap atau tekan Batal',2200);return}pause();if(V.crop)endCrop(false);
  if(V.clips.length||V.pid){toast('Menyimpan projek...',1200);try{await pSave()}catch(e){V.askFail=1;$i('vAskT').textContent='Projek tak dapat disimpan';$i('vAskH').textContent=saveErr(e)+' Awak boleh simpan video dulu, atau keluar tanpa simpan.';$i('vAskSave').textContent='Simpan video';$i('vAskGo').textContent='Keluar tanpa simpan';$i('vAsk').hidden=false;return}}
@@ -2381,7 +2382,7 @@ function open(mode){if(V.open)return;V.open=true;$i('vidEd').hidden=false;docume
 function reset(){pause();clearTimeout(pTimer);pTimer=0;for(const s of V.srcs){try{s.el.pause();s.el.removeAttribute('src');s.el.load();s.el.remove()}catch(_){}URL.revokeObjectURL(s.url);if(s.inp)try{s.inp.dispose&&s.inp.dispose()}catch(_){}}
  if(V.crop){V.crop=null;cropMode(false)}$i('vTlW').hidden=false;$i('vBar').hidden=false;V.srcs=[];V.clips=[];V.ovs=[];V.hist=[];V.fut=[];V.sel=null;V.t=0;V.changed=false;V.saved=false;V.dirty=false;V.out=null;V.ratio='asal';V.fit='contain';V.vol=1;V.mute=false;V.panel='';V.pid=null;V.pname=null;V.askFail=0;for(const id of['vEx','vDone','vAsk','vTxt'])$i(id).hidden=true;askText0();busy(null);if(V.open){syncUI();layoutTl();draw()}}
 function askText0(){$i('vAskT').textContent='Keluar dari edit video?';$i('vAskH').textContent='Video yang belum disimpan akan hilang.';$i('vAskSave').textContent='Simpan dulu';$i('vAskGo').textContent='Keluar'}
-function hide(){reset();V.open=false;V.inList=false;$i('vidEd').hidden=true;$i('vProj').hidden=true;for(const id of['vpMenu','vpName','vpAskDel'])$i(id).hidden=true;document.body.classList.remove('stu')}
+function hide(){reset();V.open=false;V.inList=false;$i('vidEd').hidden=true;$i('vProj').hidden=true;edInert(false);for(const id of['vpMenu','vpName','vpAskDel'])$i(id).hidden=true;document.body.classList.remove('stu')}
 function close(){if(V.busy&&!$i('vEx').hidden){toast('Tunggu sampai siap atau tekan Batal',2200);return}if(!V.noProj){toList();return}if(V.changed&&!V.saved&&V.clips.length){$i('vAsk').hidden=false;return}V.closing=true;history.back()}
 function onPop(){if(!V.open)return false;if(V.closing){V.closing=false;hide();return true}const back=()=>{try{history.pushState({vid:1},'')}catch(e){}};
  if(V.busy&&!V.inList){back();toast('Tunggu sampai siap atau tekan Batal',2200);return true}
