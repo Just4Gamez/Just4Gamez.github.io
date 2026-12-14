@@ -327,8 +327,8 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 #oTools button[aria-pressed=true]{background:#2b2638}
 #oTools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #ownEd .vsheet{position:absolute}
-.card.onew{border:2px dashed rgba(255,255,255,.35);background:linear-gradient(160deg,#2b2140,#17131f);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0;font:600 14px Fredoka,sans-serif}
-.card.onew .pl{width:46px;height:46px;border-radius:50%;background:linear-gradient(140deg,#8b5cf6,#ec4899);display:flex;align-items:center;justify-content:center;font:500 30px/1 Fredoka,sans-serif}
+.onew{flex:none;width:112px;aspect-ratio:10/17;border-radius:18px;border:2px dashed rgba(255,255,255,.35);background:linear-gradient(160deg,#2b2140,#17131f);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0;font:600 14px Fredoka,sans-serif}
+.onew .pl{width:46px;height:46px;border-radius:50%;background:linear-gradient(140deg,#8b5cf6,#ec4899);display:flex;align-items:center;justify-content:center;font:500 30px/1 Fredoka,sans-serif}
 .oe svg path{fill:none!important;stroke:#fff!important}
 #ownHint{margin:-2px 16px 4px;font-size:13px;color:var(--mut,#8a8496)}
 </style>
@@ -2126,7 +2126,7 @@ function reg(rec,img){const k='own_'+rec.id,s=1500/Math.max(rec.iw,rec.ih),W=Mat
  O.recs[rec.id]={rec,img};return k}
 const ownKeys=()=>Object.keys(THEMES).filter(k=>THEMES[k].own).sort((a,b)=>O.recs[THEMES[b].id].rec.t-O.recs[THEMES[a].id].rec.t);
 function fillHome(){const box=$i('rowO');if(!box)return;box.innerHTML='';
- const nb=document.createElement('button');nb.className='card onew';nb.innerHTML='<span class="pl" aria-hidden="true">+</span><span>Frame baru</span>';nb.onclick=()=>open();box.append(nb);
+ const nb=document.createElement('button');nb.className='onew';nb.innerHTML='<span class="pl" aria-hidden="true">+</span><span>Frame baru</span>';nb.onclick=()=>open();box.append(nb);
  ownKeys().forEach(k=>{const key='o:'+k,d=cardEl(key),f=d.querySelector('.fv'),e=document.createElement('button');e.className='fv oe';e.setAttribute('aria-label','Edit '+THEMES[k].name);e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>';e.onclick=()=>edit(THEMES[k].id);if(f)f.replaceWith(e);else d.append(e);box.append(d)});
  const h=$i('ownHint');if(h)h.hidden=ownKeys().length>0;requestAnimationFrame(()=>paint(box))}
 async function loadAll(){let rs=[];try{rs=await dbAll()}catch(e){fillHome();return}
