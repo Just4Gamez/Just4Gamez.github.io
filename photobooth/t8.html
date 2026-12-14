@@ -1677,6 +1677,8 @@ function tPlain(){const c=mkc(1200,1500),x=c.getContext('2d');x.fillStyle='#e9e4
 $('#tSrc').onclick=()=>{if(STU.tool&&STU.tool.down)STU.tool.down({x:400,y:420})};
 $('#tSrc').onclick=()=>{if(STU.tool&&STU.tool.down)STU.tool.down({x:400,y:420})};
 $('#tSrc').onclick=()=>{if(STU.tool&&STU.tool.down)STU.tool.down({x:400,y:420})};
+const _w=console.warn,_e=console.error;const tLog=(...a)=>{let d=document.getElementById('tDbg');if(!d){d=document.createElement('pre');d.id='tDbg';d.style.cssText='position:fixed;left:0;top:0;z-index:99999;background:#000;color:#0f0;font-size:10px;max-width:100%;max-height:40vh;overflow:auto;white-space:pre-wrap;margin:0';document.body.append(d)}d.textContent+=a.map(x=>x&&x.stack||x&&x.message||String(x)).join(' ')+'\n'};console.warn=(...a)=>{_w(...a);tLog(...a)};console.error=(...a)=>{_e(...a);tLog(...a)};addEventListener('unhandledrejection',e=>tLog('UR',e.reason));
+$('#tSrc').onclick=()=>{if(STU.tool&&STU.tool.down)STU.tool.down({x:400,y:420})};
 $$('[data-tst]').forEach(b=>b.onclick=()=>{const k=b.dataset.tst.split(':');stuOpen(k[0]==='p'?tPlain():tScene(),{tool:k[1]||null})});
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))0;
