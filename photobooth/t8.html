@@ -191,7 +191,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 .sib.ok{background:var(--acc)}
 #sSave{min-height:40px;border-radius:20px;padding:0 18px}
 #sStage{flex:1;min-height:0;position:relative;overflow:hidden}
-#sCv{display:block;touch-action:none;width:100%;height:100%}
+#sCv{display:block;touch-action:none;position:absolute;inset:0;width:100%;height:100%}
 #sFit{position:absolute;left:10px;bottom:10px;min-width:54px;height:32px;border-radius:16px;border:0;background:rgba(0,0,0,.55);color:#fff;font:500 13px Fredoka,sans-serif;cursor:pointer;padding:0 10px}
 #sBusy{position:absolute;inset:0;background:rgba(10,8,14,.62);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 #sBusy p{margin:0;font-size:15px;color:#fff;text-align:center;padding:0 20px}
@@ -1330,10 +1330,12 @@ function stack(get,set){const u=[],r=[];const lim=()=>{while(u.length>1&&stPx(u)
  return{push(){u.push(dup(get()));r.forEach(freeC);r.length=0;lim()},undo(){if(!u.length)return;r.push(dup(get()));set(u.pop())},redo(){if(!r.length)return;u.push(dup(get()));set(r.pop())},pop(){if(u.length)set(u.pop())},cu:()=>u.length>0,cr:()=>r.length>0,clear(){u.forEach(freeC);r.forEach(freeC);u.length=r.length=0}}}
 
 // ---------- view
-function sLayout(){const st=$('#sStage');STU.cw=Math.max(1,st.clientWidth);STU.ch=Math.max(1,st.clientHeight);STU.dpr=Math.min(3,(window.devicePixelRatio||1)*Z);scv.width=Math.round(STU.cw*STU.dpr);scv.height=Math.round(STU.ch*STU.dpr);scv.style.width=STU.cw+'px';scv.style.height=STU.ch+'px'}
-function fitS(){const W=STU.W;return Math.min((STU.cw-24)/W.width,(STU.ch-24)/W.height)}
-function fitView(){if(!STU.W)return;const s=fitS(),v=STU.v;v.s=s;v.x=(STU.cw-STU.W.width*s)/2;v.y=(STU.ch-STU.W.height*s)/2;syncZoom()}
-function zoomAt(p,f){const v=STU.v,mn=fitS()*.5,mx=Math.max(fitS()*16,6);const ns=clamp(v.s*f,mn,mx);const k=ns/v.s;v.x=p.x-(p.x-v.x)*k;v.y=p.y-(p.y-v.y)*k;v.s=ns;syncZoom();sRender()}
+function sLayout(){const st=$('#sStage');STU.cw=Math.max(1,st.clientWidth);STU.ch=Math.max(1,st.clientHeight);STU.dpr=Math.min(3,(window.devicePixelRatio||1)*Z);scv.width=Math.round(STU.cw*STU.dpr);scv.height=Math.round(STU.ch*STU.dpr)}
+if(window.ResizeObserver)new ResizeObserver(()=>{if(!STU.open||!STU.W)return;const ow=STU.cw,oh=STU.ch;sLayout();if(ow===STU.cw&&oh===STU.ch)return;if(STU.uz){STU.v.x+=(STU.cw-ow)/2;STU.v.y+=(STU.ch-oh)/2;syncZoom()}else fitView();sDraw()}).observe($('#sStage'));
+const dW=()=>{const t=STU.tool;return t&&t.dispW?t.dispW():STU.W.width},dH=()=>{const t=STU.tool;return t&&t.dispH?t.dispH():STU.W.height};
+function fitS(){return Math.min((STU.cw-24)/dW(),(STU.ch-24)/dH())}
+function fitView(){if(!STU.W)return;STU.uz=false;const s=fitS(),v=STU.v;v.s=s;v.x=(STU.cw-dW()*s)/2;v.y=(STU.ch-dH()*s)/2;syncZoom()}
+function zoomAt(p,f){const v=STU.v,mn=fitS()*.5,mx=Math.max(fitS()*16,6);const ns=clamp(v.s*f,mn,mx);const k=ns/v.s;v.x=p.x-(p.x-v.x)*k;v.y=p.y-(p.y-v.y)*k;v.s=ns;STU.uz=true;syncZoom();sRender()}
 function syncZoom(){$('#sFit').textContent=Math.round(STU.v.s/fitS()*100)+'%'}
 const I2S=(x,y)=>({x:STU.v.x+x*STU.v.s,y:STU.v.y+y*STU.v.s});
 const S2I=p=>({x:(p.x-STU.v.x)/STU.v.s,y:(p.y-STU.v.y)/STU.v.s});
@@ -1357,9 +1359,9 @@ scv.addEventListener('pointerdown',e=>{if(!STU.W||busyN)return;try{scv.setPointe
  if(SP.size>2)return;const t=STU.tool;const panBtn=e.button===1||e.button===2||e.altKey||spaceDown;
  if(!panBtn&&t&&t.down&&t.down(S2I(p),p,e)){sStroke=true;if(t.brush&&e.pointerType!=='mouse')STU.cur=p}else sPan={x:p.x,y:p.y,vx:STU.v.x,vy:STU.v.y};sRender()});
 scv.addEventListener('pointermove',e=>{const p=cssPt(e);if(!SP.has(e.pointerId)){if(e.pointerType==='mouse'&&STU.tool&&STU.tool.brush){STU.cur=p;STU.tool.hover&&STU.tool.hover(S2I(p));sRender()}return}SP.set(e.pointerId,p);
- if(sPinch&&SP.size>=2){const pi=pinchInfo(),v=STU.v;const ns=clamp(sPinch.s0*pi.d/sPinch.d0,fitS()*.5,Math.max(fitS()*16,6)),k=ns/sPinch.s0;v.s=ns;v.x=pi.m.x-(sPinch.m0.x-sPinch.x0)*k;v.y=pi.m.y-(sPinch.m0.y-sPinch.y0)*k;syncZoom();sRender();return}
+ if(sPinch&&SP.size>=2){const pi=pinchInfo(),v=STU.v;const ns=clamp(sPinch.s0*pi.d/sPinch.d0,fitS()*.5,Math.max(fitS()*16,6)),k=ns/sPinch.s0;v.s=ns;v.x=pi.m.x-(sPinch.m0.x-sPinch.x0)*k;v.y=pi.m.y-(sPinch.m0.y-sPinch.y0)*k;STU.uz=true;syncZoom();sRender();return}
  if(sStroke){if(STU.tool.brush)STU.cur=p;STU.tool.move(S2I(p),p,e);sRender();return}
- if(sPan){STU.v.x=sPan.vx+p.x-sPan.x;STU.v.y=sPan.vy+p.y-sPan.y;sRender()}});
+ if(sPan){STU.uz=true;STU.v.x=sPan.vx+p.x-sPan.x;STU.v.y=sPan.vy+p.y-sPan.y;sRender()}});
 function sUp(e){if(!SP.has(e.pointerId))return;SP.delete(e.pointerId);if(sPinch){if(SP.size<2)sPinch=null;sPan=null;return}if(sStroke){sStroke=false;STU.tool&&STU.tool.up&&STU.tool.up();syncTop()}sPan=null;if(e.pointerType!=='mouse')STU.cur=null;sRender()}
 scv.addEventListener('pointerup',sUp);scv.addEventListener('pointercancel',e=>{if(sStroke&&STU.tool&&STU.tool.cancel){STU.tool.cancel();sStroke=false}sUp(e)});
 scv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!SP.size){STU.cur=null;sRender()}});
@@ -1476,7 +1478,7 @@ TOOLS.crop={label:'Potong',title:'Cut',make(){let T=STU.W,ratio=0,R={x:0,y:0,w:T
  function reset(){const r=rv();let w=T.width,h=T.height;if(r){if(w/h>r)w=h*r;else h=w/r}R={x:(T.width-w)/2,y:(T.height-h)/2,w,h};sRender()}
  function rot(){const n=mkc(T.height,T.width),x=n.getContext('2d');x.translate(n.width,0);x.rotate(Math.PI/2);x.drawImage(T,0,0);if(T!==STU.W)freeC(T);T=n;fitTo();reset()}
  function flip(){const n=mkc(T.width,T.height),x=n.getContext('2d');x.translate(n.width,0);x.scale(-1,1);x.drawImage(T,0,0);if(T!==STU.W)freeC(T);T=n;sRender()}
- function fitTo(){const s=Math.min((STU.cw-24)/T.width,(STU.ch-24)/T.height),v=STU.v;v.s=s;v.x=(STU.cw-T.width*s)/2;v.y=(STU.ch-T.height*s)/2;syncZoom()}
+ function fitTo(){fitView()}
  return{disp:()=>T,dispW:()=>T.width,dispH:()=>T.height,
   panel(p){p.append(chips([[0,'Bebas'],['o','Asal'],[1,'1:1'],[4/5,'4:5'],[3/4,'3:4'],[9/16,'9:16'],[16/9,'16:9'],[2/3,'2:3'],[3/2,'3:2']],ratio,k=>{ratio=k;reset()},'scroll'));const r=document.createElement('div');r.className='srow';r.append(btn('Putar 90°',rot),btn('Cermin',flip),btn('Set semula',()=>{if(T!==STU.W)freeC(T);T=STU.W;fitView();reset()}));p.append(r,hint('Seret bucu kotak untuk ubah saiz. Seret dalam kotak untuk alih.'))},
   down(p,sp){const hit=22/STU.v.s,cs=[[R.x,R.y],[R.x+R.w,R.y],[R.x,R.y+R.h],[R.x+R.w,R.y+R.h]];for(let i=0;i<4;i++)if(Math.hypot(p.x-cs[i][0],p.y-cs[i][1])<hit){drag={c:i,ax:cs[3-i][0],ay:cs[3-i][1]};return true}
