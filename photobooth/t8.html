@@ -1315,7 +1315,7 @@ SX.inpaint=(d,w,h,mk,seed)=>{let rs=(seed>>>0)||7;const rnd=()=>{rs^=rs<<13;rs>>
    if(L===pyr.length-1||!prevNN){if(L===pyr.length-1){// onion peel from the edge inwards
      // fill patch by patch from the edge in, strongest lines first (keeps horizons and edges straight)
      const kn=new Uint8Array(N),cq=new Float32Array(N);let left=0;for(let i=0;i<N;i++){if(Ml[i])left++;else{kn[i]=1;cq[i]=1}}
-     const lu=i=>.3*Cl[0][i]+.59*Cl[1][i]+.11*Cl[2][i];let guard=0;
+     const LAM=3;const lu=i=>.3*Cl[0][i]+.59*Cl[1][i]+.11*Cl[2][i];let guard=0;
      while(left>0&&guard++<N){let bp=-1,bv=-1,bcx=0,bcy=0,bconf=0;
       for(let i=0;i<N;i++){if(kn[i])continue;const x=i%W,y=(i-x)/W;if(!((x>0&&kn[i-1])||(x<W-1&&kn[i+1])||(y>0&&kn[i-W])||(y<H-1&&kn[i+W])))continue;
        const cx=Math.min(W-1-R,Math.max(R,x)),cy=Math.min(H-1-R,Math.max(R,y));let cs=0;for(let dy=-R;dy<=R;dy++){const a=(cy+dy)*W+cx-R;for(let dx=0;dx<P;dx++)cs+=cq[a+dx]}cs/=P*P;
@@ -1323,7 +1323,9 @@ SX.inpaint=(d,w,h,mk,seed)=>{let rs=(seed>>>0)||7;const rnd=()=>{rs^=rs<<13;rs>>
        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<1||yy<1||xx>=W-1||yy>=H-1)continue;const j=yy*W+xx;if(!kn[j]||!kn[j-1]||!kn[j+1]||!kn[j-W]||!kn[j+W])continue;const a=(lu(j+1)-lu(j-1))/2,b=(lu(j+W)-lu(j-W))/2,m=a*a+b*b;if(m>gm){gm=m;gx=a;gy=b}}
        const dt=Math.abs(-gy*nx+gx*ny)/(nl*255)+.001,pr=cs*dt;if(pr>bv){bv=pr;bp=i;bcx=cx;bcy=cy;bconf=cs}}
       if(bp<0)break;
-      let bs=-1,bc=1e30;for(const s of src){const sx=s%W,sy=(s-sx)/W;let e=0;for(let dy=-R;dy<=R&&e<bc;dy++){const a=(bcy+dy)*W+bcx-R,b=(sy+dy)*W+sx-R;for(let dx=0;dx<P;dx++){const i=a+dx;if(!kn[i])continue;const j=b+dx,r=Cl[0][i]-Cl[0][j],g=Cl[1][i]-Cl[1][j],q=Cl[2][i]-Cl[2][j];e+=r*r+g*g+q*q}}if(e<bc){bc=e;bs=s}}
+      let nk=0;for(let dy=-R;dy<=R;dy++){const a=(bcy+dy)*W+bcx-R;for(let dx=0;dx<P;dx++)nk+=kn[a+dx]}nk=Math.max(1,nk);
+      // compare the known part only, and prefer nearby patches so far-off things (a wall, a sign) are not pulled in
+      let bs=-1,bc=1e30;for(const s of src){const sx=s%W,sy=(s-sx)/W;const pen=LAM*((sx-bcx)*(sx-bcx)+(sy-bcy)*(sy-bcy));if(pen>=bc)continue;const lim=(bc-pen)*nk;let e=0;for(let dy=-R;dy<=R&&e<lim;dy++){const a=(bcy+dy)*W+bcx-R,b=(sy+dy)*W+sx-R;for(let dx=0;dx<P;dx++){const i=a+dx;if(!kn[i])continue;const j=b+dx,r=Cl[0][i]-Cl[0][j],g=Cl[1][i]-Cl[1][j],q=Cl[2][i]-Cl[2][j];e+=r*r+g*g+q*q}}const v=e/nk+pen;if(v<bc){bc=v;bs=s}}
       const sx=bs%W,sy=(bs-sx)/W;for(let dy=-R;dy<=R;dy++){const a=(bcy+dy)*W+bcx-R,b=(sy+dy)*W+sx-R;for(let dx=0;dx<P;dx++){const i=a+dx;if(kn[i])continue;const j=b+dx;Cl[0][i]=Cl[0][j];Cl[1][i]=Cl[1][j];Cl[2][i]=Cl[2][j];kn[i]=1;cq[i]=bconf;left--}}}
     }for(const t of tgt){const s=randSrc();nn[t]=s;nd[t]=cost(t,s,1e30)}
    }else{// grow the coarser match field
