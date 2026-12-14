@@ -233,7 +233,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 #bInst svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #vpInstSheet{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 #vpInstSheet[hidden]{display:none}
-#vpInstSheet .ibox{background:#1a1721;color:#f3f0f8;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;max-height:90vh;overflow:auto}
+#vpInstSheet .ibox{background:#1a1721;color:#f3f0f8;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;max-height:90vh;max-height:calc(100% - 12px);overflow:auto}
 #vpInstSheet h3{margin:0;font:600 19px Fredoka,sans-serif}
 #vpInstSheet ol{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15px;line-height:1.45}
 #vpInstSheet .ihint{color:#a9a1b8;font-size:13.5px;margin:0;line-height:1.4}
@@ -287,7 +287,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 #vTools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .vsheet{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:3}
 .vsheet[hidden]{display:none}
-.vbox{background:#1a1721;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;max-height:92vh;overflow:auto}
+.vbox{background:#1a1721;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;max-height:92vh;max-height:calc(100% - 12px);overflow:auto}
 .vbox h3{margin:0;font:600 19px Fredoka,sans-serif}
 .vbox .btn{min-height:48px}
 .vlab{margin:4px 0 0;font-size:13.5px;color:#a9a1b8}
@@ -467,6 +467,9 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 #oCvB{width:100%;accent-color:#8b5cf6;height:32px}
 #oCvBar .ohint{margin:0}
 #oTxPv{position:sticky;top:0;z-index:2;box-shadow:0 -18px 0 #1a1721,0 6px 14px rgba(0,0,0,.45)}
+#oStk .vbox{display:flex;flex-direction:column}
+#oStk .vbox>*{flex:none}
+#oStk .ostkw{flex:1 1 auto;min-height:0;max-height:none}
 </style>
 </head>
 <body>
@@ -792,7 +795,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
  <div class="vsheet" id="oAsk" hidden><div class="vbox"><h3>Keluar tanpa simpan?</h3><p class="vhint">Perubahan pada frame ni belum disimpan.</p>
   <button class="btn main" id="oAskSave">Simpan frame</button><button class="btn" id="oAskGo">Keluar tanpa simpan</button><button class="btn" id="oAskNo">Batal</button></div></div>
  <div class="vsheet" id="oShp" hidden><div class="vbox"><h3 id="oShpT">Tambah ruang gambar</h3><div class="ogrid" id="oShpG"></div><button class="btn" data-x="1">Batal</button></div></div>
- <div class="vsheet" id="oStk" hidden><div class="vbox"><h3>Pilih pelekat</h3><div class="ostkw"><div class="urow"><b>Pelekat saya</b><button class="btn" id="oStkMng" hidden>Urus</button></div><button class="btn main" id="oStkAdd">+ Pelekat dari galeri</button><p class="ohint" id="oStkMyE">Pilih gambar dari galeri, contohnya pelekat yang awak simpan dari Pinterest. Ia disimpan di sini supaya boleh guna lagi.</p><div class="ogrid ostk ostkmy" id="oStkMy"></div><b class="ulab">Pelekat VeloPix</b><div class="ogrid ostk" id="oStkG"></div></div><button class="btn" data-x="1">Batal</button></div></div>
+ <div class="vsheet" id="oStk" hidden><div class="vbox"><h3>Pilih pelekat</h3><button class="btn main" id="oStkAdd">+ Pelekat dari galeri</button><div class="ostkw"><div class="urow"><b>Pelekat saya</b><button class="btn" id="oStkMng" hidden>Urus</button></div><p class="ohint" id="oStkMyE">Pilih gambar dari galeri, contohnya pelekat yang awak simpan dari Pinterest. Ia disimpan di sini supaya boleh guna lagi.</p><div class="ogrid ostk ostkmy" id="oStkMy"></div><b class="ulab">Pelekat VeloPix</b><div class="ogrid ostk" id="oStkG"></div></div><button class="btn" data-x="1">Batal</button></div></div>
  <div class="vsheet" id="oTx" hidden><div class="vbox"><h3 id="oTxT">Tambah tulisan</h3><input type="text" id="oTxIn" maxlength="40" placeholder="Contoh: Hari Jadi Mia" aria-label="Tulisan">
   <canvas id="oTxPv" aria-hidden="true"></canvas><p class="olab">Gaya tulisan</p><div class="ofnt" id="oTxF"></div><p class="olab">Lengkung <output id="oTxCvO">Lurus</output></p><input type="range" id="oTxCv" min="-100" max="100" step="1" value="0" aria-label="Lengkung tulisan"><div class="ochips ocvp" id="oTxCvP"><button data-cv="0">Lurus</button><button data-cv="35">Lengkung atas</button><button data-cv="-35">Lengkung bawah</button><button data-cv="100">Bulatan</button></div><p class="olab">Warna</p><div class="osw" id="oTxC"></div>
   <button class="btn main" id="oTxOk">Tambah</button><button class="btn" data-x="1">Batal</button></div></div>
@@ -1522,7 +1525,7 @@ function ensureFonts(){if(!document.fonts)return Promise.resolve();let us=[];try
 
 
 // ---------- app shell: home, frame gallery, favourites, me
-const verTxt=()=>'VeloPix versi 17 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
+const verTxt=()=>'VeloPix versi 18 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
 let cardGen=1,curView='home',lastView='home';
 const FAVK='pb-fav';let FAV=[];try{FAV=JSON.parse(localStorage.getItem(FAVK)||'[]').filter(k=>infoOk(k))}catch(e){FAV=[]}
 function infoOk(key){const[c,k]=String(key).split(':');return c==='o'?!!(THEMES[k]&&THEMES[k].own):c==='p'?!!PSTY[k]:c==='w'?!!(THEMES[k]&&THEMES[k].wall):(c==='s'||c==='g')&&!!THEMES[k]&&!THEMES[k].wall}
