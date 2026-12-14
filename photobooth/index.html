@@ -299,6 +299,39 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
 .vpb{height:10px;border-radius:5px;background:#2b2638;overflow:hidden}
 .vpb i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
 #vTxtIn{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #2f2a3a;background:#0d0c11;color:#f3f0f8;font:500 16px Fredoka,sans-serif;padding:10px}
+/* own frame editor */
+#ownEd{position:fixed;inset:0;z-index:32;background:#0d0c11;color:#f3f0f8;display:flex;flex-direction:column;color-scheme:dark}
+#ownEd[hidden]{display:none!important}
+#oTop{flex:none;display:flex;align-items:center;gap:4px;padding:6px 8px;background:#141219;border-bottom:1px solid #26222f}
+#oTop b{flex:1;font:600 17px Fredoka,sans-serif;padding-left:4px}
+#ownEd .btn{background:#211e29;border-color:#2f2a3a;color:#f3f0f8}
+#ownEd .btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
+#ownEd .btn:disabled{opacity:.4}
+#oSave{min-height:40px;border-radius:20px;padding:0 18px}
+#oStage{flex:1;min-height:160px;position:relative;overflow:hidden;background:#060509}
+#oCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#oEmpty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#oEmpty[hidden]{display:none}
+#oEmpty p{margin:0;color:#a9a1b8;font-size:15px;max-width:340px}
+#oZoom{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;background:rgba(20,18,25,.8);border-radius:22px;padding:2px}
+#oZoom[hidden]{display:none}
+#oHint{flex:none;margin:0;padding:6px 12px;font-size:13px;color:#cfc8dc;background:#141219;border-top:1px solid #26222f;min-height:18px}
+#oNameR{flex:none;display:flex;align-items:center;gap:8px;padding:4px 12px 6px;background:#141219}
+#oNameR[hidden]{display:none}
+#oNameR label{font:500 13px Fredoka,sans-serif;color:#a9a1b8}
+#oName{flex:1;min-width:0;height:36px;border-radius:10px;border:1px solid #2f2a3a;background:#211e29;color:#f3f0f8;padding:0 10px;font:500 15px Fredoka,sans-serif}
+#oTools{flex:none;display:flex;gap:2px;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#141219;border-top:1px solid #26222f;scrollbar-width:none}
+#oTools::-webkit-scrollbar{display:none}
+#oTools button{flex:none;min-width:64px;background:none;border:0;color:#f3f0f8;font:500 12px Fredoka,sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:6px 4px;border-radius:10px}
+#oTools button:disabled{opacity:.35}
+#oTools button[aria-pressed=true]{background:#2b2638}
+#oTools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ownEd .vsheet{position:absolute}
+.onew{flex:none;width:112px;aspect-ratio:10/17;border-radius:18px;border:2px dashed rgba(255,255,255,.35);background:linear-gradient(160deg,#2b2140,#17131f);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0;font:600 14px Fredoka,sans-serif}
+.onew .pl{width:46px;height:46px;border-radius:50%;background:linear-gradient(140deg,#8b5cf6,#ec4899);display:flex;align-items:center;justify-content:center;font:500 30px/1 Fredoka,sans-serif}
+.oe svg path{fill:none!important;stroke:#fff!important}
+#ownHint{margin:-2px 16px 4px;font-size:13px;color:var(--mut,#8a8496)}
+.cards .onew{width:auto}
 </style>
 </head>
 <body>
@@ -318,8 +351,12 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
   <button data-st="erase"><span class="ic" style="--a:#14b8a6;--b:#3b82f6"><svg viewBox="0 0 24 24"><path d="M16 4l5 5-9.5 9.5H6.5l-3-3z"/><path d="M11 9l5 5M10 20h11"/></svg></span>Erase</button>
   <button data-st="clone"><span class="ic" style="--a:#f59e0b;--b:#ef4444"><svg viewBox="0 0 24 24"><path d="M9 14v5a2 2 0 002 2h6"/><rect x="7" y="9" width="10" height="5" rx="1"/><path d="M10 9V6a2 2 0 014 0v3"/><path d="M19 17l2 2-2 2"/></svg></span>Clone</button>
  <button data-vid="edit"><span class="ic" style="--a:#ef4444;--b:#8b5cf6"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></span>Edit video</button>
+ <button data-own><span class="ic" style="--a:#f472b6;--b:#f59e0b"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"/><rect x="8.5" y="5" width="7" height="5" rx="1"/><rect x="8.5" y="12" width="7" height="5" rx="1"/></svg></span>Frame sendiri</button>
  <button data-vid="conv"><span class="ic" style="--a:#22c55e;--b:#0ea5e9"><svg viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg></span>Tukar format</button>
  </div>
+ <div class="sec"><h3>Frame saya</h3></div>
+ <p id="ownHint">Guna gambar frame sendiri, contohnya dari Pinterest, dan tanda tempat letak gambar.</p>
+ <div class="hrow" id="rowO"></div>
  <div id="albHome" hidden><div class="sec"><h3>Album saya</h3><button id="albMore">Lihat semua</button></div><div class="arow" id="rowA"></div></div>
  <button class="cur" id="hCur" hidden><canvas id="hCurCv"></canvas><div><b>Sambung projek</b><span>Gambar awak masih ada. Tekan untuk teruskan edit.</span></div></button>
  <div class="sec"><h3>Photostrip</h3><button data-more="s">Lihat semua</button></div><div class="hrow" id="rowS"></div>
@@ -328,7 +365,7 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
  <div class="sec"><h3>Wallpaper telefon</h3><button data-more="w">Lihat semua</button></div><div class="hrow" id="rowW"></div>
 </div></div></section>
 <section class="view" id="vGal">
- <div class="ttabs" role="tablist"><button role="tab" data-g="s" aria-selected="true">Photostrip</button><button role="tab" data-g="p" aria-selected="false">Polaroid</button><button role="tab" data-g="g" aria-selected="false">Grid</button><button role="tab" data-g="w" aria-selected="false">Wallpaper</button></div>
+ <div class="ttabs" role="tablist"><button role="tab" data-g="s" aria-selected="true">Photostrip</button><button role="tab" data-g="p" aria-selected="false">Polaroid</button><button role="tab" data-g="g" aria-selected="false">Grid</button><button role="tab" data-g="w" aria-selected="false">Wallpaper</button><button role="tab" data-g="o" aria-selected="false">Frame saya</button></div>
  <div class="scroll"><div class="wrap"><p class="cnt" id="galCnt"></p><div class="cards" id="galGrid"></div></div></div>
 </section>
 <section class="view" id="vFav">
@@ -578,6 +615,27 @@ header .back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;s
   <button class="btn main" id="vAskSave">Simpan dulu</button><button class="btn" id="vAskGo">Keluar</button><button class="btn" id="vAskNo">Batal</button></div></div>
  <div class="vsheet" id="vTxt" hidden><div class="vbox"><h3>Tulisan</h3><textarea id="vTxtIn" rows="3" maxlength="200" placeholder="Taip tulisan"></textarea>
   <button class="btn main" id="vTxtOk">Guna</button><button class="btn" id="vTxtNo">Batal</button></div></div>
+</div>
+<div id="ownEd" hidden>
+ <div id="oTop">
+  <button class="sib" id="oX" aria-label="Tutup Frame sendiri"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <b>Frame sendiri</b>
+  <button class="sib" id="oUndo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+  <button class="sib" id="oRedo" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+  <button class="btn main" id="oSave" disabled>Simpan</button>
+ </div>
+ <div id="oStage"><canvas id="oCv" aria-label="Gambar frame. Tekan ruang untuk pilih, seret untuk alih, tarik bucu untuk ubah saiz, cubit untuk zum."></canvas>
+  <div id="oEmpty"><p>Pilih gambar frame awak, contohnya photostrip dari Pinterest atau Canva. Lepas tu tanda tempat untuk letak gambar.</p><button class="btn main" id="oPick">Pilih gambar frame</button></div>
+  <div id="oZoom"><button class="sib" id="oZo" aria-label="Zum keluar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="sib" id="oZf" aria-label="Muat skrin"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="sib" id="oZi" aria-label="Zum masuk"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+ </div>
+ <p id="oHint"></p>
+ <div id="oNameR"><label for="oName">Nama</label><input type="text" id="oName" maxlength="30" placeholder="Nama frame"></div>
+ <div id="oTools"></div>
+ <input type="file" id="oFile" accept="image/*" hidden>
+ <div class="vsheet" id="oAsk" hidden><div class="vbox"><h3>Keluar tanpa simpan?</h3><p class="vhint">Perubahan pada frame ni belum disimpan.</p>
+  <button class="btn main" id="oAskSave">Simpan frame</button><button class="btn" id="oAskGo">Keluar tanpa simpan</button><button class="btn" id="oAskNo">Batal</button></div></div>
+ <div class="vsheet" id="oDel" hidden><div class="vbox"><h3>Padam frame ni?</h3><p class="vhint">Frame ni akan dibuang dari telefon ni. Gambar dalam Album tak terjejas.</p>
+  <button class="btn" id="oDelGo" style="background:#4a1f2a;border-color:#6b2a3a;color:#ffd0da">Padam frame</button><button class="btn" id="oDelNo">Batal</button></div></div>
 </div>
 <div id="toast" role="status"></div>
 <input type="file" id="fGal" accept="image/*" multiple hidden>
@@ -1015,7 +1073,7 @@ function polFg(c,g,st,col,o,showCap=true,showDate=true){const s=PSTY[st],w=g.w,h
 const MODES={
  strip2:{cat:'s',name:'Jalur 2',W:600,H:1800,n:2},strip3:{cat:'s',name:'Jalur 3',W:600,H:1800,n:3},strip4:{cat:'s',name:'Jalur 4',W:600,H:1800,n:4},
  dbl3:{cat:'s',name:'Berkembar 3',W:1200,H:1800,n:3,dbl:1},dbl4:{cat:'s',name:'Berkembar 4',W:1200,H:1800,n:4,dbl:1},grid:{cat:'s',name:'Grid 2 x 2',W:1000,H:1500,n:4,cols:2},grid6:{cat:'s',name:'Grid 2 x 3',W:1000,H:1500,n:6,cols:2},
- wall:{cat:'w',name:'Wallpaper telefon',W:900,H:2000},
+ wall:{cat:'w',name:'Wallpaper telefon',W:900,H:2000},own:{cat:'w',name:'Frame saya',W:900,H:2000,own:1},
  pc:{cat:'p',name:'Klasik'},ps:{cat:'p',name:'Segi empat'},pm:{cat:'p',name:'Mini'},pw:{cat:'p',name:'Lebar'},col:{cat:'p',name:'Kolaj 3 keping'}
 };
 
@@ -1024,9 +1082,10 @@ const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMont
 const S={mode:'strip3',theme:'tiket',pst:'putih',col:{},pcol:{},title:'Special Day',label:'PHOTOBOOTH',cap:'Momen indah',font:'',date:today(),showDate:true,copy:true,pbg:'#f3d6dc',q:'hi',fmt:'png',tsz:1,tw:0,tal:'',photos:[],sel:0,items:[],si:-1};
 const KEEP=['mode','theme','pst','col','pcol','title','label','cap','font','date','showDate','copy','pbg','q','fmt','tsz','tw','tal','thS','thW'];
 try{const sv=JSON.parse(localStorage.getItem('pb-set')||'null');if(sv)KEEP.forEach(k=>{if(sv[k]!==undefined)S[k]=sv[k]})}catch(e){}
-if(!MODES[S.mode])S.mode='strip3';if(!THEMES[S.theme])S.theme='tiket';if(!PSTY[S.pst])S.pst='putih';if(!['lo','hi'].includes(S.q))S.q='hi';if(!(S.tsz>=.6&&S.tsz<=1.6))S.tsz=1;if(![0,1,2].includes(S.tw))S.tw=0;if(!['','left','center','right'].includes(S.tal))S.tal='';
-function fixTheme(){const isW=MODES[S.mode].cat==='w',T=THEMES[S.theme];if(T&&!!T.wall===isW){if(isW)S.thW=S.theme;else S.thS=S.theme;return}
- if(isW){if(T)S.thS=S.theme;S.theme=THEMES[S.thW]&&THEMES[S.thW].wall?S.thW:'wkomik'}else{if(T)S.thW=S.theme;S.theme=THEMES[S.thS]&&!THEMES[S.thS].wall?S.thS:'tiket'}}
+var OWN0=S.mode==='own'?S.theme:null;if(!MODES[S.mode])S.mode='strip3';if(!THEMES[S.theme])S.theme='tiket';if(!PSTY[S.pst])S.pst='putih';if(!['lo','hi'].includes(S.q))S.q='hi';if(!(S.tsz>=.6&&S.tsz<=1.6))S.tsz=1;if(![0,1,2].includes(S.tw))S.tw=0;if(!['','left','center','right'].includes(S.tal))S.tal='';
+function fixTheme(){if(MODES[S.mode].own){if(THEMES[S.theme]&&THEMES[S.theme].own)return;const ok=Object.keys(THEMES).find(k=>THEMES[k].own);if(ok){S.theme=ok;return}S.mode='strip3'}
+ const isW=MODES[S.mode].cat==='w',T=THEMES[S.theme];if(T&&!T.own&&!!T.wall===isW){if(isW)S.thW=S.theme;else S.thS=S.theme;return}
+ if(isW){if(T&&!T.own)S.thS=S.theme;S.theme=THEMES[S.thW]&&THEMES[S.thW].wall&&!THEMES[S.thW].own?S.thW:'wkomik'}else{if(T&&!T.own)S.thW=S.theme;S.theme=THEMES[S.thS]&&!THEMES[S.thS].wall?S.thS:'tiket'}}
 fixTheme();
 const persist=()=>{try{const o={};KEEP.forEach(k=>o[k]=S[k]);localStorage.setItem('pb-set',JSON.stringify(o))}catch(e){}};
 
@@ -1044,7 +1103,8 @@ fillDemo();
 
 // ---------- layout
 function layout(mode=S.mode,theme=S.theme,pst=S.pst){const M=MODES[mode];
- if(M.cat==='w'){const T=THEMES[theme]&&THEMES[theme].wall?THEMES[theme]:THEMES.wkomik;const sl=T.cells(M.W,M.H).map((s,i)=>({...s,shape:s.shape||T.shape||'rect',pi:i,cell:s.h}));return{cat:'s',wall:true,W:M.W,H:M.H,slots:sl,panels:[{x:0,W:M.W,H:M.H,sl}],np:sl.length,T}}
+ if(M.own){const T=THEMES[theme]&&THEMES[theme].own?THEMES[theme]:null;if(!T)return layout('strip3',THEMES[S.thS]&&!THEMES[S.thS].wall?S.thS:'tiket',pst);const sl=T.cells().map((s,i)=>({...s,shape:s.shape||'rect',pi:i,cell:s.h}));return{cat:'s',own:true,W:T.W,H:T.H,slots:sl,panels:[{x:0,W:T.W,H:T.H,sl}],np:sl.length,T}}
+ if(M.cat==='w'){const T=THEMES[theme]&&THEMES[theme].wall&&!THEMES[theme].own?THEMES[theme]:THEMES.wkomik;const sl=T.cells(M.W,M.H).map((s,i)=>({...s,shape:s.shape||T.shape||'rect',pi:i,cell:s.h}));return{cat:'s',wall:true,W:M.W,H:M.H,slots:sl,panels:[{x:0,W:M.W,H:M.H,sl}],np:sl.length,T}}
  if(M.cat==='s'){const T=THEMES[theme],slots=[],panels=[];
   if(M.dbl){for(let k=0;k<2;k++){const sl=cells(600,1800,M.n,T.m).map((s,i)=>({...s,shape:T.shape||'rect',pi:S.copy?i:k*M.n+i}));panels.push({x:k*600,W:600,H:1800,sl});sl.forEach(s=>slots.push({...s,x:s.x+k*600}))}}
   else{const sl=cells(M.W,M.H,M.n,T.m,M.cols||1).map((s,i)=>({...s,shape:T.shape||'rect',pi:i}));panels.push({x:0,W:M.W,H:M.H,sl});slots.push(...sl)}
@@ -1152,19 +1212,19 @@ function tab(t){$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.d
 $$('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 
 // ---------- layout tab
-function buildModes(){['S','P','W'].forEach(cat=>{$('#modes'+cat).innerHTML=Object.entries(MODES).filter(([,m])=>m.cat===cat.toLowerCase()).map(([k,m])=>`<button class="chip" data-m="${k}" aria-pressed="${S.mode===k}">${m.name}</button>`).join('')});$$('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;S.si=-1;buildModes();relayout();syncFrameFields();thumbsDirty=true});$('#copyRow').hidden=!MODES[S.mode].dbl;$('#copyBtn').setAttribute('aria-pressed',S.copy)}
+function buildModes(){['S','P','W'].forEach(cat=>{$('#modes'+cat).innerHTML=Object.entries(MODES).filter(([,m])=>m.cat===cat.toLowerCase()&&!m.own).map(([k,m])=>`<button class="chip" data-m="${k}" aria-pressed="${S.mode===k}">${m.name}</button>`).join('')});$$('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;S.si=-1;buildModes();relayout();syncFrameFields();thumbsDirty=true});$('#copyRow').hidden=!MODES[S.mode].dbl;$('#copyBtn').setAttribute('aria-pressed',S.copy)}
 $('#copyBtn').onclick=()=>{S.copy=!S.copy;$('#copyBtn').setAttribute('aria-pressed',S.copy);relayout()};
 
 // ---------- frame tab
 let thumbsDirty=true;const SW=['#5a0f1a','#d61f26','#e0537f','#f7a8c4','#ffb347','#f4d35e','#7bc47f','#2f9c95','#7bc4c4','#2b4d6e','#6b5bd2','#c9a77c','#161616','#ffffff'];
-function buildThemes(){const cat=MODES[S.mode].cat;$('#thTitle').textContent=cat==='s'?'Tema photostrip':cat==='w'?'Rekaan wallpaper':'Gaya polaroid';
- if(thumbsDirty){const box=$('#themes');box.innerHTML='';const list=cat==='p'?Object.keys(PSTY):Object.keys(THEMES).filter(k=>!!THEMES[k].wall===(cat==='w'));const dpr=Math.min(3,(window.devicePixelRatio||1)*Z);
+function buildThemes(){const cat=MODES[S.mode].cat;$('#thTitle').textContent=cat==='s'?'Tema photostrip':cat==='w'?(MODES[S.mode].own?'Frame saya':'Rekaan wallpaper'):'Gaya polaroid';
+ if(thumbsDirty){const box=$('#themes');box.innerHTML='';const list=cat==='p'?Object.keys(PSTY):Object.keys(THEMES).filter(k=>!!THEMES[k].wall===(cat==='w')&&!!THEMES[k].own===!!MODES[S.mode].own);const dpr=Math.min(3,(window.devicePixelRatio||1)*Z);
   list.forEach(k=>{const b=document.createElement('button');b.className='th';b.dataset.k=k;const c=document.createElement('canvas');let Lt,w,h;
-   const sv=[S.theme,S.pst,S.pbg,S.copy];if(cat==='w'){S.theme=k;Lt=layout('wall',k);w=50;h=111}else if(cat==='s'){S.theme=k;S.copy=true;Lt=layout('strip3',k);w=50;h=150}else{S.pst=k;S.pbg='none';Lt=layout('pc');w=78;h=95}
+   const sv=[S.theme,S.pst,S.pbg,S.copy];if(cat==='w'){S.theme=k;Lt=layout(S.mode,k);w=50;h=Math.round(50*Lt.H/Lt.W);if(h>150){h=150;w=Math.round(150*Lt.W/Lt.H)}}else if(cat==='s'){S.theme=k;S.copy=true;Lt=layout('strip3',k);w=50;h=150}else{S.pst=k;S.pbg='none';Lt=layout('pc');w=78;h=95}
    c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';
    try{render(c.getContext('2d'),c.width/Lt.W,Lt,false,true)}finally{[S.theme,S.pst,S.pbg,S.copy]=sv}
    b.append(c,document.createTextNode(cat!=='p'?THEMES[k].name:PSTY[k].name));b.onclick=()=>{if(cat!=='p')S.theme=k;else S.pst=k;markThemes();buildCols();relayout()};box.append(b)});thumbsDirty=false}
- markThemes();buildCols();syncFrameFields()}
+ markThemes();buildCols();syncFrameFields();{const ow=!!MODES[S.mode].own;$('#cols').style.display=ow?'none':'';$('#cols').previousElementSibling.style.display=ow?'none':''}}
 function markThemes(){const cat=MODES[S.mode].cat;$$('#themes .th').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===(cat!=='p'?S.theme:S.pst)))}
 function curCol(){return MODES[S.mode].cat!=='p'?(S.col[S.theme]||THEMES[S.theme].col):pColOf(S.pst)}
 function buildCols(){const cur=curCol().toLowerCase();$('#cols').innerHTML=SW.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-label="Warna ${c}" aria-pressed="${c===cur}"></button>`).join('')+`<input type="color" id="cPick" value="${cur}" aria-label="Pilih warna sendiri">`;
@@ -1172,7 +1232,7 @@ function buildCols(){const cur=curCol().toLowerCase();$('#cols').innerHTML=SW.ma
  $$('#cols .sw').forEach(b=>b.onclick=()=>set(b.dataset.c));$('#cPick').oninput=e=>set(e.target.value);
  const PB=['none','#f3d6dc','#fff4d6','#d9e8f5','#dff0e2','#ede3ff','#2a1a1f','#ffffff'];$('#pbgs').innerHTML=PB.map(c=>`<button class="sw${c==='none'?' none':''}" ${c==='none'?'':`style="background:${c}"`} data-b="${c}" aria-label="${c==='none'?'Tiada latar, lutsinar':'Latar '+c}" aria-pressed="${S.pbg===c}"></button>`).join('');
  $$('#pbgs .sw').forEach(b=>b.onclick=()=>{S.pbg=b.dataset.b;$$('#pbgs .sw').forEach(x=>x.setAttribute('aria-pressed',x===b));relayout()})}
-function syncFrameFields(){const cat=MODES[S.mode].cat;$('#txStrip').hidden=cat==='p';$('#txPol').hidden=cat!=='p';$('#pbgBox').hidden=cat!=='p'||S.mode==='col';$('#iTitle').value=$('#dTitle').value=S.title;$('#iLabel').value=$('#dLabel').value=S.label;$('#iCap').value=$('#dCap').value=S.cap;$('#dTitleL').hidden=$('#dLabelL').hidden=cat==='p';$('#dCapL').hidden=cat!=='p';$('#iFont').value=$('#dFont').value=S.font;syncTxtOpt();$('#iDate').value=S.date;$('#dateBtn').setAttribute('aria-pressed',S.showDate)}
+function syncFrameFields(){const cat=MODES[S.mode].cat;$('#txStrip').hidden=cat==='p'||!!MODES[S.mode].own;$('#txPol').hidden=cat!=='p';$('#pbgBox').hidden=cat!=='p'||S.mode==='col';$('#iTitle').value=$('#dTitle').value=S.title;$('#iLabel').value=$('#dLabel').value=S.label;$('#iCap').value=$('#dCap').value=S.cap;$('#dTitleL').hidden=$('#dLabelL').hidden=cat==='p'||!!MODES[S.mode].own;$('#dCapL').hidden=cat!=='p';$('#iFont').value=$('#dFont').value=S.font;syncTxtOpt();$('#iDate').value=S.date;$('#dateBtn').setAttribute('aria-pressed',S.showDate)}
 [['iTitle','dTitle','title'],['iLabel','dLabel','label'],['iCap','dCap','cap']].forEach(([a,b2,k])=>{const h=e=>{S[k]=e.target.value;$('#'+(e.target.id===a?b2:a)).value=S[k];draw();persist()};$('#'+a).oninput=h;$('#'+b2).oninput=h});
 const onFont=e=>{S.font=e.target.value;$('#iFont').value=$('#dFont').value=S.font;ensureFonts().then(()=>{thumbsDirty=true;draw()});persist()};$('#iFont').onchange=onFont;$('#dFont').onchange=onFont;
 function syncTxtOpt(){$('#dSz').value=S.tsz;$('#oSz').textContent=Math.round(S.tsz*100)+'%';$$('#dTw [data-tw]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tw===(S.tw|0)));$$('#dTal [data-tal]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tal===(S.tal||'')))}
@@ -1262,17 +1322,17 @@ function ensureFonts(){if(!document.fonts)return Promise.resolve();return Promis
 
 
 // ---------- app shell: home, frame gallery, favourites, me
-const verTxt=()=>'VeloPix versi 10 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
+const verTxt=()=>'VeloPix versi 11 · '+innerWidth+' x '+innerHeight+' · zum '+Z.toFixed(2);
 let cardGen=1,curView='home',lastView='home';
 const FAVK='pb-fav';let FAV=[];try{FAV=JSON.parse(localStorage.getItem(FAVK)||'[]').filter(k=>infoOk(k))}catch(e){FAV=[]}
-function infoOk(key){const[c,k]=String(key).split(':');return c==='p'?!!PSTY[k]:c==='w'?!!(THEMES[k]&&THEMES[k].wall):(c==='s'||c==='g')&&!!THEMES[k]&&!THEMES[k].wall}
+function infoOk(key){const[c,k]=String(key).split(':');return c==='o'?!!(THEMES[k]&&THEMES[k].own):c==='p'?!!PSTY[k]:c==='w'?!!(THEMES[k]&&THEMES[k].wall):(c==='s'||c==='g')&&!!THEMES[k]&&!THEMES[k].wall}
 const saveFav=()=>{try{localStorage.setItem(FAVK,JSON.stringify(FAV))}catch(e){}};
-const CATN={s:'photostrip',p:'polaroid',g:'grid',w:'wallpaper'};
-function keysOf(cat){return cat==='p'?Object.keys(PSTY).map(k=>'p:'+k):Object.keys(THEMES).filter(k=>!!THEMES[k].wall===(cat==='w')).map(k=>cat+':'+k)}
+const CATN={s:'photostrip',p:'polaroid',g:'grid',w:'wallpaper',o:'frame sendiri'};
+function keysOf(cat){return cat==='p'?Object.keys(PSTY).map(k=>'p:'+k):Object.keys(THEMES).filter(k=>!!THEMES[k].wall===(cat==='w')&&!THEMES[k].own).map(k=>cat+':'+k)}
 function infoOf(key){const[c,k]=key.split(':');return c==='p'?{c,k,name:PSTY[k].name,col:pColOf(k)}:{c,k,name:THEMES[k].name,col:S.col[k]||THEMES[k].col}}
 function cardBg(col){return`linear-gradient(160deg,${lt(col,.45)},${dk(col,.5)})`}
 function drawCard(im,key,bw,bh){const cvs=document.createElement('canvas');const{c,k}=infoOf(key);const sv=[S.theme,S.pst,S.pbg,S.copy];let Lt;
- try{if(c==='p'){S.pst=k;S.pbg='none';Lt=layout('pc');Lt.slots[0].pi=Object.keys(PSTY).indexOf(k)%6}else if(c==='w'){S.theme=k;Lt=layout('wall',k)}else{S.theme=k;S.copy=true;Lt=layout(c==='g'?'grid':'strip3',k)}
+ try{if(c==='p'){S.pst=k;S.pbg='none';Lt=layout('pc');Lt.slots[0].pi=Object.keys(PSTY).indexOf(k)%6}else if(c==='w'||c==='o'){S.theme=k;Lt=layout(c==='o'?'own':'wall',k)}else{S.theme=k;S.copy=true;Lt=layout(c==='g'?'grid':'strip3',k)}
   const r=Lt.W/Lt.H;let w=bw,h=w/r;if(h>bh){h=bh;w=h*r}const dpr=Math.min(3,(window.devicePixelRatio||1)*Z);
   cvs.width=Math.max(1,Math.round(w*dpr));cvs.height=Math.max(1,Math.round(h*dpr));cvs.style.width=w+'px';cvs.style.height=h+'px';
   render(cvs.getContext('2d'),cvs.width/Lt.W,Lt,false,true);im.style.width=cvs.style.width;im.style.height=cvs.style.height;try{im.src=cvs.toDataURL()}catch(e){}}finally{[S.theme,S.pst,S.pbg,S.copy]=sv}}
@@ -1285,7 +1345,7 @@ function cardEl(key){const{c,name,col}=infoOf(key);const d=document.createElemen
 function paint(box){box.querySelectorAll('.card').forEach(d=>{if(d._g===cardGen)return;const{col}=infoOf(d._key);d.style.background=cardBg(col);const w=d.clientWidth||112,h=d.clientHeight||190;drawCard(d._cv,d._key,w*.8,(h-30)*.86);d._g=cardGen})}
 function fillBox(box,keys){box.innerHTML='';keys.forEach(k=>box.append(cardEl(k)))}
 let gCat='s';
-function buildGal(){$$('.ttabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===gCat));const keys=keysOf(gCat);fillBox($('#galGrid'),keys);$('#galCnt').textContent=keys.length+' frame '+CATN[gCat]+'. Tekan untuk guna, tekan hati untuk simpan.';requestAnimationFrame(()=>paint($('#galGrid')))}
+function buildGal(){$$('.ttabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===gCat));const keys=gCat==='o'?OWN.ownKeys():keysOf(gCat);if(gCat==='o')OWN.fillInto($('#galGrid'));else fillBox($('#galGrid'),keys);$('#galCnt').textContent=gCat==='o'?(keys.length?keys.length+' frame sendiri. Tekan untuk guna, tekan pensel untuk edit.':'Belum ada frame sendiri. Tekan Frame baru untuk mula.'):keys.length+' frame '+CATN[gCat]+'. Tekan untuk guna, tekan hati untuk simpan.';requestAnimationFrame(()=>paint($('#galGrid')))}
 $$('.ttabs button').forEach(b=>b.onclick=()=>{gCat=b.dataset.g;buildGal();$('#vGal .scroll').scrollTop=0});
 function buildFav(){const ok=FAV.filter(infoOk);fillBox($('#favGrid'),ok);$('#favEmpty').hidden=ok.length>0;requestAnimationFrame(()=>paint($('#favGrid')))}
 let homeBuilt=false;
@@ -1296,7 +1356,7 @@ function buildHome(){if(!homeBuilt){fillBox($('#rowS'),keysOf('s').slice(0,9));f
 $$('[data-more]').forEach(b=>b.onclick=()=>{gCat=b.dataset.more;show('gal')});
 function useFrame(key){const{c,k}=infoOf(key);const cm=MODES[S.mode];
  if(c==='p'){S.pst=k;if(cm.cat!=='p')S.mode='pc'}
- else if(c==='w'){S.theme=k;S.mode='wall'}
+ else if(c==='w'||c==='o'){S.theme=k;S.mode=c==='o'?'own':'wall'}
  else{S.theme=k;if(c==='g'){if(S.mode!=='grid'&&S.mode!=='grid6')S.mode='grid'}else if(cm.cat!=='s'||S.mode==='grid'||S.mode==='grid6')S.mode='strip3'}
  S.si=-1;thumbsDirty=true;buildModes();syncFrameFields();show('ed');relayout();tab('pic')}
 function show(v,fromPop){if(v==='ed'&&curView!=='ed'&&!fromPop){try{history.pushState({ed:1},'')}catch(e){}}
@@ -1327,7 +1387,7 @@ $('#avDel').onclick=async()=>{const it=albCur;if(!it)return;if(!albDelArm){albDe
 $('#albBack').onclick=()=>show('me');$('#mAlb').onclick=()=>show('alb');$('#albMore').onclick=()=>show('alb');
 $$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 $('#bBack').onclick=()=>{if(history.state&&history.state.ed)history.back();else show(lastView==='ed'?'home':lastView,true)};
-addEventListener('popstate',()=>{if(stuOnPop())return;if(vidOnPop())return;if(curView==='ed'){if($('#booth').classList.contains('on'))closeBooth();show(lastView==='ed'?'home':lastView,true)}});
+addEventListener('popstate',()=>{if(stuOnPop())return;if(vidOnPop())return;if(ownOnPop())return;if(curView==='ed'){if($('#booth').classList.contains('on'))closeBooth();show(lastView==='ed'?'home':lastView,true)}});
 $('#hGal').onclick=()=>{show('ed');tab('pic');$('#fGal').click()};
 $('#hBooth').onclick=()=>{show('ed');tab('pic');$('#bBooth').click()};
 $('#hCur').onclick=()=>{show('ed');tab('edt')};
@@ -2040,6 +2100,177 @@ function init(){cv=$i('vCv');cx=cv.getContext('2d');tl=$i('vTl');tlIn=$i('vTlIn'
 init();
 return{V,open,onPop:onPop,addFiles,play,pause,exportRun,EX,segSync,draw,layoutTl,syncUI,locate,total,undo,redo,splitHere,trim,askText,txtOk,addImg}})();
 function vidOnPop(){return VID.onPop()}
+
+// ---------- own frames (Frame sendiri)
+const OWN=(()=>{
+const $i=id=>document.getElementById(id);
+const O={open:false,img:null,blob:null,iw:0,ih:0,slots:[],sel:-1,id:null,name:'',changed:false,closing:false,hist:[],fut:[],after:null,prev:false,recs:{},busy:false};
+const VW={z:1,px:0,py:0};
+const SHN={rect:'Kotak',round:'Bucu bulat',oval:'Bulat',arch:'Gerbang'};
+
+// --- storage (this phone's browser)
+let db=null;
+function dbo(){if(db)return Promise.resolve(db);return new Promise((res,rej)=>{try{const r=indexedDB.open('pb-own',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('frames'))r.result.createObjectStore('frames',{keyPath:'id'})};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+function tx(mode,fn){return dbo().then(d=>new Promise((res,rej)=>{const t=d.transaction('frames',mode),q=fn(t.objectStore('frames'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}))}
+const dbAll=()=>tx('readonly',s=>s.getAll()),dbPut=r=>tx('readwrite',s=>s.put(r)),dbDel=id=>tx('readwrite',s=>s.delete(id));
+
+// --- frames as themes
+function loadImg(blob){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>res(im);im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Gambar tak boleh dibuka'))};im.src=u})}
+function avgCol(img){try{const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');x.drawImage(img,0,0,12,12);const d=x.getImageData(0,0,12,12).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;r+=d[i];g+=d[i+1];b+=d[i+2];n++}return n?rgb([r/n,g/n,b/n]):'#8b5cf6'}catch(e){return'#8b5cf6'}}
+const pxS=(sl,W,H)=>sl.map(q=>({x:q.x*W,y:q.y*H,w:q.w*W,h:q.h*H,shape:q.shape,cut:q.cut}));
+function holed(img,iw,ih,sl){const c=document.createElement('canvas');c.width=iw;c.height=ih;const x=c.getContext('2d');x.drawImage(img,0,0,iw,ih);x.globalCompositeOperation='destination-out';x.fillStyle='#000';pxS(sl,iw,ih).forEach(s=>{if(s.cut===false)return;shapePath(x,s);x.fill()});return c}
+function reg(rec,img){const k='own_'+rec.id,s=1500/Math.max(rec.iw,rec.ih),W=Math.round(rec.iw*s),H=Math.round(rec.ih*s),sl=pxS(rec.slots,W,H);let hole=null;
+ THEMES[k]={name:rec.name,col:rec.col||'#8b5cf6',wall:true,own:true,id:rec.id,W,H,tf:'script',
+  cells(){return sl.map(q=>({x:q.x,y:q.y,w:q.w,h:q.h,shape:q.shape}))},
+  bg(c,W,H){c.fillStyle='#ffffff';c.fillRect(0,0,W,H)},
+  fg(c,W,H){if(!hole)hole=holed(img,rec.iw,rec.ih,rec.slots);c.drawImage(hole,0,0,W,H)}};
+ O.recs[rec.id]={rec,img};return k}
+const ownKeys=()=>Object.keys(THEMES).filter(k=>THEMES[k].own).sort((a,b)=>O.recs[THEMES[b].id].rec.t-O.recs[THEMES[a].id].rec.t);
+function fillInto(box){box.innerHTML='';
+ const nb=document.createElement('button');nb.className='onew';nb.innerHTML='<span class="pl" aria-hidden="true">+</span><span>Frame baru</span>';nb.onclick=()=>open();box.append(nb);
+ ownKeys().forEach(k=>{const key='o:'+k,d=cardEl(key),f=d.querySelector('.fv'),e=document.createElement('button');e.className='fv oe';e.setAttribute('aria-label','Edit '+THEMES[k].name);e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>';e.onclick=()=>edit(THEMES[k].id);if(f)f.replaceWith(e);else d.append(e);box.append(d)});
+ requestAnimationFrame(()=>paint(box))}
+function fillHome(){const box=$i('rowO');if(box)fillInto(box);
+ const h=$i('ownHint');if(h)h.hidden=ownKeys().length>0;
+ if(typeof gCat!=='undefined'&&gCat==='o'&&$i('galGrid'))buildGal()}
+async function loadAll(){let rs=[];try{rs=await dbAll()}catch(e){fillHome();return}
+ for(const r of rs){try{reg(r,await loadImg(r.blob))}catch(e){}}fillHome();
+ if(typeof OWN0==='string'&&THEMES[OWN0]&&THEMES[OWN0].own&&S.mode==='strip3'&&curView!=='ed'){S.mode='own';S.theme=OWN0;thumbsDirty=true;buildModes();syncFrameFields();relayout();if(curView==='home')buildHome()}}
+
+// --- transparent holes in PNG frames
+function findHoles(im,iw,ih){try{const sc=Math.min(1,600/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*sc)),h=Math.max(1,Math.round(ih*sc));const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
+ const T=new Uint8Array(w*h);let any=0;for(let i=0;i<w*h;i++)if(d[i*4+3]<60){T[i]=1;any++}if(!any)return[];
+ const seen=new Uint8Array(w*h),out=[],st=[];
+ for(let i=0;i<w*h;i++){if(!T[i]||seen[i])continue;let x0=w,y0=h,x1=0,y1=0,n=0,edge=false;st.length=0;st.push(i);seen[i]=1;
+  while(st.length){const j=st.pop(),px=j%w,py=(j-px)/w;n++;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;if(px===0||py===0||px===w-1||py===h-1)edge=true;
+   if(px>0&&T[j-1]&&!seen[j-1]){seen[j-1]=1;st.push(j-1)}if(px<w-1&&T[j+1]&&!seen[j+1]){seen[j+1]=1;st.push(j+1)}if(py>0&&T[j-w]&&!seen[j-w]){seen[j-w]=1;st.push(j-w)}if(py<h-1&&T[j+w]&&!seen[j+w]){seen[j+w]=1;st.push(j+w)}}
+  const bw=x1-x0+1,bh=y1-y0+1;if(edge||n<w*h*.006||bw<6||bh<6)continue;
+  const a=Math.max(0,x0-1),b=Math.max(0,y0-1),a2=Math.min(w,x1+2),b2=Math.min(h,y1+2);out.push({x:a/w,y:b/h,w:(a2-a)/w,h:(b2-b)/h,shape:'rect',cut:false})}
+ return sortSl(out)}catch(e){return[]}}
+function sortSl(a){return a.sort((p,q)=>{const pc=p.y+p.h/2,qc=q.y+q.h/2;return Math.abs(pc-qc)<Math.min(p.h,q.h)*.5?p.x-q.x:pc-qc})}
+
+// --- editor view
+function geo(){const c=$i('oCv'),cw=c.clientWidth||300,ch=c.clientHeight||300,bs=Math.min((cw-32)/O.iw,(ch-32)/O.ih),sc=bs*VW.z,w=O.iw*sc,h=O.ih*sc;return{sc,ox:(cw-w)/2+VW.px,oy:(ch-h)/2+VW.py,w,h,cw,ch}}
+const sr=(s,G)=>({x:G.ox+s.x*G.w,y:G.oy+s.y*G.h,w:s.w*G.w,h:s.h*G.h,shape:s.shape});
+const corners=r=>[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]];
+let pvKey='',pvC=null;
+function draw(){const c=$i('oCv');if(!c||!O.open)return;const dpr=Math.min(3,devicePixelRatio||1),cw=c.clientWidth,ch=c.clientHeight;const W=Math.max(1,Math.round(cw*dpr)),H=Math.max(1,Math.round(ch*dpr));if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,cw,ch);if(!O.img)return;const G=geo();
+ if(O.prev){x.fillStyle='#fff';x.fillRect(G.ox,G.oy,G.w,G.h);O.slots.forEach((s,i)=>{const r=sr(s,G);x.save();shapePath(x,r);x.clip();try{x.drawImage(processed(newDemo(i),r.w*dpr,r.h*dpr),r.x,r.y,r.w,r.h)}catch(e){x.fillStyle='#ccc';x.fillRect(r.x,r.y,r.w,r.h)}x.restore()});
+  const k=JSON.stringify(O.slots)+O.iw;if(k!==pvKey||!pvC){pvC=holed(O.img,O.iw,O.ih,O.slots);pvKey=k}x.drawImage(pvC,G.ox,G.oy,G.w,G.h);return}
+ x.drawImage(O.img,G.ox,G.oy,G.w,G.h);
+ O.slots.forEach((s,i)=>{const r=sr(s,G),on=i===O.sel;x.save();shapePath(x,r);x.fillStyle=on?'rgba(236,72,153,.4)':'rgba(139,92,246,.34)';x.fill();x.lineWidth=on?3:2;x.setLineDash(on?[]:[7,5]);x.strokeStyle='#fff';x.stroke();x.restore();
+  const fs=Math.max(12,Math.min(28,Math.min(r.w,r.h)*.4));x.font='600 '+fs+'px Fredoka,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.55)';x.strokeText(String(i+1),r.x+r.w/2,r.y+r.h/2);x.fillStyle='#fff';x.fillText(String(i+1),r.x+r.w/2,r.y+r.h/2)});
+ if(O.sel>=0&&O.slots[O.sel]){const r=sr(O.slots[O.sel],G);corners(r).forEach(([a,b])=>{x.beginPath();x.arc(a,b,10,0,TAU);x.fillStyle='#fff';x.fill();x.lineWidth=3;x.strokeStyle='#ec4899';x.stroke()})}}
+function fitView(){VW.z=1;VW.px=0;VW.py=0}
+function zoomAt(z,mx,my){const G=geo(),u=(mx-G.ox)/G.sc,v=(my-G.oy)/G.sc;VW.z=clamp(z,1,10);const G2=geo();VW.px+=mx-(G2.ox+u*G2.sc);VW.py+=my-(G2.oy+v*G2.sc);clampPan()}
+function clampPan(){const G=geo(),mx=Math.max(0,(G.w-G.cw)/2+G.cw*.4),my=Math.max(0,(G.h-G.ch)/2+G.ch*.4);VW.px=clamp(VW.px,-mx,mx);VW.py=clamp(VW.py,-my,my)}
+
+// --- history
+const snap=()=>JSON.stringify(O.slots);
+function commit(pre){if(pre===snap())return;O.hist.push(pre);if(O.hist.length>80)O.hist.shift();O.fut=[];O.changed=true;syncUI()}
+function undo(){if(!O.hist.length)return;O.fut.push(snap());O.slots=JSON.parse(O.hist.pop());if(O.sel>=O.slots.length)O.sel=-1;O.changed=true;syncUI();draw()}
+function redo(){if(!O.fut.length)return;O.hist.push(snap());O.slots=JSON.parse(O.fut.pop());if(O.sel>=O.slots.length)O.sel=-1;O.changed=true;syncUI();draw()}
+
+// --- slot actions
+const ASP={rect:.75,round:.75,oval:1,arch:1.3};
+function addSlot(shape){if(!O.img){$i('oFile').click();return}O.prev=false;const pre=snap(),G=geo(),base=O.slots[O.sel]||O.slots[O.slots.length-1];let s;
+ if(base){s={x:base.x,y:base.y+base.h*1.08,w:base.w,h:base.h,shape};if(shape!==base.shape&&(shape==='oval'||base.shape==='oval'||shape==='arch'||base.shape==='arch'))s.h=Math.min(.9,s.w*O.iw/O.ih*ASP[shape]);if(s.y+s.h>1){s.y=clamp((G.ch/2-G.oy)/G.h-s.h/2,0,1-s.h);s.x=clamp(s.x+.04,0,1-s.w)}}
+ else{const w=Math.min(.6,G.cw*.5/G.w),h=Math.min(.9,w*O.iw/O.ih*ASP[shape]);s={x:clamp((G.cw/2-G.ox)/G.w-w/2,0,1-w),y:clamp((G.ch/2-G.oy)/G.h-h/2,0,1-h),w,h,shape}}
+ O.slots.push(s);O.sel=O.slots.length-1;commit(pre);syncUI();draw()}
+function setShape(sh){const s=O.slots[O.sel];if(!s||s.shape===sh)return;const pre=snap();s.shape=sh;commit(pre);syncUI();draw()}
+function delSlot(){if(O.sel<0)return;const pre=snap();O.slots.splice(O.sel,1);O.sel=-1;commit(pre);syncUI();draw()}
+function sameSize(){const b=O.slots[O.sel];if(!b)return;const pre=snap();O.slots.forEach(s=>{if(s===b)return;const cx=s.x+s.w/2,cy=s.y+s.h/2;s.w=b.w;s.h=b.h;s.x=cx-b.w/2;s.y=cy-b.h/2});commit(pre);draw();toast('Semua ruang sama saiz',1600)}
+function centerX(){const s=O.slots[O.sel];if(!s)return;const pre=snap();s.x=(1-s.w)/2;commit(pre);draw()}
+function togPrev(){O.prev=!O.prev;if(O.prev)O.sel=-1;syncUI();draw()}
+
+// --- tools bar
+const IC={rect:'<rect x="4" y="6" width="16" height="12" rx="1"/>',round:'<rect x="4" y="6" width="16" height="12" rx="4"/>',oval:'<ellipse cx="12" cy="12" rx="8" ry="7"/>',arch:'<path d="M5 20V11a7 7 0 0114 0v9z"/>',
+ img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/>',same:'<rect x="3" y="4" width="7" height="7"/><rect x="14" y="4" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+ mid:'<path d="M12 3v18M7 8H4v8h3M17 8h3v8h-3"/>',done:'<path d="M5 12l5 5 9-10"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>'};
+const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[k]||'')+'</svg>';
+function tb(k,label,fn,dis,pressed){return{k,label,fn,dis,pressed}}
+function tools(){const s=O.slots[O.sel];
+ if(s)return[tb('rect','Kotak',()=>setShape('rect'),0,s.shape==='rect'),tb('round','Bucu bulat',()=>setShape('round'),0,s.shape==='round'),tb('oval','Bulat',()=>setShape('oval'),0,s.shape==='oval'),tb('arch','Gerbang',()=>setShape('arch'),0,s.shape==='arch'),
+  tb('dup','Tambah sama',()=>addSlot(s.shape)),tb('same','Sama saiz',sameSize,O.slots.length<2),tb('mid','Ke tengah',centerX),tb('del','Padam ruang',delSlot),tb('done','Siap',()=>{O.sel=-1;syncUI();draw()})];
+ const has=!!O.img,a=[tb('rect','+ Kotak',()=>addSlot('rect'),!has),tb('round','+ Bucu bulat',()=>addSlot('round'),!has),tb('oval','+ Bulat',()=>addSlot('oval'),!has),tb('arch','+ Gerbang',()=>addSlot('arch'),!has),
+  tb('eye','Pratonton',togPrev,!has||!O.slots.length,O.prev),tb('img',has?'Tukar gambar':'Pilih gambar',()=>$i('oFile').click())];
+ if(O.id)a.push(tb('trash','Padam frame',()=>{$i('oDel').hidden=false}));return a}
+function hint(){if(!O.img)return'';if(O.prev)return'Ini rupa frame dengan gambar contoh. Tekan Pratonton sekali lagi untuk sambung edit.';if(!O.slots.length)return'Tekan + Kotak atau + Bulat untuk tanda tempat letak gambar.';
+ if(O.sel>=0)return'Seret untuk alih. Tarik bulatan putih di bucu untuk ubah saiz. Cubit untuk zum.';return'Tekan ruang untuk pilih dan ubah. Nombor ialah susunan gambar. Cubit untuk zum.'}
+function syncUI(){if(!O.open)return;const bar=$i('oTools');bar.innerHTML='';for(const b of tools()){const e=document.createElement('button');e.innerHTML=svg(b.k)+b.label;e.disabled=!!b.dis;e.dataset.k=b.label;if(b.pressed!==undefined)e.setAttribute('aria-pressed',b.pressed?'true':'false');e.onclick=b.fn;bar.appendChild(e)}
+ $i('oEmpty').hidden=!!O.img;$i('oZoom').hidden=!O.img;$i('oNameR').hidden=!O.img;$i('oHint').textContent=hint();$i('oUndo').disabled=!O.hist.length;$i('oRedo').disabled=!O.fut.length;$i('oSave').disabled=!O.img||!O.slots.length||O.busy;if(document.activeElement!==$i('oName'))$i('oName').value=O.name}
+
+// --- image
+function defName(){let n=Object.keys(THEMES).filter(k=>THEMES[k].own).length+1,nm;do{nm='Frame saya '+n++}while(Object.keys(THEMES).some(k=>THEMES[k].own&&THEMES[k].name===nm));return nm}
+async function setImage(blob){if(!blob)return;O.busy=true;try{let im=await loadImg(blob),iw=im.naturalWidth,ih=im.naturalHeight;if(!iw||!ih)throw new Error('Gambar tak boleh dibuka');
+  const M=2000;if(Math.max(iw,ih)>M){const s=M/Math.max(iw,ih),c=document.createElement('canvas');c.width=Math.round(iw*s);c.height=Math.round(ih*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const png=/png|webp|gif/.test(blob.type||'');blob=await new Promise(r=>c.toBlob(r,png?'image/png':'image/jpeg',.93));im=await loadImg(blob);iw=c.width;ih=c.height}
+  O.img=im;O.blob=blob;O.iw=iw;O.ih=ih;O.prev=false;O.changed=true;O.imgCh=true;if(!O.name)O.name=defName();fitView();
+  if(!O.slots.length){const f=findHoles(im,iw,ih);if(f.length){const pre=snap();O.slots=f;commit(pre);toast('Jumpa '+f.length+' ruang kosong dalam frame. Semak dan ubah kalau perlu.',3400)}}
+ }catch(e){toast(e.message||'Gambar tak boleh dibuka',3000)}O.busy=false;syncUI();draw()}
+
+// --- open / close
+function reset(){O.base='';O.imgCh=false;O.img=null;O.blob=null;O.iw=O.ih=0;O.slots=[];O.sel=-1;O.id=null;O.name='';O.changed=false;O.hist=[];O.fut=[];O.prev=false;O.busy=false;pvC=null;pvKey='';fitView();for(const id of['oAsk','oDel'])$i(id).hidden=true}
+function show2(){O.open=true;$i('ownEd').hidden=false;document.body.classList.add('stu');try{history.pushState({own:1},'')}catch(e){}syncUI();requestAnimationFrame(draw)}
+function open(){if(O.open)return;reset();show2();if(!window.__noPick)$i('oFile').click()}
+function openBlob(b){if(!O.open){reset();show2()}return setImage(b)}
+function edit(id){const r=O.recs[id];if(!r||O.open)return;reset();O.id=id;O.img=r.img;O.blob=r.rec.blob;O.iw=r.rec.iw;O.ih=r.rec.ih;O.slots=r.rec.slots.map(s=>({...s}));O.name=r.rec.name;O.base=snap()+'|'+O.name;show2()}
+function hide(){O.open=false;$i('ownEd').hidden=true;document.body.classList.remove('stu');const f=O.after;O.after=null;reset();if(f)f()}
+const dirty=()=>!!O.img&&(O.imgCh||snap()+'|'+O.name!==O.base);
+function close(){if(O.busy)return;if(dirty()){$i('oAsk').hidden=false;return}O.closing=true;history.back()}
+function onPop(){if(!O.open)return false;if(O.closing){O.closing=false;hide();return true}const back=()=>{try{history.pushState({own:1},'')}catch(e){}};
+ for(const id of['oAsk','oDel'])if(!$i(id).hidden){$i(id).hidden=true;back();return true}
+ if(O.sel>=0){O.sel=-1;syncUI();draw();back();return true}
+ if(dirty()){back();$i('oAsk').hidden=false;return true}hide();return true}
+async function save(){if(!O.img||O.busy)return;if(!O.slots.length){toast('Tambah sekurang-kurangnya satu ruang gambar dulu',2600);return}O.busy=true;syncUI();
+ const sl=sortSl(O.slots.map(s=>{const q={x:+s.x.toFixed(5),y:+s.y.toFixed(5),w:+s.w.toFixed(5),h:+s.h.toFixed(5),shape:s.shape};if(s.cut===false)q.cut=false;return q}));
+ const id=O.id||('f'+Date.now().toString(36)),old=O.recs[id];const rec={id,name:(O.name||'').trim()||defName(),blob:O.blob,iw:O.iw,ih:O.ih,slots:sl,col:avgCol(O.img),t:old?old.rec.t:Date.now()};
+ try{await dbPut(rec)}catch(e){O.busy=false;syncUI();toast('Tak dapat simpan frame dalam telefon ni',3000);return}
+ const k=reg(rec,O.img);thumbsDirty=true;cardGen++;fillHome();O.busy=false;O.changed=false;O.imgCh=false;O.base=snap()+'|'+O.name;
+ O.after=()=>{useFrame('o:'+k);toast('Frame disimpan. Pilih gambar untuk ruang 1 hingga '+sl.length+'.',3000)};O.closing=true;history.back()}
+async function delFrame(){const id=O.id;if(!id)return;$i('oDel').hidden=true;try{await dbDel(id)}catch(e){toast('Tak dapat padam frame',2400);return}
+ const k='own_'+id;delete THEMES[k];delete O.recs[id];thumbsDirty=true;cardGen++;
+ if(S.theme===k||MODES[S.mode].own){S.mode='strip3';fixTheme();buildModes();syncFrameFields();relayout()}
+ fillHome();O.changed=false;O.closing=true;history.back();toast('Frame dipadam',1800)}
+
+// --- pointer
+const PT=new Map();let drag=null;
+function pos(e){const r=$i('oCv').getBoundingClientRect();return{x:(e.clientX-r.left)*($i('oCv').clientWidth/(r.width||1)),y:(e.clientY-r.top)*($i('oCv').clientHeight/(r.height||1))}}
+function down(e){if(!O.img)return;try{e.target.setPointerCapture(e.pointerId)}catch(_){}const p=pos(e);PT.set(e.pointerId,p);
+ if(PT.size===2){if(drag&&drag.s0&&O.slots[O.sel])O.slots[O.sel]={...drag.s0};const[a,b]=[...PT.values()];drag={k:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:VW.z,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};draw();return}
+ if(PT.size>2)return;const G=geo();
+ if(O.sel>=0&&!O.prev){const r=sr(O.slots[O.sel],G),ci=corners(r).findIndex(([a,b])=>Math.hypot(a-p.x,b-p.y)<24);if(ci>=0){drag={k:'rs',ci,pre:snap(),s0:{...O.slots[O.sel]},p0:p};return}}
+ let hit=-1;if(!O.prev)for(let i=O.slots.length-1;i>=0;i--){const r=sr(O.slots[i],G);if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h){hit=i;break}}
+ if(hit>=0){const ch=hit!==O.sel;O.sel=hit;drag={k:'mv',pre:snap(),s0:{...O.slots[hit]},p0:p};if(ch)syncUI();draw();return}
+ drag={k:'pan',p0:p,px:VW.px,py:VW.py,tap:true}}
+function move(e){if(!PT.has(e.pointerId))return;const p=pos(e);PT.set(e.pointerId,p);if(!drag)return;
+ if(drag.k==='pinch'){if(PT.size<2)return;const[a,b]=[...PT.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};zoomAt(drag.z0*d/drag.d0,drag.m.x,drag.m.y);VW.px+=m.x-drag.m.x;VW.py+=m.y-drag.m.y;drag.m=m;drag.z0=VW.z;drag.d0=d||1;clampPan();draw();return}
+ const G=geo(),dx=(p.x-drag.p0.x)/G.w,dy=(p.y-drag.p0.y)/G.h;
+ if(drag.k==='mv'){const s=O.slots[O.sel],s0=drag.s0;s.x=clamp(s0.x+dx,Math.min(0,1-s.w),Math.max(0,1-s.w));s.y=clamp(s0.y+dy,Math.min(0,1-s.h),Math.max(0,1-s.h))}
+ else if(drag.k==='rs'){const s0=drag.s0,s=O.slots[O.sel],ci=drag.ci,mw=.03,mh=.03*O.iw/O.ih;let x0=s0.x,y0=s0.y,x1=s0.x+s0.w,y1=s0.y+s0.h;
+  if(ci===0||ci===3)x0=clamp(x0+dx,Math.min(0,x0),x1-mw);else x1=clamp(x1+dx,x0+mw,Math.max(1,x1));if(ci===0||ci===1)y0=clamp(y0+dy,Math.min(0,y0),y1-mh);else y1=clamp(y1+dy,y0+mh,Math.max(1,y1));
+  s.x=x0;s.y=y0;s.w=x1-x0;s.h=y1-y0}
+ else if(drag.k==='pan'){if(Math.hypot(p.x-drag.p0.x,p.y-drag.p0.y)>6)drag.tap=false;if(!drag.tap){VW.px=drag.px+(p.x-drag.p0.x);VW.py=drag.py+(p.y-drag.p0.y);clampPan()}}
+ draw()}
+function up(e){if(!PT.has(e.pointerId))return;PT.delete(e.pointerId);if(drag&&drag.k==='pinch'){if(!PT.size)drag=null;return}if(PT.size)return;
+ if(drag){if((drag.k==='mv'||drag.k==='rs'))commit(drag.pre);else if(drag.k==='pan'&&drag.tap&&O.sel>=0){O.sel=-1;syncUI()}}drag=null;draw()}
+
+// --- wire up
+function init(){const c=$i('oCv');c.addEventListener('pointerdown',down);c.addEventListener('pointermove',move);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ c.addEventListener('wheel',e=>{if(!O.img)return;e.preventDefault();const p=pos(e);zoomAt(VW.z*(e.deltaY<0?1.15:1/1.15),p.x,p.y);draw()},{passive:false});
+ $i('oX').onclick=close;$i('oUndo').onclick=undo;$i('oRedo').onclick=redo;$i('oSave').onclick=save;$i('oPick').onclick=()=>$i('oFile').click();
+ $i('oFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)setImage(f)};
+ $i('oZi').onclick=()=>{const G=geo();zoomAt(VW.z*1.4,G.cw/2,G.ch/2);draw()};$i('oZo').onclick=()=>{const G=geo();zoomAt(VW.z/1.4,G.cw/2,G.ch/2);draw()};$i('oZf').onclick=()=>{fitView();draw()};
+ $i('oName').oninput=e=>{O.name=e.target.value;O.changed=true};
+ $i('oAskSave').onclick=()=>{$i('oAsk').hidden=true;save()};$i('oAskGo').onclick=()=>{$i('oAsk').hidden=true;O.changed=false;O.closing=true;history.back()};$i('oAskNo').onclick=()=>{$i('oAsk').hidden=true};
+ $i('oDelGo').onclick=delFrame;$i('oDelNo').onclick=()=>{$i('oDel').hidden=true};
+ addEventListener('resize',()=>{if(O.open)draw()});try{new ResizeObserver(()=>{if(O.open)draw()}).observe($i('oStage'))}catch(_){}
+ $$('#stuRow [data-own]').forEach(b=>b.onclick=()=>open());
+ fillHome();loadAll()}
+init();
+return{O,VW,ownKeys,fillInto,open,openBlob,edit,save,close,onPop,addSlot,setShape,delSlot,sameSize,undo,redo,togPrev,draw,geo,findHoles,fillHome,dbAll}})();
+function ownOnPop(){return OWN.onPop()}
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
