@@ -60,6 +60,7 @@ const Q = new URLSearchParams(location.search);
 const PRE = (Q.get('nama') || 'LIVE').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20) || 'LIVE';
 const KLIP = Q.has('klip') ? Number(Q.get('klip')) : null;   // saat mula klip Short
 const DUR = Math.min(Number(Q.get('dur') || 55), 90);       // panjang klip
+const BAH = Math.max(2, Math.min(Number(Q.get('bah') || 10), 90)); // saat setiap bahagian klip
 const FR = (Q.get('f') || '').split(',').map(Number).filter(n => n >= 0 && isFinite(n) && Q.get('f'));
 const SEG = 600;        // 10 minit setiap fail bunyi
 const STEP = 30;        // satu gambar setiap 30 saat
@@ -176,16 +177,22 @@ async function doKlip(M, inp, dur) {
   let done = 0;
   if (KLIP !== null && isFinite(KLIP)) {
     const ac = await aacOrOpus(M);
-    const s = Math.max(0, Math.min(KLIP, dur - 1)), e = Math.min(dur, s + DUR);
-    const out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+    const s0 = Math.max(0, Math.min(KLIP, dur - 1)), e0 = Math.min(dur, s0 + DUR);
     const w = vt ? await vt.getDisplayWidth() : 0;
-    const conv = await M.Conversion.init({ input: inp, output: out, trim: { start: s, end: e },
-      video: { width: Math.min(w || 720, 720), codec: 'avc', bitrate: 1100000, forceTranscode: true },
-      audio: { codec: ac, bitrate: 96000, forceTranscode: true }, showWarnings: false });
-    if (!conv.isValid) throw new Error('Klip tak dapat dibuat dalam telefon ini.');
-    conv.onProgress = p => prog((done + p) / jobs, 'Klip Short... ' + Math.round(p * 100) + '%');
-    await conv.execute();
-    add(PRE + '_klip_' + fmtF(s) + '.mp4', new Blob([out.target.buffer], { type: 'video/mp4' }));
+    // Potong klip jadi bahagian kecil (BAH saat) supaya setiap fail bawah 9 MB.
+    const enc = async (s, e) => {
+      const out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+      const conv = await M.Conversion.init({ input: inp, output: out, trim: { start: s, end: e },
+        video: { width: Math.min(w || 720, 720), codec: 'avc', bitrate: 1100000, forceTranscode: true },
+        audio: { codec: ac, bitrate: 96000, forceTranscode: true }, showWarnings: false });
+      if (!conv.isValid) throw new Error('Klip tak dapat dibuat dalam telefon ini.');
+      conv.onProgress = p => prog((done + ((s - s0) + p * (e - s)) / (e0 - s0)) / jobs, 'Klip Short... ' + Math.round(((s - s0) + p * (e - s)) / (e0 - s0) * 100) + '%');
+      await conv.execute();
+      const b = new Blob([out.target.buffer], { type: 'video/mp4' });
+      if (b.size > 9000000 && e - s > 2) { const m = (s + e) / 2; await enc(s, m); await enc(m, e); return; }
+      add(PRE + '_k' + String(Math.round(s * 10)).padStart(5, '0') + '.mp4', b);
+    };
+    for (let s = s0; s < e0 - 0.05; s += BAH) await enc(s, Math.min(e0, s + BAH));
     done++;
   }
   if (FR.length && vt) {
