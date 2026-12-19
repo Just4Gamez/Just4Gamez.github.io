@@ -135,7 +135,7 @@ function draw() {
   $('info').textContent = parts.length ? (parts.length > 1 ? parts.length + ' part, jumlah ' + fmt(tot) + ' (' + mb(sz) + ')' : '') : 'Belum pilih video.';
   $('clear').hidden = !parts.length || busy;
   $('go').disabled = !parts.length || busy;
-  $('cg').hidden = parts.length < 2 && !GABUNG;
+  $('cg').hidden = parts.length < 2 && !GABUNG && !gFile;
   $('gab').disabled = parts.length < 2 || busy;
   $('gsz').textContent = mb(sz * 1.02);
   $('pick').disabled = busy;
@@ -462,6 +462,23 @@ $('gdel').onclick = async () => {
   } catch (e) { alert('Tak dapat padam: ' + (e.message || e)); }
 };
 draw();
+// Video gabungan yang masih tersimpan dari sebelum ini (kalau page ditutup)
+(async () => {
+  try {
+    const root = await navigator.storage?.getDirectory?.();
+    if (!root) return;
+    for await (const n of root.keys()) {
+      if (!n.endsWith('.mp4')) continue;
+      const f = await (await root.getFileHandle(n)).getFile();
+      if (!f.size) continue;
+      gName = n; gFile = f;
+      $('cg').hidden = false; $('gpb').style.width = '100%';
+      $('gst').innerHTML = '<span class="ok">Video gabungan dari tadi masih ada: ' + n + '</span><br>' + mb(f.size) + '. Tak perlu gabung semula.';
+      $('gout').hidden = false;
+      break;
+    }
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
