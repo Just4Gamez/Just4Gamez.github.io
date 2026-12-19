@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pecah Video Live</title>
+<style>
+:root{--bg:#14121b;--card:#211e2c;--tx:#f3f0fa;--mu:#a9a3bb;--ac:#3ddc97;--er:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:22px;margin:4px 0 2px}
+p{margin:6px 0}
+.mu{color:var(--mu);font-size:14px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:14px 0}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:700;background:var(--ac);color:#0c2a1c;margin-top:10px}
+.btn.alt{background:#3a3550;color:var(--tx)}
+.btn:disabled{opacity:.45}
+input[type=file]{width:100%;font-size:15px;color:var(--tx)}
+.bar{height:12px;background:#3a3550;border-radius:8px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
+#files a{display:flex;justify-content:space-between;color:var(--tx);text-decoration:none;padding:9px 2px;border-bottom:1px solid #3a3550;font-size:15px}
+#files a span{color:var(--mu)}
+.pt{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #3a3550;font-size:14px}
+.pt b{color:var(--ac);min-width:52px}
+.pt span{flex:1;word-break:break-all}
+.pt button{border:0;border-radius:8px;background:#3a3550;color:var(--tx);font-size:16px;width:34px;height:34px}
+.er{color:var(--er)}
+.ok{color:var(--ac);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Pecah Video Live</h1>
+<p class="mu">Semua kerja dibuat dalam telefon ini. Video tak dihantar ke mana-mana.</p>
+
+<div class="card">
+  <p><b>1. Pilih video</b></p>
+  <p class="mu">Kalau live ada beberapa part, pilih semua (boleh pilih satu demi satu). Susun ikut urutan Part 1, 2, 3.</p>
+  <input id="pick" type="file" multiple accept="video/*,.mp4,.mov,.mkv,.webm">
+  <div id="parts"></div>
+  <p id="info" class="mu"></p>
+  <button id="clear" class="btn alt" hidden>Kosongkan senarai</button>
+</div>
+
+<div class="card" id="c2">
+  <p><b>2. Tekan Mula</b></p>
+  <p id="what" class="mu"></p>
+  <button id="go" class="btn" disabled>Mula</button>
+  <div class="bar"><i id="pb"></i></div>
+  <p id="st" class="mu">Biarkan skrin menyala dan jangan tutup page ini sampai siap.</p>
+</div>
+
+<div class="card" id="cg" hidden>
+  <p><b>Gabung semua part jadi satu video</b></p>
+  <p class="mu">Untuk upload ke YouTube. Video asal tak berubah. Telefon perlu ruang kosong lebih kurang <b id="gsz">-</b>.</p>
+  <button id="gab" class="btn">Gabung</button>
+  <div class="bar"><i id="gpb"></i></div>
+  <p id="gst" class="mu"></p>
+  <div id="gout" hidden>
+    <button id="gsave" class="btn">Simpan video ke telefon</button>
+    <button id="gshare" class="btn alt">Kongsi (YouTube / Drive)</button>
+    <button id="gdel" class="btn alt">Padam salinan sementara</button>
+    <p class="mu">Selepas video disimpan, tekan Padam salinan sementara supaya ruang telefon kembali.</p>
+  </div>
+</div>
+
+<div class="card" id="out" hidden>
+  <p><b>3. Simpan ke Drive</b></p>
+  <p class="mu">Tekan butang ini, pilih <b>Drive</b>, pilih folder <b>ATEEZ TOKTOQ POP LIVE</b>, kemudian Save.</p>
+  <button id="share" class="btn">Hantar semua ke Drive</button>
+  <p class="mu" style="margin-top:12px">Kalau butang di atas tak jalan, simpan satu per satu:</p>
+  <div id="files"></div>
+</div>
+</main>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const PRE = (Q.get('nama') || 'LIVE').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20) || 'LIVE';
+const KLIP = Q.has('klip') ? Number(Q.get('klip')) : null;   // saat mula klip Short (masa video gabungan)
+const DUR = Math.min(Number(Q.get('dur') || 55), 90);       // panjang klip
+const BAH = Math.max(2, Math.min(Number(Q.get('bah') || 10), 90)); // saat setiap bahagian klip
+const FR = (Q.get('f') || '').split(',').map(Number).filter(n => n >= 0 && isFinite(n) && Q.get('f'));
+const SEG = 600;        // 10 minit setiap fail bunyi
+const STEP = 30;        // satu gambar setiap 30 saat
+const COLS = 5, ROWS = 4;  // 20 gambar = 10 minit satu helaian
+const MODE = (KLIP !== null && isFinite(KLIP)) || FR.length ? 'klip' : 'bunyi';
+const GABUNG = Q.get('gabung') === '1';
+
+$('what').textContent = MODE === 'bunyi'
+  ? 'Page akan buat fail bunyi kecil (10 minit setiap satu) dan helaian gambar pratonton. Kalau ada beberapa part, masa disambung ikut urutan.'
+  : 'Page akan buat ' + [KLIP !== null && isFinite(KLIP) ? 'klip Short ' + DUR + ' saat' : '', FR.length ? FR.length + ' gambar penuh' : ''].filter(Boolean).join(' dan ') + '.';
+if (GABUNG) $('c2').hidden = true;
+
+let MB, results = [], busy = false;
+let parts = [];   // { file, inp, dur }
+const fmt = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+const fmtF = s => { s = Math.round(s); return String(Math.floor(s / 60)).padStart(3, '0') + 'm' + String(s % 60).padStart(2, '0'); };
+const prog = (p, t) => { $('pb').style.width = Math.round(p * 100) + '%'; if (t) $('st').textContent = t; };
+const gprog = (p, t) => { $('gpb').style.width = Math.round(p * 100) + '%'; if (t) $('gst').textContent = t; };
+const mb = n => n >= 1073741824 ? (n / 1073741824).toFixed(2) + ' GB' : (n / 1048576).toFixed(1) + ' MB';
+const offsets = () => { const o = []; let t = 0; for (const p of parts) { o.push(t); t += p.dur; } return o; };
+const totalDur = () => parts.reduce((s, p) => s + p.dur, 0);
+
+async function lib() {
+  if (!MB) MB = await import('./lib/mediabunny.min.mjs');
+  return MB;
+}
+
+function draw() {
+  const box = $('parts'); box.innerHTML = '';
+  const offs = offsets();
+  parts.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'pt';
+    d.innerHTML = '<b>Part ' + (i + 1) + '</b><span></span>';
+    d.querySelector('span').textContent = p.file.name + ' (' + mb(p.file.size) + ', ' + fmt(p.dur) + (parts.length > 1 ? ', mula ' + fmt(offs[i]) : '') + ')';
+    const mk = (t, f, dis) => { const x = document.createElement('button'); x.textContent = t; x.disabled = dis || busy; x.onclick = f; d.appendChild(x); };
+    if (parts.length > 1) {
+      mk('↑', () => { [parts[i - 1], parts[i]] = [parts[i], parts[i - 1]]; changed(); }, i === 0);
+      mk('↓', () => { [parts[i + 1], parts[i]] = [parts[i], parts[i + 1]]; changed(); }, i === parts.length - 1);
+    }
+    mk('✕', () => { parts.splice(i, 1); changed(); });
+    box.appendChild(d);
+  });
+  const tot = totalDur(), sz = parts.reduce((s, p) => s + p.file.size, 0);
+  $('info').textContent = parts.length ? (parts.length > 1 ? parts.length + ' part, jumlah ' + fmt(tot) + ' (' + mb(sz) + ')' : '') : 'Belum pilih video.';
+  $('clear').hidden = !parts.length || busy;
+  $('go').disabled = !parts.length || busy;
+  $('cg').hidden = parts.length < 2 && !GABUNG;
+  $('gab').disabled = parts.length < 2 || busy;
+  $('gsz').textContent = mb(sz * 1.02);
+  $('pick').disabled = busy;
+}
+function changed() {
+  results = []; $('out').hidden = true; $('files').innerHTML = ''; prog(0, parts.length ? 'Sedia. Tekan Mula.' : '');
+  $('gout').hidden = true; gprog(0, '');
+  draw();
+}
+
+$('pick').onchange = async () => {
+  const fl = [...$('pick').files]; $('pick').value = '';
+  if (!fl.length) return;
+  fl.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const M = await lib();
+  for (const file of fl) {
+    if (parts.some(p => p.file.name === file.name && p.file.size === file.size)) continue;
+    $('info').textContent = 'Membaca ' + file.name + '...';
+    try {
+      const inp = new M.Input({ source: new M.BlobSource(file), formats: M.ALL_FORMATS });
+      const dur = await inp.computeDuration();
+      parts.push({ file, inp, dur });
+    } catch (e) {
+      alert('Video ini tak dapat dibaca: ' + file.name + '\n' + (e.message || e));
+    }
+  }
+  // susun ikut nama (Part 1, Part 2, ...)
+  parts.sort((a, b) => a.file.name.localeCompare(b.file.name, undefined, { numeric: true }));
+  changed();
+};
+$('clear').onclick = () => { parts = []; changed(); };
+
+async function mp3Ready(M) {
+  if (!(await M.canEncodeAudio('mp3'))) (await import('./lib/mediabunny-mp3-encoder.min.mjs')).registerMp3Encoder();
+}
+async function aacOrOpus(M) {
+  const c = await M.getFirstEncodableAudioCodec(['aac', 'opus'], { numberOfChannels: 2, sampleRate: 48000, bitrate: 96000 });
+  if (c) return c;
+  (await import('./lib/mediabunny-aac-encoder.min.mjs')).registerAacEncoder();
+  return 'aac';
+}
+function add(name, blob) {
+  const f = new File([blob], name, { type: blob.type });
+  results.push(f);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(f); a.download = name;
+  a.innerHTML = name + ' <span>' + mb(f.size) + ' ↓</span>';
+  $('files').appendChild(a);
+  $('out').hidden = false;
+  if (Q.get('lihat') === '1') lihat(f);
+}
+async function lihat(f) {
+  const d = document.createElement('div'); d.className = 'mu'; $('files').appendChild(d);
+  if (f.type === 'image/jpeg') { const im = new Image(); im.src = URL.createObjectURL(f); im.style.maxWidth = '100%'; d.appendChild(im); return; }
+  if (f.type === 'text/plain') { d.style.whiteSpace = 'pre-wrap'; d.textContent = await f.text(); return; }
+  try { const M = await lib(); const i = new M.Input({ source: new M.BlobSource(f), formats: M.ALL_FORMATS });
+    const tr = await i.getTracks(); d.textContent = 'semak: ' + (await i.computeDuration()).toFixed(2) + ' s, ' + tr.map(t => t.type + ':' + t.codec + (t.type === 'audio' ? '/' + t.sampleRate + 'Hz/' + t.numberOfChannels + 'ch' : '/' + t.displayWidth + 'x' + t.displayHeight)).join(' ');
+  } catch (e) { d.textContent = 'semak gagal: ' + e.message; }
+}
+const jpg = (cv, q) => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
+
+// Fail bunyi 10 minit untuk setiap part (nombor bersambung), helaian gambar
+// berlabel masa video gabungan, dan senarai masa (_senarai.txt).
+async function doBunyi(M) {
+  await mp3Ready(M);
+  const offs = offsets();
+  const pieces = [];
+  parts.forEach((p, k) => { const n = Math.ceil(p.dur / SEG - 0.001); for (let i = 0; i < n; i++) pieces.push({ k, s: i * SEG, e: Math.min(p.dur, (i + 1) * SEG) }); });
+  const vts = [];
+  for (const p of parts) vts.push(await p.inp.getPrimaryVideoTrack());
+  const total = pieces.length + pieces.filter(x => vts[x.k]).length;
+  let done = 0;
+  const nm = j => String(j + 1).padStart(2, '0');
+  for (let j = 0; j < pieces.length; j++) {
+    const { k, s, e } = pieces[j];
+    const out = new M.Output({ format: new M.Mp3OutputFormat(), target: new M.BufferTarget() });
+    const conv = await M.Conversion.init({ input: parts[k].inp, output: out, trim: { start: s, end: e }, video: { discard: true }, audio: { codec: 'mp3', numberOfChannels: 1, sampleRate: 16000, bitrate: 48000 }, showWarnings: false });
+    if (!conv.isValid) throw new Error('Bunyi part ' + (k + 1) + ' tak dapat ditukar.');
+    conv.onProgress = q => prog((done + q) / total, 'Bunyi ' + (j + 1) + ' daripada ' + pieces.length + '... ' + Math.round(q * 100) + '%');
+    await conv.execute();
+    add(PRE + '_' + nm(j) + '.mp3', new Blob([out.target.buffer], { type: 'audio/mpeg' }));
+    done++;
+  }
+  // helaian gambar pratonton: 20 gambar (setiap 30 s) setiap fail bunyi
+  const sinks = [];
+  for (let j = 0; j < pieces.length; j++) {
+    const { k, s, e } = pieces[j], vt = vts[k];
+    if (!vt) continue;
+    if (!sinks[k]) {
+      const w = await vt.getDisplayWidth(), h = await vt.getDisplayHeight();
+      const cw = 180, ch = Math.round(cw * h / w);
+      sinks[k] = { cw, ch, sink: new M.CanvasSink(vt, { width: cw, height: ch, fit: 'contain', poolSize: 2 }) };
+    }
+    const { cw, ch, sink } = sinks[k], lab = 26, dur = parts[k].dur;
+    const times = [];
+    for (let t = s; t < e; t += STEP) times.push(t + 0.5 >= dur ? Math.max(0, dur - 0.5) : t + 0.5);
+    const sh = document.createElement('canvas');
+    sh.width = COLS * cw; sh.height = ROWS * (ch + lab);
+    const g = sh.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, sh.width, sh.height);
+    g.font = 'bold 20px sans-serif'; g.textBaseline = 'middle';
+    let q = 0;
+    for await (const r of sink.canvasesAtTimestamps(times)) {
+      const x = (q % COLS) * cw, y = Math.floor(q / COLS) * (ch + lab);
+      if (r) g.drawImage(r.canvas, x, y + lab);
+      g.fillStyle = '#ff0'; g.fillText(fmt(offs[k] + times[q] - 0.5), x + 6, y + lab / 2);
+      q++;
+      prog((done + q / times.length) / total, 'Gambar pratonton ' + (j + 1) + ' daripada ' + pieces.length + '...');
+    }
+    add(PRE + 'g_' + nm(j) + '.jpg', await jpg(sh, 0.8));
+    done++;
+  }
+  const L = ['Senarai ' + PRE + ' (' + parts.length + ' part, jumlah ' + totalDur().toFixed(3) + ' s)', ''];
+  parts.forEach((p, k) => L.push('Part ' + (k + 1) + ': ' + p.file.name + ' | ' + p.file.size + ' bait | panjang ' + p.dur.toFixed(3) + ' s | mula ' + offs[k].toFixed(3) + ' s'));
+  L.push('');
+  pieces.forEach((x, j) => L.push(PRE + '_' + nm(j) + '.mp3 | part ' + (x.k + 1) + ' ' + x.s.toFixed(3) + '-' + x.e.toFixed(3) + ' s | masa gabungan ' + (offs[x.k] + x.s).toFixed(3) + ' s'));
+  add(PRE + '_senarai.txt', new Blob([L.join('\n') + '\n'], { type: 'text/plain' }));
+}
+
+// Cari part bagi masa t (masa video gabungan)
+function cari(t) {
+  const offs = offsets();
+  for (let k = parts.length - 1; k >= 0; k--) if (t >= offs[k] - 1e-6) return { k, lt: Math.min(t - offs[k], parts[k].dur - 0.05) };
+  return { k: 0, lt: 0 };
+}
+
+async function doKlip(M) {
+  const offs = offsets(), tot = totalDur();
+  const jobs = (KLIP !== null && isFinite(KLIP) ? 1 : 0) + FR.length;
+  let done = 0;
+  if (KLIP !== null && isFinite(KLIP)) {
+    const ac = await aacOrOpus(M);
+    const s0 = Math.max(0, Math.min(KLIP, tot - 1)), e0 = Math.min(tot, s0 + DUR);
+    // Potong klip jadi bahagian kecil (BAH saat) supaya setiap fail bawah 9 MB.
+    // Bahagian tak melintas sempadan part.
+    const enc = async (k, s, e) => {   // s, e = masa gabungan
+      const inp = parts[k].inp, vt = await inp.getPrimaryVideoTrack();
+      const w = vt ? await vt.getDisplayWidth() : 0;
+      const out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+      const conv = await M.Conversion.init({ input: inp, output: out, trim: { start: s - offs[k], end: Math.min(e - offs[k], parts[k].dur) },
+        video: { width: Math.min(w || 720, 720), codec: 'avc', bitrate: 1100000, forceTranscode: true },
+        audio: { codec: ac, bitrate: 96000, forceTranscode: true }, showWarnings: false });
+      if (!conv.isValid) throw new Error('Klip tak dapat dibuat dalam telefon ini.');
+      conv.onProgress = p => prog((done + ((s - s0) + p * (e - s)) / (e0 - s0)) / jobs, 'Klip Short... ' + Math.round(((s - s0) + p * (e - s)) / (e0 - s0) * 100) + '%');
+      await conv.execute();
+      const b = new Blob([out.target.buffer], { type: 'video/mp4' });
+      if (b.size > 9000000 && e - s > 2) { const m = (s + e) / 2; await enc(k, s, m); await enc(k, m, e); return; }
+      add(PRE + '_k' + String(Math.round(s * 10)).padStart(5, '0') + '.mp4', b);
+    };
+    let s = s0;
+    while (s < e0 - 0.05) {
+      const { k } = cari(s);
+      const pend = k + 1 < parts.length ? offs[k + 1] : tot;
+      const e = Math.min(e0, s + BAH, pend);
+      if (e - s > 0.05) await enc(k, s, e);
+      s = e;
+    }
+    done++;
+  }
+  if (FR.length) {
+    const sinks = [];
+    for (const t of FR) {
+      const { k, lt } = cari(Math.min(t, tot - 0.1));
+      const vt = await parts[k].inp.getPrimaryVideoTrack();
+      if (vt) {
+        sinks[k] ??= new M.CanvasSink(vt, { poolSize: 1 });
+        const r = await sinks[k].getCanvas(lt);
+        if (r) add(PRE + '_gambar_' + fmtF(t) + '.jpg', await jpg(r.canvas, 0.92));
+      }
+      done++; prog(done / jobs, 'Gambar ' + done + '...');
+    }
+  }
+}
+
+async function wake() { try { return await navigator.wakeLock?.request('screen'); } catch (e) { return null; } }
+
+$('go').onclick = async () => {
+  if (!parts.length || busy) return;
+  busy = true; draw();
+  results = []; $('files').innerHTML = '';
+  const lock = await wake();
+  const t0 = Date.now();
+  try {
+    const M = await lib();
+    if (MODE === 'bunyi') await doBunyi(M); else await doKlip(M);
+    prog(1); $('st').innerHTML = '<span class="ok">Siap! ' + results.length + ' fail (' + Math.round((Date.now() - t0) / 1000) + ' saat).</span> Sekarang simpan ke Drive di bawah.';
+    $('out').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    console.error(e);
+    $('st').innerHTML = '<span class="er">Tak berjaya: ' + (e.message || e) + '</span>';
+  } finally {
+    try { await lock?.release(); } catch (e) {}
+    busy = false; draw();
+  }
+};
+
+$('share').onclick = async () => {
+  const data = { files: results, title: PRE };
+  try {
+    if (navigator.canShare && navigator.canShare(data)) { await navigator.share(data); return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  $('share').textContent = 'Telefon ini tak boleh hantar terus. Guna senarai di bawah.';
+  $('share').disabled = true;
+};
+
+// ---------- Gabung ----------
+let gName = '', gFile = null, gUrl = null;
+const outName = () => {
+  const b = parts[0].file.name.replace(/\.[^.]+$/, '').replace(/(?:[\s_-]*(?:part|pt|bahagian)[\s_-]*|[\s_-]+)\(?0*1\)?$/i, '');
+  return (b || PRE).replace(/[^\w.\- ]+/g, '_').slice(0, 80) + '_GABUNG.mp4';
+};
+async function gabung(paksa) {
+  if (busy || parts.length < 2) return;
+  busy = true; draw(); $('gout').hidden = true;
+  if (gUrl) { URL.revokeObjectURL(gUrl); gUrl = null; } gFile = null;
+  gName = outName();
+  const need = parts.reduce((s, p) => s + p.file.size, 0) * 1.02;
+  const lock = await wake();
+  const t0 = Date.now();
+  let w;
+  try {
+    if (!navigator.storage?.getDirectory) throw new Error('Pelayar ini tak sokong simpanan sementara. Guna Chrome yang terkini.');
+    const est = await navigator.storage.estimate?.();
+    if (est && est.quota && est.quota - est.usage < need) {
+      throw new Error('Ruang telefon tak cukup. Perlu lebih kurang ' + mb(need) + ', ada ' + mb(est.quota - est.usage) + '. Kosongkan ruang dahulu.');
+    }
+    gprog(0, 'Bermula...');
+    w = new Worker(new URL('./gabung-worker.mjs', import.meta.url), { type: 'module' });
+    const res = await new Promise((ok, no) => {
+      w.onmessage = e => {
+        const m = e.data;
+        if (m.type === 'st') gprog(Number($('gpb').style.width.replace('%', '')) / 100 || 0, m.text);
+        else if (m.type === 'prog') { const el = (Date.now() - t0) / 1000, left = m.p > 0.02 ? el / m.p - el : 0; gprog(m.p, 'Menyambung... ' + Math.round(m.p * 100) + '%' + (left ? ' (anggaran ' + fmt(left) + ' lagi)' : '')); }
+        else ok(m);
+      };
+      w.onerror = e => no(new Error(e.message || 'Worker gagal dimulakan.'));
+      w.postMessage({ files: parts.map(p => p.file), name: gName, paksa: !!paksa });
+    });
+    if (res.type === 'beza') {
+      gprog(0, '');
+      const yes = confirm('Part tak sama format, jadi tak boleh sambung terus:\n- ' + res.why.join('\n- ') + '\n\nBoleh encode semula, tapi sangat lambat (mungkin berjam) dan telefon jadi panas. Teruskan?');
+      busy = false; w.terminate(); w = null; try { await lock?.release(); } catch (e) {}
+      if (yes) return gabung(true);
+      draw(); return;
+    }
+    if (res.type === 'ralat') throw new Error(res.ruang ? 'Ruang telefon tak cukup semasa menulis video. Kosongkan ruang dan cuba lagi.' : res.msg);
+    const root = await navigator.storage.getDirectory();
+    gFile = await (await root.getFileHandle(gName)).getFile();
+    gprog(1);
+    $('gst').innerHTML = '<span class="ok">Siap! ' + gName + '</span><br>' + fmt(res.total) + ', ' + mb(gFile.size) + ', ' + Math.round((Date.now() - t0) / 1000) + ' saat' + (res.salin ? ' (tanpa encode semula).' : ' (encode semula).');
+    $('gout').hidden = false;
+    $('gout').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    console.error(e);
+    $('gst').innerHTML = '<span class="er">Tak berjaya: ' + (e.message || e) + '</span>';
+  } finally {
+    w?.terminate();
+    try { await lock?.release(); } catch (e) {}
+    busy = false; draw();
+  }
+}
+$('gab').onclick = () => gabung(false);
+$('gsave').onclick = () => {
+  if (!gFile) return;
+  gUrl ??= URL.createObjectURL(gFile);
+  const a = document.createElement('a'); a.href = gUrl; a.download = gName; document.body.appendChild(a); a.click(); a.remove();
+  $('gst').innerHTML += '<br>Tengok notifikasi muat turun. Video masuk folder Download.';
+};
+$('gshare').onclick = async () => {
+  if (!gFile) return;
+  const f = new File([gFile], gName, { type: 'video/mp4' });
+  try {
+    if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: gName }); return; }
+    alert('Telefon ini tak boleh kongsi fail sebesar ini. Guna "Simpan video ke telefon".');
+  } catch (e) { if (e.name !== 'AbortError') alert('Kongsi tak berjaya: ' + (e.message || e) + '\nGuna "Simpan video ke telefon".'); }
+};
+$('gdel').onclick = async () => {
+  try {
+    const root = await navigator.storage.getDirectory();
+    for await (const n of root.keys()) if (n.endsWith('.mp4')) await root.removeEntry(n);
+    if (gUrl) { URL.revokeObjectURL(gUrl); gUrl = null; }
+    gFile = null; $('gout').hidden = true; gprog(0, 'Salinan sementara sudah dipadam.');
+  } catch (e) { alert('Tak dapat padam: ' + (e.message || e)); }
+};
+draw();
+</script>
+</body>
+</html>
