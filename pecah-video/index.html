@@ -143,6 +143,7 @@ function draw() {
 function changed() {
   results = []; $('out').hidden = true; $('files').innerHTML = ''; prog(0, parts.length ? 'Sedia. Tekan Mula.' : '');
   $('gout').hidden = true; gprog(0, '');
+  shareFrom = 0;
   draw();
 }
 
@@ -185,6 +186,7 @@ const ada = name => results.some(f => f.name === name);
 function add(name, blob) {
   const f = new File([blob], name, { type: blob.type });
   results.push(f);
+  shareFrom = 0; shareLabel();
   const a = document.createElement('a');
   a.href = URL.createObjectURL(f); a.download = name;
   a.innerHTML = name + ' <span>' + mb(f.size) + ' ↓</span>';
@@ -344,11 +346,38 @@ $('go').onclick = async () => {
   }
 };
 
+// Chrome di telefon hanya boleh kongsi 10 fail sekali, jadi hantar ikut kumpulan.
+let shareFrom = 0;
+const BATCH = 10;
+function shareLabel() {
+  // kira kumpulan (maks 10 fail, kira-kira 40 MB)
+  const starts = []; let c = 0, sz = 0;
+  results.forEach((f, i) => { if (!starts.length || c >= BATCH || (c && sz + f.size > 40e6)) { starts.push(i); c = 0; sz = 0; } c++; sz += f.size; });
+  const n = starts.length, i = Math.max(1, starts.filter(x => x <= shareFrom).length);
+  $('share').disabled = false;
+  $('share').textContent = shareFrom >= results.length ? 'Semua sudah dihantar (tekan untuk hantar semula)'
+    : n > 1 ? 'Hantar ke Drive (kumpulan ' + i + ' daripada ' + n + ')' : 'Hantar semua ke Drive';
+}
 $('share').onclick = async () => {
-  const data = { files: results, title: PRE };
+  if (shareFrom >= results.length) shareFrom = 0;
+  const files = [];
+  let sz = 0;
+  for (let i = shareFrom; i < results.length && files.length < BATCH; i++) {
+    if (files.length && sz + results[i].size > 40e6) break;
+    files.push(results[i]); sz += results[i].size;
+  }
+  const data = { files };
   try {
-    if (navigator.canShare && navigator.canShare(data)) { await navigator.share(data); return; }
-  } catch (e) { if (e.name === 'AbortError') return; }
+    if (navigator.canShare && navigator.canShare(data)) {
+      await navigator.share(data);
+      shareFrom += files.length; shareLabel();
+      return;
+    }
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    $('share').textContent = 'Tak berjaya: ' + (e.message || e) + '. Guna senarai di bawah.';
+    return;
+  }
   $('share').textContent = 'Telefon ini tak boleh hantar terus. Guna senarai di bawah.';
   $('share').disabled = true;
 };
