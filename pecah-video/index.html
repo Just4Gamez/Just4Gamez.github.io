@@ -41,6 +41,7 @@ input[type=file]{width:100%;font-size:15px;color:var(--tx)}
   <p class="mu">Kalau live ada beberapa part, pilih semua (boleh pilih satu demi satu). Susun ikut urutan Part 1, 2, 3.</p>
   <input id="pick" type="file" multiple accept="video/*,.mp4,.mov,.mkv,.webm">
   <div id="parts"></div>
+  <div id="keep" hidden></div>
   <p id="info" class="mu"></p>
   <button id="clear" class="btn alt" hidden>Kosongkan senarai</button>
 </div>
@@ -95,7 +96,7 @@ $('what').textContent = MODE === 'bunyi'
   : 'Page akan buat ' + [KLIP !== null && isFinite(KLIP) ? 'klip Short ' + DUR + ' saat' : '', FR.length ? FR.length + ' gambar penuh' : ''].filter(Boolean).join(' dan ') + '.';
 if (GABUNG) $('c2').hidden = true;
 
-let MB, results = [], busy = false;
+let MB, results = [], busy = false, curPart;
 let parts = [];   // { file, inp, dur }
 const fmt = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 const fmtF = s => { s = Math.round(s); return String(Math.floor(s / 60)).padStart(3, '0') + 'm' + String(s % 60).padStart(2, '0'); };
@@ -105,13 +106,18 @@ const mb = n => n >= 1073741824 ? (n / 1073741824).toFixed(2) + ' GB' : (n / 104
 const offsets = () => { const o = []; let t = 0; for (const p of parts) { o.push(t); t += p.dur; } return o; };
 const totalDur = () => parts.reduce((s, p) => s + p.dur, 0);
 
+let CORE;
 async function lib() {
-  if (!MB) MB = await import('./lib/mediabunny.min.mjs');
+  if (!MB) { MB = await import('./lib/mediabunny.min.mjs'); CORE = await import('./gabung-core.mjs'); }
   return MB;
 }
+const bacaMsg = (e, k) => /BACA_GAGAL|network error|NotReadable/i.test(String(e && (e.message || e)) + (e && e.name))
+  ? 'Telefon gagal membaca video' + (k !== undefined ? ' (Part ' + (k + 1) + ')' : '') + '. Tekan butang sekali lagi untuk sambung dari tempat ia berhenti. Biarkan skrin menyala dan page ini terbuka. Kalau masih gagal, pilih semula video melalui app Fail (Files), bukan Galeri.'
+  : (e && e.message || String(e));
 
 function draw() {
   const box = $('parts'); box.innerHTML = '';
+  $('go').textContent = results.length && !$('out').hidden ? 'Sambung semula' : 'Mula';
   const offs = offsets();
   parts.forEach((p, i) => {
     const d = document.createElement('div'); d.className = 'pt';
@@ -140,8 +146,11 @@ function changed() {
   draw();
 }
 
-$('pick').onchange = async () => {
-  const fl = [...$('pick').files]; $('pick').value = '';
+const onPick = async () => {
+  const old = $('pick');
+  const fl = [...old.files];
+  // simpan input lama (supaya telefon tak tarik balik akses fail), ganti dengan input baru
+  const nw = old.cloneNode(); nw.onchange = onPick; old.id = ''; old.hidden = true; old.after(nw); $('keep').appendChild(old);
   if (!fl.length) return;
   fl.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   const M = await lib();
@@ -149,7 +158,7 @@ $('pick').onchange = async () => {
     if (parts.some(p => p.file.name === file.name && p.file.size === file.size)) continue;
     $('info').textContent = 'Membaca ' + file.name + '...';
     try {
-      const inp = new M.Input({ source: new M.BlobSource(file), formats: M.ALL_FORMATS });
+      const inp = new M.Input({ source: CORE.sumber(M, file), formats: M.ALL_FORMATS });
       const dur = await inp.computeDuration();
       parts.push({ file, inp, dur });
     } catch (e) {
@@ -160,6 +169,7 @@ $('pick').onchange = async () => {
   parts.sort((a, b) => a.file.name.localeCompare(b.file.name, undefined, { numeric: true }));
   changed();
 };
+$('pick').onchange = onPick;
 $('clear').onclick = () => { parts = []; changed(); };
 
 async function mp3Ready(M) {
@@ -171,6 +181,7 @@ async function aacOrOpus(M) {
   (await import('./lib/mediabunny-aac-encoder.min.mjs')).registerAacEncoder();
   return 'aac';
 }
+const ada = name => results.some(f => f.name === name);
 function add(name, blob) {
   const f = new File([blob], name, { type: blob.type });
   results.push(f);
@@ -205,6 +216,8 @@ async function doBunyi(M) {
   const nm = j => String(j + 1).padStart(2, '0');
   for (let j = 0; j < pieces.length; j++) {
     const { k, s, e } = pieces[j];
+    if (ada(PRE + '_' + nm(j) + '.mp3')) { done++; continue; }
+    curPart = k;
     const out = new M.Output({ format: new M.Mp3OutputFormat(), target: new M.BufferTarget() });
     const conv = await M.Conversion.init({ input: parts[k].inp, output: out, trim: { start: s, end: e }, video: { discard: true }, audio: { codec: 'mp3', numberOfChannels: 1, sampleRate: 16000, bitrate: 48000 }, showWarnings: false });
     if (!conv.isValid) throw new Error('Bunyi part ' + (k + 1) + ' tak dapat ditukar.');
@@ -218,6 +231,8 @@ async function doBunyi(M) {
   for (let j = 0; j < pieces.length; j++) {
     const { k, s, e } = pieces[j], vt = vts[k];
     if (!vt) continue;
+    if (ada(PRE + 'g_' + nm(j) + '.jpg')) { done++; continue; }
+    curPart = k;
     if (!sinks[k]) {
       const w = await vt.getDisplayWidth(), h = await vt.getDisplayHeight();
       const cw = 180, ch = Math.round(cw * h / w);
@@ -246,7 +261,7 @@ async function doBunyi(M) {
   parts.forEach((p, k) => L.push('Part ' + (k + 1) + ': ' + p.file.name + ' | ' + p.file.size + ' bait | panjang ' + p.dur.toFixed(3) + ' s | mula ' + offs[k].toFixed(3) + ' s'));
   L.push('');
   pieces.forEach((x, j) => L.push(PRE + '_' + nm(j) + '.mp3 | part ' + (x.k + 1) + ' ' + x.s.toFixed(3) + '-' + x.e.toFixed(3) + ' s | masa gabungan ' + (offs[x.k] + x.s).toFixed(3) + ' s'));
-  add(PRE + '_senarai.txt', new Blob([L.join('\n') + '\n'], { type: 'text/plain' }));
+  if (!ada(PRE + '_senarai.txt')) add(PRE + '_senarai.txt', new Blob([L.join('\n') + '\n'], { type: 'text/plain' }));
 }
 
 // Cari part bagi masa t (masa video gabungan)
@@ -266,6 +281,8 @@ async function doKlip(M) {
     // Potong klip jadi bahagian kecil (BAH saat) supaya setiap fail bawah 9 MB.
     // Bahagian tak melintas sempadan part.
     const enc = async (k, s, e) => {   // s, e = masa gabungan
+      if (ada(PRE + '_k' + String(Math.round(s * 10)).padStart(5, '0') + '.mp4')) return;
+      curPart = k;
       const inp = parts[k].inp, vt = await inp.getPrimaryVideoTrack();
       const w = vt ? await vt.getDisplayWidth() : 0;
       const out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
@@ -294,7 +311,8 @@ async function doKlip(M) {
     for (const t of FR) {
       const { k, lt } = cari(Math.min(t, tot - 0.1));
       const vt = await parts[k].inp.getPrimaryVideoTrack();
-      if (vt) {
+      if (vt && !ada(PRE + '_gambar_' + fmtF(t) + '.jpg')) {
+        curPart = k;
         sinks[k] ??= new M.CanvasSink(vt, { poolSize: 1 });
         const r = await sinks[k].getCanvas(lt);
         if (r) add(PRE + '_gambar_' + fmtF(t) + '.jpg', await jpg(r.canvas, 0.92));
@@ -309,7 +327,7 @@ async function wake() { try { return await navigator.wakeLock?.request('screen')
 $('go').onclick = async () => {
   if (!parts.length || busy) return;
   busy = true; draw();
-  results = []; $('files').innerHTML = '';
+  curPart = undefined;
   const lock = await wake();
   const t0 = Date.now();
   try {
@@ -319,7 +337,7 @@ $('go').onclick = async () => {
     $('out').scrollIntoView({ behavior: 'smooth' });
   } catch (e) {
     console.error(e);
-    $('st').innerHTML = '<span class="er">Tak berjaya: ' + (e.message || e) + '</span>';
+    $('st').innerHTML = '<span class="er">Tak berjaya: ' + bacaMsg(e, curPart) + '</span>' + (results.length ? '<br>' + results.length + ' fail sudah siap dan disimpan di bawah.' : '');
   } finally {
     try { await lock?.release(); } catch (e) {}
     busy = false; draw();
@@ -375,7 +393,7 @@ async function gabung(paksa) {
       if (yes) return gabung(true);
       draw(); return;
     }
-    if (res.type === 'ralat') throw new Error(res.ruang ? 'Ruang telefon tak cukup semasa menulis video. Kosongkan ruang dan cuba lagi.' : res.msg);
+    if (res.type === 'ralat') throw new Error(res.ruang ? 'Ruang telefon tak cukup semasa menulis video. Kosongkan ruang dan cuba lagi.' : res.baca ? 'Telefon gagal membaca video. Biarkan skrin menyala dan page ini terbuka, kemudian tekan Gabung sekali lagi. Kalau masih gagal, pilih semula video melalui app Fail (Files), bukan Galeri.' : res.msg);
     const root = await navigator.storage.getDirectory();
     gFile = await (await root.getFileHandle(gName)).getFile();
     gprog(1);

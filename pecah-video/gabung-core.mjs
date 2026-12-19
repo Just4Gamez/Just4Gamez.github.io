@@ -12,6 +12,24 @@ const eqBytes = (a, b) => {
   return true;
 };
 
+// Sumber fail yang cuba baca semula bila telefon gagal baca sekejap ("network error").
+export function sumber(M, file) {
+  return new M.StreamSource({
+    getSize: () => file.size,
+    read: async (start, end) => {
+      let err;
+      for (let t = 0; t < 6; t++) {
+        try { return new Uint8Array(await file.slice(start, end).arrayBuffer()); }
+        catch (e) { err = e; await new Promise(r => setTimeout(r, 300 * (t + 1) * (t + 1))); }
+      }
+      const x = new Error('BACA_GAGAL: ' + (err && (err.message || err)));
+      x.bacaGagal = true; throw x;
+    },
+    maxCacheSize: 32 * 1024 * 1024,
+    prefetchProfile: 'fileSystem',
+  });
+}
+
 // Baca maklumat setiap part: masa mula, panjang, trek dan format.
 export async function bacaPart(M, inp) {
   const vt = await inp.getPrimaryVideoTrack();

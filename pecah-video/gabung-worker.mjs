@@ -1,6 +1,6 @@
 // Worker untuk gabung part video. Tulis terus ke storan (bukan RAM) supaya fail besar boleh.
 import * as M from './lib/mediabunny.min.mjs';
-import { bacaPart, samaFormat, gabungSalin, gabungEncode } from './gabung-core.mjs';
+import { bacaPart, samaFormat, gabungSalin, gabungEncode, sumber } from './gabung-core.mjs';
 
 const say = m => postMessage(m);
 
@@ -11,7 +11,7 @@ onmessage = async (e) => {
     const parts = [];
     for (let i = 0; i < files.length; i++) {
       say({ type: 'st', text: 'Membaca part ' + (i + 1) + '...' });
-      parts.push(await bacaPart(M, new M.Input({ source: new M.BlobSource(files[i]), formats: M.ALL_FORMATS })));
+      parts.push(await bacaPart(M, new M.Input({ source: sumber(M, files[i]), formats: M.ALL_FORMATS })));
     }
     const why = samaFormat(parts);
     if (why.length && !paksa) { say({ type: 'beza', why }); return; }
@@ -49,6 +49,6 @@ onmessage = async (e) => {
     try { ah?.close(); } catch (x) {}
     try { await wr?.abort(); } catch (x) {}
     const msg = String(err && (err.message || err));
-    say({ type: 'ralat', msg, ruang: /quota|space|QuotaExceeded/i.test(msg + (err && err.name)) });
+    say({ type: 'ralat', msg, ruang: /quota|space|QuotaExceeded/i.test(msg + (err && err.name)), baca: /BACA_GAGAL|network error|NotReadable/i.test(msg + (err && err.name)) });
   }
 };
