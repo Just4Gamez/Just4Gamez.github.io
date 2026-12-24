@@ -82,7 +82,7 @@ const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const PRE = (Q.get('nama') || 'LIVE').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20) || 'LIVE';
 const KLIP = Q.has('klip') ? Number(Q.get('klip')) : null;   // saat mula klip Short (masa video gabungan)
-const DUR = Math.min(Number(Q.get('dur') || 55), 90);       // panjang klip
+const DUR = Math.min(Number(Q.get('dur') || 55), 7200);     // panjang klip (boleh seluruh live, dipecah ikut BAH)
 const BAH = Math.max(2, Math.min(Number(Q.get('bah') || 10), 90)); // saat setiap bahagian klip
 const FR = (Q.get('f') || '').split(',').map(Number).filter(n => n >= 0 && isFinite(n) && Q.get('f'));
 const SEG = 600;        // 10 minit setiap fail bunyi
@@ -93,7 +93,7 @@ const GABUNG = Q.get('gabung') === '1';
 
 $('what').textContent = MODE === 'bunyi'
   ? 'Page akan buat fail bunyi kecil (10 minit setiap satu) dan helaian gambar pratonton. Kalau ada beberapa part, masa disambung ikut urutan.'
-  : 'Page akan buat ' + [KLIP !== null && isFinite(KLIP) ? 'klip Short ' + DUR + ' saat' : '', FR.length ? FR.length + ' gambar penuh' : ''].filter(Boolean).join(' dan ') + '.';
+  : 'Page akan buat ' + [KLIP !== null && isFinite(KLIP) ? (DUR > 90 ? 'klip video ' + Math.round(DUR / 60) + ' minit (fail ' + BAH + ' saat setiap satu)' : 'klip Short ' + DUR + ' saat') : '', FR.length ? FR.length + ' gambar penuh' : ''].filter(Boolean).join(' dan ') + '.';
 if (GABUNG) $('c2').hidden = true;
 
 let MB, results = [], busy = false, curPart;
