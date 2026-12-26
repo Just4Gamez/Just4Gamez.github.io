@@ -308,6 +308,16 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .fl i{position:absolute;font-style:normal;font-size:clamp(24px,7vw,40px);opacity:.85;animation:bob 4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-16px) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){.splash img,.splash .w1 .rb i,.fl i{animation:none}}
+
+/* fit welcome page on one screen */
+.splash img,.fit .splash img{max-height:40vh}
+@supports(height:1dvh){.splash img,.fit .splash img{max-height:40dvh}}
+.splash .w1{font-size:clamp(24px,min(8.6vw,4.4dvh),48px)}
+.splash .w1 span{white-space:nowrap}
+.splash .w2{font-size:clamp(34px,min(12vw,6.2dvh),70px);white-space:nowrap}
+.splash .go{min-height:clamp(56px,min(11dvh,20vw),88px);font-size:clamp(26px,min(8.4vw,4.6dvh),42px)}
+.splash .hint{font-size:clamp(16px,min(4.8vw,2.6dvh),22px)}
+@media(max-height:700px){.splash .w1{font-size:clamp(22px,min(8vw,4.2dvh),40px)}.splash .w2{font-size:clamp(30px,min(11vw,6dvh),56px)}.splash .go{min-height:54px;font-size:26px}.splash img,.fit .splash img{max-height:36dvh}}
 </style>
 </head>
 <body>
