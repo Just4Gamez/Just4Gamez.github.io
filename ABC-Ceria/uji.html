@@ -382,12 +382,13 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .wsets{display:flex;gap:8px;justify-content:center;margin:2px 0 6px}
 .wst{font:inherit;font-size:22px;font-weight:700;padding:6px 18px;border-radius:16px;background:#fff;border:3px solid var(--line);color:#333}
 .wst.on{background:var(--yellow);border-color:#E0A100}
-.mini{font-size:.36em;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;line-height:1.15;max-width:100%}
+.mini{font-size:.5em;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;line-height:1.15;max-width:100%}
 .eq{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 .eq b{font-size:clamp(34px,9vw,54px);color:var(--red)}
 .eq .cnt{margin:2px;max-width:min(40vw,200px)}
-.gone{position:relative;opacity:.35}
-.gone::after{content:'✖';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#E53935;opacity:1;font-size:.9em}
+.gone{position:relative}
+.gone i{opacity:.3;font-style:normal}
+.gone::after{content:'✖';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#E53935;font-size:.9em;font-weight:700}
 .sum{font-size:clamp(30px,8vw,48px);font-weight:700;margin:4px 0}
 .shp svg{width:1.1em;height:1.1em}
 </style>
@@ -800,7 +801,7 @@ SCR.hilang=()=>{const W=shuf(hilangWords());
 
 /* ---------- Matematik Awal (ikut urutan: pranombor, nombor, operasi, bentuk) ---------- */
 const MP=['🍎','🍌','🐟','⭐','🎈','🚗','🐤','🍊','⚽','🌸','🐱','🍇'];
-const nb=(n,e,cls)=>Array(n).fill(`<span${cls?` class="${cls}"`:''}>${e}</span>`).join('');
+const nb=(n,e,cls)=>Array(n).fill(cls?`<span class="${cls}"><i>${e}</i></span>`:`<span>${e}</span>`).join('');
 const pickN=(n,ex,k)=>shuf([...Array(11).keys()].filter(x=>x>=1&&x<=10&&x!==n&&!(ex||[]).includes(x))).slice(0,k);
 const SHP=[['bulatan','circle','<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#E53935"/></svg>'],
  ['segi tiga','triangle','<svg viewBox="0 0 100 100"><polygon points="50,8 94,90 6,90" fill="#1E88E5"/></svg>'],
@@ -813,7 +814,7 @@ const MATS=[
  ['m_nombor','🔢',['Kenal nombor 0 hingga 10','Numbers 0 to 10'],['Dengar dan pilih','Listen and pick']],
  ['kira','🍎',['Kira','Count'],['Ada berapa?','How many?']],
  ['m_seterus','➡️',['Susunan nombor','Number order'],['1, 2, 3, ...','1, 2, 3, ...']],
- ['m_banyak','⚖️',['Lebih banyak, lebih sedikit','More or fewer'],['Banding kumpulan','Compare groups']],
+ ['m_banyak','⚖️',['Banyak atau sedikit','More or fewer'],['Banding kumpulan','Compare groups']],
  ['m_tambah','➕',['Tambah','Add'],['Hingga 10','Up to 10']],
  ['m_tolak','➖',['Tolak','Take away'],['Hingga 10','Up to 10']],
  ['m_bentuk','🔺',['Bentuk','Shapes'],['Bulatan, segi tiga, segi empat','Circle, triangle, square']]];
@@ -830,7 +831,7 @@ SCR.m_nombor=()=>{const ord=shuf([0,1,2,3,4,5,6,7,8,9,10]);return mcq(T('Kenal n
  return {html:`<p class="q">${T('Tekan nombor','Tap the number')} <b>${nw(n)}</b></p><p class="sum">🔊</p>`,opts:opts.map(String),ans:opts.indexOf(n),speak:()=>say(CT('Tekan nombor '+nw(n),'Tap the number '+nw(n)))}},'m_nombor',10)};
 SCR.m_seterus=()=>mcq(T('Susunan nombor','Number order'),qi=>{const st=1+rnd(7);const ans=st+3;const opts=shuf([ans,...pickN(ans,[st,st+1,st+2],2)]);
  return {html:`<p class="sum">${st}, ${st+1}, ${st+2}, ❓</p><p class="q">${T('Nombor apa seterusnya?','Which number comes next?')}</p>`,opts:opts.map(String),ans:opts.indexOf(ans),speak:()=>say(CT(nw(st)+', '+nw(st+1)+', '+nw(st+2)+'. Nombor apa seterusnya?',nw(st)+', '+nw(st+1)+', '+nw(st+2)+'. Which number comes next?'))}},'m_seterus',10);
-SCR.m_banyak=()=>mcq(T('Lebih banyak, lebih sedikit','More or fewer'),qi=>{const e=MP[rnd(MP.length)];let a=1+rnd(9),b=1+rnd(9);while(b===a)b=1+rnd(9);const more=rnd(2)===0;const g=[a,b];
+SCR.m_banyak=()=>mcq(T('Banyak atau sedikit','More or fewer'),qi=>{const e=MP[rnd(MP.length)];let a=1+rnd(9),b=1+rnd(9);while(b===a)b=1+rnd(9);const more=rnd(2)===0;const g=[a,b];
  const qq=more?T('Kumpulan mana lebih banyak?','Which group has more?'):T('Kumpulan mana lebih sedikit?','Which group has fewer?');const want=more?Math.max(a,b):Math.min(a,b);
  return {html:`<p class="q">${qq}</p>`,opts:g.map(n=>`<span class="mini">${nb(n,e)}</span>`),ans:g.indexOf(want),cls:'pic2',speak:()=>say(qq),after:()=>say(nw(want))}},'m_banyak',10);
 SCR.m_tambah=()=>mcq(T('Tambah','Add'),qi=>{const a=1+rnd(5),b=1+rnd(Math.min(5,10-a));const c=a+b;const e=MP[rnd(MP.length)];const opts=shuf([c,...pickN(c,[],2)]);
@@ -1038,7 +1039,7 @@ addEventListener('load',()=>setTimeout(async()=>{window.__fast=1;stack=[];cur=nu
     let okI=-1;for(let j=0;j<opts.length;j++){opts[j].click();if(opts[j].classList.contains('ok')){okI=j;break}}
     if(okI<0){bad++}else{const t=opts[okI].textContent.trim();const sm=(card.querySelector('.sum')||{}).textContent||'';let m;
      if(g==='m_tambah'&&(m=sm.match(/(\d+) \+ (\d+)/))){chk++;if(+t!==+m[1]+ +m[2])wrongchk++;if(card.querySelectorAll('.cnt span').length!==+m[1]+ +m[2])wrongchk++}
-     if(g==='m_tolak'&&(m=sm.match(/(\d+) − (\d+)/))){chk++;if(+t!==m[1]-m[2])wrongchk++;if(card.querySelectorAll('.cnt span').length!==+m[1]||card.querySelectorAll('.cnt .gone').length!==+m[2])wrongchk++}
+     if(g==='m_tolak'&&(m=sm.match(/(\d+) − (\d+)/))){chk++;if(+t!==m[1]-m[2])wrongchk++;if(card.querySelectorAll('.cnt>span').length!==+m[1]||card.querySelectorAll('.cnt .gone').length!==+m[2])wrongchk++}
      if(g==='m_seterus'&&(m=sm.match(/(\d+), (\d+), (\d+)/))){chk++;if(+t!==+m[3]+1)wrongchk++}
      if(g==='m_nombor'){chk++;const w=card.querySelector('.q b').textContent;if((lang==='en'?NWE:NW)[+t]!==w)wrongchk++}
      if(g==='kira'){chk++;if(card.querySelectorAll('.cnt span').length!==+t){wrongchk++;log('KIRA '+card.querySelectorAll('.cnt span').length+' vs '+t)}}
