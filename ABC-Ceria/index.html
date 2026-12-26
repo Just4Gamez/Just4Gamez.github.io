@@ -366,6 +366,9 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .esay{min-height:1.4em}
 .lt2 b{font-size:clamp(18px,5vw,24px)}.lt2 span{font-size:clamp(15px,4.2vw,19px)}
 .rh{font-size:clamp(19px,5.4vw,24px)}
+
+.mw{overflow-wrap:anywhere;max-width:100%}
+.mw.lg{font-size:clamp(18px,min(5.6vw,3.4dvh),32px)}
 </style>
 </head>
 <body>
@@ -653,10 +656,10 @@ ${q('c1','kuizbaca','🖼️',T('Padan gambar','Match picture'))}${q('c2','kira'
 function jodohRounds(){const en=cl()==='en';const pool=[...KAD[0].c,...KAD[1].c,...KAD[4].c].map(c=>({p:c[2],w:en?c[1]:c[0]}));
  const lets=HURUF.map((h,i)=>({L:h[0],w:hw(i)[0],p:hw(i)[1]})).filter(o=>o.p!==XILO);
  const types=['pw','lp','ul','lw','pw','lp','ul','lw','pw','lp','ul','lw','pw','lp','ul','lw','pw','lp','ul','lw'];let lq=[];
- return types.map(t=>{if(t==='pw'){const ps=shuf(pool).slice(0,3);return {t,a:ps.map(o=>({k:o.w,h:`<span class="mp">${o.p}</span>`})),b:ps.map(o=>({k:o.w,h:`<span class="mw">${esc(o.w)}</span>`,say:o.w}))}}
+ return types.map(t=>{if(t==='pw'){const ps=shuf(pool).slice(0,3);return {t,a:ps.map(o=>({k:o.w,h:`<span class="mp">${o.p}</span>`})),b:ps.map(o=>({k:o.w,h:`<span class="mw${o.w.length>7?' lg':''}">${esc(o.w)}</span>`,say:o.w}))}}
   if(lq.length<3)lq=lq.concat(shuf(lets));const ls=[];while(ls.length<3){const o=lq.shift();if(!ls.some(x=>x.L===o.L))ls.push(o)}
   if(t==='lp')return {t,a:ls.map(o=>({k:o.L,h:`<span class="ml">${o.L}</span>`})),b:ls.map(o=>({k:o.L,h:`<span class="mp">${pic(o.p)}</span><span class="mcap">${esc(o.w)}</span>`,say:o.w}))};
-  if(t==='lw')return {t,a:ls.map(o=>({k:o.L,h:`<span class="ml">${o.L}</span>`})),b:ls.map(o=>({k:o.L,h:`<span class="mw">${esc(o.w)}</span>`,say:o.w}))};
+  if(t==='lw')return {t,a:ls.map(o=>({k:o.L,h:`<span class="ml">${o.L}</span>`})),b:ls.map(o=>({k:o.L,h:`<span class="mw${o.w.length>7?' lg':''}">${esc(o.w)}</span>`,say:o.w}))};
   return {t,a:ls.map(o=>({k:o.L,h:`<span class="ml">${o.L}</span>`})),b:ls.map(o=>({k:o.L,h:`<span class="ml lo">${o.L.toLowerCase()}</span>`,say:lname(HURUF.findIndex(h=>h[0]===o.L))}))}})}
 const JCOL=['#E53935','#1E88E5','#2EC27E','#8E24AA','#F57C00'];
 SCR.jodoh=()=>{const RS=jodohRounds();const q=t=>({pw:T('Padankan gambar dengan perkataan','Match the picture to the word'),lp:T('Padankan huruf dengan gambar','Match the letter to the picture'),lw:T('Padankan huruf dengan perkataan','Match the letter to the word'),ul:T('Padankan huruf besar dengan huruf kecil','Match big and small letters')}[t]);
