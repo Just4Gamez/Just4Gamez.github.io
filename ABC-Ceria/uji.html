@@ -1021,5 +1021,40 @@ cur={name:'splash'};render();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{})}
 }
 </script>
+<script>
+(function(){const h=new URLSearchParams(location.hash.slice(1));if(!h.size)return;
+localStorage.setItem('abcCeria1',JSON.stringify({name:'Uji',av:'🐱',lang:h.get('lang')||'bm',voice:'girl',slow:false,stars:0,seen:{},wrote:{},rd:h.get('rd')?JSON.parse(h.get('rd')):{}}));
+const E=[];onerror=(m,s,l)=>{E.push('ERR '+m+' @'+l)};
+addEventListener('load',()=>setTimeout(async()=>{S=JSON.parse(localStorage.getItem('abcCeria1'));window.__fast=1;stack=[];cur=null;
+ if(h.get('s')){go('home',{},true);go(h.get('s'),JSON.parse(h.get('a')||'{}'));return}
+ const out=document.createElement('pre');out.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff;color:#000;font-size:12px;overflow:auto;margin:0;padding:6px;white-space:pre-wrap';
+ const log=t=>{out.textContent+=t+'\n'};const st=window.setTimeout;window.setTimeout=(f,d,...a)=>st(f,Math.min(d||0,40),...a);const sl=ms=>new Promise(r=>st(r,ms));
+ const games=['m_beza','m_pola','m_saiz','m_nombor','kira','m_seterus','m_banyak','m_tambah','m_tolak','m_bentuk'];let fails=0;
+ for(const lang of ['bm','en']){S.lang=lang;
+  for(const g of games){go(g);await sl(60);let bad=0,chk=0,wrongchk=0;
+   for(let q=0;q<10;q++){const card=document.getElementById('mq');const html=card.innerHTML;if(/undefined|NaN|null/.test(card.textContent))wrongchk++;
+    const opts=[...card.querySelectorAll('.opt')];if(new Set(opts.map(o=>o.innerHTML)).size!==opts.length)wrongchk++;
+    let okI=-1;for(let j=0;j<opts.length;j++){opts[j].click();if(opts[j].classList.contains('ok')){okI=j;break}}
+    if(okI<0){bad++}else{const t=opts[okI].textContent.trim();const sm=(card.querySelector('.sum')||{}).textContent||'';let m;
+     if(g==='m_tambah'&&(m=sm.match(/(\d+) \+ (\d+)/))){chk++;if(+t!==+m[1]+ +m[2])wrongchk++;if(card.querySelectorAll('.cnt span').length!==+m[1]+ +m[2])wrongchk++}
+     if(g==='m_tolak'&&(m=sm.match(/(\d+) − (\d+)/))){chk++;if(+t!==m[1]-m[2])wrongchk++;if(card.querySelectorAll('.cnt span').length!==+m[1]||card.querySelectorAll('.cnt .gone').length!==+m[2])wrongchk++}
+     if(g==='m_seterus'&&(m=sm.match(/(\d+), (\d+), (\d+)/))){chk++;if(+t!==+m[3]+1)wrongchk++}
+     if(g==='m_nombor'){chk++;const w=card.querySelector('.q b').textContent;if(nw(+t)!==w)wrongchk++}
+     if(g==='kira'){chk++;if(card.querySelectorAll('.cnt span').length!==+t)wrongchk++}
+     if(g==='m_beza'){chk++;const o=opts.map(x=>x.textContent);if(o.filter(x=>x===o[okI]).length!==1)wrongchk++}
+     if(g==='m_pola'){chk++;const seq=[...card.querySelectorAll('.cnt span')].map(x=>x.textContent).slice(0,-1);const n=seq.length;let found=false;for(const per of [2,3]){if(seq.every((x,k)=>k<per||x===seq[k-per])&&seq[n-per]===opts[okI].textContent)found=true}if(!found)wrongchk++}
+     if(g==='m_banyak'){chk++;const c=opts.map(o=>o.querySelectorAll('.mini span').length);const more=/banyak|more/.test(card.querySelector('.q').textContent);if(c[okI]!==(more?Math.max(...c):Math.min(...c))||c[0]===c[1])wrongchk++}
+     if(g==='m_saiz'){chk++;const big=/besar|big/.test(card.querySelector('.q').textContent);const fs=opts[okI].querySelector('span').style.fontSize;if((fs==='1.15em')!==big)wrongchk++}
+     if(g==='m_bentuk'){chk++;const nm=card.querySelector('.q b').textContent;const k=SHP.findIndex(x=>x[0]===nm||x[1]===nm);if(!opts[okI].innerHTML.includes(SHP[k][2].slice(30,60)))wrongchk++}}
+    await sl(120)}
+   const ov=!!document.getElementById('ov');if(bad||wrongchk||!ov)fails++;log(`${lang} ${g}: noCorrect=${bad} checked=${chk} wrong=${wrongchk} endScreen=${ov}`);closeOv();back();await sl(50)}}
+ for(const lang of ['bm','en']){S.lang=lang;const L=rdLevels();log(lang+' levels: '+L.map((l,i)=>(i+1)+'.'+l.name).join(' | '));
+  L.forEach((l,i)=>{try{if(l.ayat)go('ayat',{i:0,f:l.ayat===true?'':l.ayat});else go('eja',{i});const n=document.querySelectorAll('.slide').length;if(!n)log('EMPTY level '+i);back()}catch(e){log('LEVEL ERR '+i+' '+e.message)}})}
+ S.lang='en';go('eja',{i:0});const b=document.querySelector('.slide .obtn');for(let k=0;k<5;k++)b.click();log('en eja after 4 taps: '+document.querySelector('.slide .esay').textContent);back();
+ for(const s of ['up','low','num']){go('tulis',{set:s,i:3});log('tulis '+s+': ch='+W.ch+' name='+wName()+' demo='+(document.getElementById('demo').style.display||'shown'));back()}
+ S.lang='bm';go('tulis',{set:'num',i:3});log('bm num name='+wName());back();
+ log('ERRORS: '+(E.join(' ; ')||'none'));log('FAILS: '+fails);document.body.appendChild(out)},900));
+})();
+</script>
 </body>
 </html>
