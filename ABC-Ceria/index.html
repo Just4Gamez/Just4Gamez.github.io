@@ -391,6 +391,10 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .gone::after{content:'✖';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#E53935;font-size:.9em;font-weight:700}
 .sum{font-size:clamp(30px,8vw,48px);font-weight:700;margin:4px 0}
 .shp svg{width:1.1em;height:1.1em}
+.opt.pic2 .mny svg{width:1.6em;height:1.6em}
+#app .card .opts .opt.tm{font-size:clamp(28px,8.5vw,50px)}
+#app .card .opts .opt.tw{font-size:clamp(18px,5vw,32px);line-height:1.15}
+.clk{width:min(52vw,210px);height:auto;display:block;margin:4px auto}
 </style>
 </head>
 <body>
@@ -526,7 +530,7 @@ function goBack(){closeOv();if(hd>0){try{history.back();return}catch(e){}}back()
 function top(title){return `<div class="top"><button class="ib" data-a="back" aria-label="${T('Kembali','Back')}">⬅️</button><h1>${title}</h1><div class="stars">⭐ ${S.stars}</div></div>`}
 const SCR={};
 let after=null;
-const FIT=new Set(['m_beza','m_pola','m_saiz','m_nombor','m_seterus','m_banyak','m_tambah','m_tolak','m_bentuk','main','baca','eja','dengar','kecil','hilang','kira','warna','jodoh','huruf','tulis','splash','letter','kad','teka','cari','awal','kuizbaca','kata','ayat','gabung']);
+const FIT=new Set(['m_wang','m_masa','m_beza','m_pola','m_saiz','m_nombor','m_seterus','m_banyak','m_tambah','m_tolak','m_bentuk','main','baca','eja','dengar','kecil','hilang','kira','warna','jodoh','huruf','tulis','splash','letter','kad','teka','cari','awal','kuizbaca','kata','ayat','gabung']);
 let TM=null;function render(){after=null;closeOv();if(TM){clearInterval(TM);TM=null}app.className=(FIT.has(cur.name)?'fit':'')+(cur.name==='tulis'?' tl':'');SW.down=SW.up=null;app.innerHTML=SCR[cur.name](cur.arg||{});document.documentElement.lang=S.lang==='en'?'en':'ms';if(after)after()}
 
 /* ---------- Screens ---------- */
@@ -817,6 +821,8 @@ const MATS=[
  ['m_banyak','⚖️',['Banyak atau sedikit','More or fewer'],['Banding kumpulan','Compare groups']],
  ['m_tambah','➕',['Tambah','Add'],['Hingga 10','Up to 10']],
  ['m_tolak','➖',['Tolak','Take away'],['Hingga 10','Up to 10']],
+ ['m_wang','🪙',['Wang','Money'],['Sen dan ringgit','Sen and ringgit']],
+ ['m_masa','🕒',['Masa','Time'],['Waktu, jam dan hari','Time of day, clock, days']],
  ['m_bentuk','🔺',['Bentuk','Shapes'],['Bulatan, segi tiga, segi empat','Circle, triangle, square']]];
 SCR.mat=()=>`${top(T('Matematik','Maths'))}<p class="q">${T('Ikut urutan dari nombor 1.','Go in order, starting from 1.')}</p><div class="list">${MATS.map((m,k)=>`<button class="li ${COLS[k%8]}" data-a="go" data-v="${m[0]}"><span class="em">${m[1]}</span><div><b>${k+1}. ${T(m[2][0],m[2][1])}</b><span>${T(m[3][0],m[3][1])}</span></div></button>`).join('')}</div>`;
 SCR.m_beza=()=>mcq(T('Sama atau lain?','Same or different?'),qi=>{const [a,b]=shuf(MP);const items=shuf([a,a,a,b]);
@@ -842,6 +848,26 @@ SCR.m_tolak=()=>mcq(T('Tolak','Take away'),qi=>{const a=2+rnd(9),b=1+rnd(Math.mi
   speak:()=>say(CT(nw(a)+' tolak '+nw(b)+', tinggal berapa?',nw(a)+' take away '+nw(b)+' leaves how many?')),after:()=>say(CT(nw(a)+' tolak '+nw(b)+' tinggal '+nw(c),nw(a)+' take away '+nw(b)+' leaves '+nw(c)))}},'m_tolak',10);
 SCR.m_bentuk=()=>{const ord=shuf([0,1,2,3,0,1,2,3,0,1]);return mcq(T('Bentuk','Shapes'),qi=>{const k=ord[qi];const opts=shuf([k,...shuf([0,1,2,3].filter(x=>x!==k)).slice(0,2)]);const nm=SHP[k][cl()==='en'?1:0];
  return {html:`<p class="q">${T('Mana','Where is the')} <b>${nm}</b>?</p>`,opts:opts.map(j=>`<span class="shp">${SHP[j][2]}</span>`),ans:opts.indexOf(k),cls:'pic2',speak:()=>say(CT('Mana '+nm+'?','Where is the '+nm+'?'))}},'m_bentuk',10)};
+/* Wang: syiling sen dan wang kertas ringgit */
+const WANG=[['5','sen','lima sen','five sen'],['10','sen','sepuluh sen','ten sen'],['20','sen','dua puluh sen','twenty sen'],['50','sen','lima puluh sen','fifty sen'],
+ ['RM1','#1E88E5','satu ringgit','one ringgit'],['RM5','#2E7D32','lima ringgit','five ringgit'],['RM10','#D32F2F','sepuluh ringgit','ten ringgit']];
+const wLabel=w=>w[1]==='sen'?w[0]+' sen':w[0];
+const wSvg=w=>w[1]==='sen'?`<svg viewBox="0 0 100 100" data-w="${wLabel(w)}"><circle cx="50" cy="50" r="44" fill="#F2D675" stroke="#B8902E" stroke-width="5"/><text x="50" y="54" font-size="34" font-weight="700" text-anchor="middle" fill="#5D4100">${w[0]}</text><text x="50" y="76" font-size="17" font-weight="700" text-anchor="middle" fill="#5D4100">sen</text></svg>`
+ :`<svg viewBox="0 0 100 100" data-w="${w[0]}"><rect x="2" y="20" width="96" height="60" rx="6" fill="${w[1]}"/><rect x="8" y="26" width="84" height="48" rx="4" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><text x="50" y="61" font-size="30" font-weight="700" text-anchor="middle" fill="#fff">${w[0]}</text></svg>`;
+SCR.m_wang=()=>{const ord=shuf([0,1,2,3,4,5,6,...shuf([0,1,2,3,4,5,6]).slice(0,3)]);return mcq(T('Wang','Money'),qi=>{const k=ord[qi];const opts=shuf([k,...shuf([0,1,2,3,4,5,6].filter(x=>x!==k)).slice(0,2)]);const w=WANG[k];const sp=cl()==='en'?w[3]:w[2];
+ return {html:`<p class="q">${T('Mana','Where is')} <b>${wLabel(w)}</b>?</p>`,opts:opts.map(j=>`<span class="mny">${wSvg(WANG[j])}</span>`),ans:opts.indexOf(k),cls:'pic2',speak:()=>say(CT('Mana '+sp+'?','Where is '+sp+'?'))}},'m_wang',10)};
+/* Masa: waktu, jam penuh, hari */
+const WAKTU=[['pagi','morning','🌅'],['tengah hari','midday','☀️'],['malam','night','🌙']];
+const HARI=[['Isnin','Monday'],['Selasa','Tuesday'],['Rabu','Wednesday'],['Khamis','Thursday'],['Jumaat','Friday'],['Sabtu','Saturday'],['Ahad','Sunday']];
+const clock=h=>{let t='';for(let i=1;i<=12;i++){const a=(i*30-90)*Math.PI/180;t+=`<text x="${(50+37*Math.cos(a)).toFixed(1)}" y="${(54.5+37*Math.sin(a)).toFixed(1)}" font-size="13" font-weight="700" text-anchor="middle" fill="#333">${i}</text>`}
+ const a=((h%12)*30-90)*Math.PI/180;return `<svg viewBox="0 0 100 100" class="clk" data-h="${h}"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#E53935" stroke-width="4"/>${t}<line x1="50" y1="50" x2="50" y2="22" stroke="#1E88E5" stroke-width="3.5" stroke-linecap="round"/><line x1="50" y1="50" x2="${(50+19*Math.cos(a)).toFixed(1)}" y2="${(50+19*Math.sin(a)).toFixed(1)}" stroke="#222" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#222"/></svg>`};
+SCR.m_masa=()=>{const hs=shuf([1,2,3,4,5,6,7,8,9,10,11,12]);const en=cl()==='en';return mcq(T('Masa','Time'),qi=>{const ty=qi%3;
+ if(ty===0){const k=rnd(3);const opts=shuf([0,1,2]);const nm=WAKTU[k][en?1:0];const qq=en?'Which one is '+nm+'?':'Mana waktu '+nm+'?';
+  return {html:`<p class="q">${en?'Which one is':'Mana waktu'} <b>${nm}</b>?</p>`,opts:opts.map(j=>WAKTU[j][2]),ans:opts.indexOf(k),cls:'pic2',speak:()=>say(qq)}}
+ if(ty===1){const h=hs[qi];const opts=shuf([h,...shuf([1,2,3,4,5,6,7,8,9,10,11,12].filter(x=>x!==h)).slice(0,2)]);
+  return {html:`${clock(h)}<p class="q">${T('Pukul berapa?','What time is it?')}</p>`,opts:opts.map(x=>x+':00'),ans:opts.indexOf(h),cls:'tm',speak:()=>say(CT('Pukul berapa?','What time is it?')),after:()=>say(en?(h<=10?nw(h):h===11?'eleven':'twelve')+" o'clock":'Pukul '+(h<=10?nw(h):h===11?'sebelas':'dua belas'))}}
+ const d=rnd(7);const nx=(d+1)%7;const opts=shuf([nx,...shuf([0,1,2,3,4,5,6].filter(x=>x!==nx&&x!==d)).slice(0,2)]);const dn=j=>HARI[j][en?1:0];const qq=en?'Today is '+dn(d)+'. What day is tomorrow?':'Hari ini '+dn(d)+'. Esok hari apa?';
+ return {html:`<p class="q">${en?'Today is':'Hari ini'} <b>${dn(d)}</b>.<br>${en?'What day is tomorrow?':'Esok hari apa?'}</p>`,opts:opts.map(dn),ans:opts.indexOf(nx),cls:'tw',speak:()=>say(qq),after:()=>say(dn(nx))}},'m_masa',9)};
 const KIRA_P=['🍎','🍌','🐟','⭐','🎈','🚗','🐤','🍊','⚽','🌸'];
 SCR.kira=()=>{const ns=shuf([1,2,3,4,5,6,7,8,9,10,1,2,3,4,5,6,7,8,9,10]);
  return mcq(T('Kira','Count'),qi=>{const n=ns[qi];const e=KIRA_P[qi%KIRA_P.length];const others=shuf([1,2,3,4,5,6,7,8,9,10].filter(x=>x!==n)).slice(0,2);const opts=shuf([n,...others]);
