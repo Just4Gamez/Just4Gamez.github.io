@@ -266,6 +266,8 @@ body{background:radial-gradient(circle at 8% 12%,#FFE08266 0 60px,transparent 61
 .stk div.lock{background:#F2EEE4;font-size:16px;color:var(--soft);font-weight:700;text-align:center;padding:4px}
 .avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;margin:10px 0}
 .avs button{aspect-ratio:1;font-size:40px;border-radius:20px;background:#fff;box-shadow:0 3px 0 var(--line)}
+.avs button img{width:96%;height:96%;object-fit:contain;display:block;margin:auto}
+h1 .avi{height:1.7em;width:1.7em;vertical-align:middle;object-fit:contain}
 .avs button.on{background:var(--yellow);box-shadow:0 0 0 4px var(--orange)}
 input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border-radius:18px;border:3px solid var(--line);background:#fff;color:var(--ink)}
 .lbl{font-weight:700;font-size:20px;margin:16px 0 6px}
@@ -453,7 +455,9 @@ const EN=[
 ];
 const AYAT=[['Ini bola.','⚽'],['Itu kuda.','🐎'],['Ini buku saya.','📖'],['Adik minum susu.','🥛'],['Ayah naik lori.','🚚'],['Kucing itu comel.','🐈'],['Ikan itu besar.','🐟'],['Bulan itu bulat.','🌕'],['Rumah saya besar.','🏠'],['Ibu memasak nasi.','🍚'],['Saya suka makan roti.','🍞'],['Abang bermain wau.','🪁'],['Katak itu melompat.','🐸'],['Kakak menyapu lantai.','🧹'],['Saya sayang ibu dan ayah.','❤️']];
 const SENT=[['I see a cat.','🐈'],['The sun is hot.','☀️'],['A dog can run.','🐕'],['I have a red hat.','🎩'],['The bus is big.','🚌'],['Mum has a cup.','☕'],['The fox is in a box.','🦊'],['A duck can swim.','🦆'],['I can sit on the bed.','🛏️'],['I love my mum and dad.','❤️']];
-const AVS=['🐱','🐶','🐰','🐻','🐼','🐨','🦁','🐯','🐸','🐵','🐧','🦄'];
+const AVS=[...Array(30).keys()].map(i=>'av:'+(i+1));
+const AVOLD={'🐼':1,'🐱':2,'🐻':3,'🐧':4,'🐰':5,'🦁':8,'🐶':11,'🐸':13,'🐵':21,'🐨':23,'🦄':27,'🐯':29};
+const avImg=v=>{v=v||'av:2';if(String(v).startsWith('av:')){const n=+v.slice(3);return `<img class="avi" src="av/a${String(n).padStart(2,'0')}.webp" alt="">`}return esc(v)};
 const KAD=[
  {t:['Haiwan','Animals'],e:'🐘',c:[['kucing','cat','🐈'],['arnab','rabbit','🐇'],['gajah','elephant','🐘'],['harimau','tiger','🐅'],['monyet','monkey','🐒'],['kuda','horse','🐎'],['lembu','cow','🐄'],['kambing','goat','🐐'],['biri-biri','sheep','🐑'],['ayam','chicken','🐓'],['itik','duck','🦆'],['ikan','fish','🐟'],['penyu','turtle','🐢'],['unta','camel','🐪'],['buaya','crocodile','🐊'],['rama-rama','butterfly','🦋'],['lebah','bee','🐝']]},
  {t:['Buah-buahan','Fruits'],e:'🍉',c:[['epal','apple','🍎'],['pisang','banana','🍌'],['oren','orange','🍊'],['anggur','grapes','🍇'],['tembikai','watermelon','🍉'],['nanas','pineapple','🍍'],['mangga','mango','🥭'],['strawberi','strawberry','🍓'],['ceri','cherry','🍒'],['kelapa','coconut','🥥']]},
@@ -474,6 +478,7 @@ const XSVG='<svg viewBox="0 0 100 100" aria-label="xilofon"><rect x="8" y="30" w
 const KEY='abcCeria1';
 let S={name:'',av:'',lang:'bm',voice:'girl',slow:false,stars:0,seen:{},wrote:{},rd:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(S.av&&AVOLD[S.av])S.av='av:'+AVOLD[S.av];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const T=(bm,en)=>S.lang==='en'?en:bm;
 let KK=null;
@@ -535,7 +540,7 @@ let TM=null;function render(){after=null;closeOv();if(TM){clearInterval(TM);TM=n
 
 /* ---------- Screens ---------- */
 SCR.welcome=()=>{after=()=>{};return `<div class="top"><h1>${T('Kenalkan diri kamu 😊','Tell us about you 😊')}</h1></div>
-<div class="card" style="text-align:left"><div class="lbl">${T('Pilih haiwan kesayangan','Pick your animal')}</div><div class="avs">${AVS.map(a=>`<button data-a="av" data-v="${a}" class="${S.av===a?'on':''}">${a}</button>`).join('')}</div>
+<div class="card" style="text-align:left"><div class="lbl">${T('Pilih haiwan kesayangan','Pick your animal')}</div><div class="avs">${AVS.map(a=>`<button data-a="av" data-v="${a}" class="${S.av===a?'on':''}">${avImg(a)}</button>`).join('')}</div>
 <div class="lbl">${T('Nama adik','Your name')}</div><input type="text" id="nm" maxlength="14" value="${esc(S.name)}" placeholder="${T('Contoh: Aisyah','Example: Adam')}">
 <div class="lbl">${T('Bahasa','Language')}</div><div class="seg"><button data-a="lang" data-v="bm" class="${S.lang==='bm'?'on':''}">Bahasa Melayu</button><button data-a="lang" data-v="en" class="${S.lang==='en'?'on':''}">English</button></div>
 <div class="row"><button class="btn g" data-a="start" style="width:100%">${T('Mula belajar 🚀','Start learning 🚀')}</button></div></div>`};
@@ -548,7 +553,7 @@ SCR.splash=()=>{CL=null;after=()=>{const el=document.getElementById('sp');let x0
  <button class="go" data-a="enter">${T('Jom mula','Let\'s go')} <span>👉</span></button><p class="hint">${T('Leret ke kiri atau tekan butang','Swipe left or tap the button')}</p>${deskMode()?`<p class="dtip">${T('Tulisan nampak kecil? Buka laman ini dalam Chrome, tekan ⋮ dan buang tanda pada <b>Laman desktop</b> (Desktop site).','Text looks small? Open this page in Chrome, tap ⋮ and untick <b>Desktop site</b>.')}</p>`:''}</div></div>`};
 function deskMode(){try{return matchMedia('(pointer:coarse)').matches&&screen.width>0&&innerWidth>screen.width*1.3}catch(e){return false}}
 SCR.home=()=>{CL=null;const n=S.name?esc(S.name):T('kawan','friend');
-return `<div class="top"><h1>${S.av||'🐱'} ${n}</h1><button class="stars" data-a="go" data-v="stiker">⭐ ${S.stars}</button><button class="ib" data-a="go" data-v="stiker" aria-label="${T('Stiker','Stickers')}">🎁</button><button class="ib" data-a="go" data-v="set" aria-label="${T('Tetapan','Settings')}">⚙️</button></div>
+return `<div class="top"><h1>${avImg(S.av)} ${n}</h1><button class="stars" data-a="go" data-v="stiker">⭐ ${S.stars}</button><button class="ib" data-a="go" data-v="stiker" aria-label="${T('Stiker','Stickers')}">🎁</button><button class="ib" data-a="go" data-v="set" aria-label="${T('Tetapan','Settings')}">⚙️</button></div>
 <p class="hi2">${T('Hari ini nak belajar apa?','What shall we learn today?')} 👇</p>
 <div class="tiles">
 <button class="tile c0" data-a="go" data-v="huruf"><span class="em">🔤</span><b>${T('Kenal Huruf','Letters')}</b></button>
@@ -1001,7 +1006,7 @@ SCR.stiker=()=>{const have=Math.min(Math.floor(S.stars/STEP),STK.length);const n
 
 SCR.set=()=>{const vk=voiceKind();
  return `${top(T('Tetapan','Settings'))}<div class="card" style="text-align:left">
- <div class="lbl">${T('Haiwan','Animal')}</div><div class="avs">${AVS.map(a=>`<button data-a="av" data-v="${a}" class="${S.av===a?'on':''}">${a}</button>`).join('')}</div>
+ <div class="lbl">${T('Haiwan','Animal')}</div><div class="avs">${AVS.map(a=>`<button data-a="av" data-v="${a}" class="${S.av===a?'on':''}">${avImg(a)}</button>`).join('')}</div>
  <div class="lbl">${T('Nama adik','Your name')}</div><input type="text" id="nm" maxlength="14" value="${esc(S.name)}">
  <div class="lbl">${T('Bahasa','Language')}</div><div class="seg"><button data-a="lang" data-v="bm" class="${S.lang==='bm'?'on':''}">Bahasa Melayu</button><button data-a="lang" data-v="en" class="${S.lang==='en'?'on':''}">English</button></div>
  <div class="lbl">${T('Suara','Voice')}</div><div class="seg"><button data-a="voice" data-v="girl" class="${S.voice==='girl'?'on':''}">👧 ${T('Perempuan','Girl')}</button><button data-a="voice" data-v="boy" class="${S.voice==='boy'?'on':''}">👦 ${T('Lelaki','Boy')}</button></div>
