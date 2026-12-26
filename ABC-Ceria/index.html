@@ -377,6 +377,20 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .splash .hint{font-size:max(16px,min(4.8vw,2.6dvh))}
 .fl i{font-size:max(24px,min(8vw,4.5dvh))}
 @media(max-height:700px){.splash .w1{font-size:max(22px,min(8.8vw,4.8dvh))}.splash .w2{font-size:max(30px,min(12vw,6.8dvh))}.splash .go{min-height:54px;font-size:max(24px,min(8vw,4.4dvh))}}
+.snd{font-size:clamp(26px,7vw,40px);font-weight:700;color:var(--purple);margin-top:4px}
+.wd.hf{background:none;border:0;padding:0;font-family:inherit;color:var(--red);cursor:pointer}
+.wsets{display:flex;gap:8px;justify-content:center;margin:2px 0 6px}
+.wst{font:inherit;font-size:22px;font-weight:700;padding:6px 18px;border-radius:16px;background:#fff;border:3px solid var(--line);color:#333}
+.wst.on{background:var(--yellow);border-color:#E0A100}
+.mini{font-size:.5em;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;line-height:1.15;max-width:100%}
+.eq{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.eq b{font-size:clamp(34px,9vw,54px);color:var(--red)}
+.eq .cnt{margin:2px;max-width:min(40vw,200px)}
+.gone{position:relative}
+.gone i{opacity:.3;font-style:normal}
+.gone::after{content:'✖';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#E53935;font-size:.9em;font-weight:700}
+.sum{font-size:clamp(30px,8vw,48px);font-weight:700;margin:4px 0}
+.shp svg{width:1.1em;height:1.1em}
 </style>
 </head>
 <body>
@@ -390,7 +404,7 @@ const XILO='svg';
 const HURUF=[
 ['A','Ayam','🐓','Apple','🍎'],['B','Bola','⚽','Ball','⚽'],['C','Cawan','☕','Cat','🐈'],['D','Dadu','🎲','Dog','🐕'],
 ['E','Epal','🍎','Egg','🥚'],['F','Feri','⛴️','Fish','🐟'],['G','Gajah','🐘','Goat','🐐'],['H','Harimau','🐅','Hat','🎩'],
-['I','Ikan','🐟','Ice cream','🍦'],['J','Jam','⏰','Juice','🧃'],['K','Kucing','🐈','Kite','🪁'],['L','Lebah','🐝','Lemon','🍋'],
+['I','Ikan','🐟','Insect','🐞'],['J','Jam','⏰','Juice','🧃'],['K','Kucing','🐈','Kite','🪁'],['L','Lebah','🐝','Lemon','🍋'],
 ['M','Matahari','☀️','Moon','🌙'],['N','Nanas','🍍','Nut','🥜'],['O','Oren','🍊','Orange','🍊'],['P','Pisang','🍌','Penguin','🐧'],
 ['Q','Quran','qsvg','Queen','👸'],['R','Rumah','🏠','Rabbit','🐇'],['S','Sudu','🥄','Sun','☀️'],['T','Telur','🥚','Tree','🌳'],
 ['U','Ular','🐍','Umbrella','☂️'],['V','Van','🚐','Van','🚐'],['W','Wau','🪁','Watch','⌚'],['X','Xilofon',XILO,'Xylophone',XILO],
@@ -406,11 +420,30 @@ const SK=[
  {t:'s, t, y',cs:['s','t','y'],w:[['su','su','🥛'],['su','du','🥄'],['to','pi','🧢'],['te','ko','🫖'],['yo','yo','🪀']]},
  {t:'Suku kata tertutup',cs:[],w:[['ru','mah','🏠'],['ka','tak','🐸'],['ku','cing','🐈'],['bu','lan','🌙'],['sa','bun','🧼'],['ka','sut','👟'],['pa','yung','☂️'],['po','kok','🌳'],['te','lur','🥚'],['ti','kus','🐁'],['kun','ci','🔑'],['bin','tang','⭐'],['i','kan','🐟'],['a','yam','🐓'],['ga','jah','🐘'],['pi','sang','🍌']]}
 ];
+/* KP2026 BM 3.2.3: pola perkataan ikut urutan silibus (selepas KV+KV) */
+const POLA=[
+ {t:'KV+KV+KV',w:[['ke','re','ta','🚗'],['ke','la','pa','🥥'],['ke','ru','si','🪑'],['te','li','nga','👂'],['ka','me','ra','📷']]},
+ {t:'KVK',w:[['bas','🚌'],['jam','⏰'],['beg','🎒'],['bot','🚤'],['kek','🎂'],['van','🚐']]},
+ {t:'V+KV',w:[['i','bu','👩'],['a','pi','🔥'],['u','bi','🍠']]},
+ {t:'V+KVK',w:[['u','bat','💊'],['i','kan','🐟'],['a','yam','🐓'],['e','pal','🍎'],['u','lar','🐍'],['a','yah','👨']]},
+ {t:'KV+KVK',w:[['ko','tak','📦'],['ru','mah','🏠'],['ka','tak','🐸'],['bu','lan','🌙'],['sa','bun','🧼'],['ka','sut','👟'],['te','lur','🥚']]},
+ {t:'KV+KVK',w:[['ku','cing','🐈'],['pa','yung','☂️'],['po','kok','🌳'],['ti','kus','🐁'],['ga','jah','🐘'],['pi','sang','🍌']]}
+];
+const FRASA=[['bola besar','⚽'],['kucing comel','🐈'],['baju merah','👕'],['ikan kecil','🐟'],['buku saya','📖'],['kereta biru','🚙'],['epal hijau','🍏'],['bunga cantik','🌸']];
+const PHRASE=[['a red apple','🍎'],['a big bus','🚌'],['a small cat','🐈'],['my blue cap','🧢'],['two fish','🐟🐟'],['a hot sun','☀️'],['a green tree','🌳']];
+/* BI 3.2.3 high-frequency words: [word, sentence, picture] */
+const HFW=[['I','I can jump.','🤸'],['a','I see a cat.','🐈'],['the','The sun is hot.','☀️'],['is','The bus is big.','🚌'],['see','I see a fish.','🐟'],['can','A bird can fly.','🐦'],['my','This is my ball.','⚽'],['it','It is red.','🍎'],['in','The cat is in the box.','🐈📦'],['and','A cat and a dog.','🐈🐕'],['go','We go to school.','🏫'],['look','Look at the moon.','🌙']];
+/* BI 3.2.2 letter sounds (spoken approximations, shown as /x/) */
+const SND={a:'ah',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fuh',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'luh',m:'muh',n:'nuh',o:'aw',p:'puh',q:'kwuh',r:'ruh',s:'suh',t:'tuh',u:'uh',v:'vuh',w:'wuh',x:'kuhs',y:'yuh',z:'zuh'};
+const SNDV={c:'k',q:'kw',x:'ks'};
+const sndShow=c=>'/'+(SNDV[c]||c)+'/';
+const NUMW=[['sifar','zero'],['satu','one'],['dua','two'],['tiga','three'],['empat','four'],['lima','five'],['enam','six'],['tujuh','seven'],['lapan','eight'],['sembilan','nine'],['sepuluh','ten']];
+const nw=n=>NUMW[n][cl()==='en'?1:0];
 /* English spelling lessons */
 const EN=[
  {t:'a',w:[['cat','🐈'],['hat','🎩'],['bag','👜'],['van','🚐'],['map','🗺️'],['bat','🦇']]},
  {t:'e',w:[['bed','🛏️'],['jet','✈️'],['pen','🖊️'],['web','🕸️'],['ten','🔟']]},
- {t:'i',w:[['pin','📌'],['lip','👄'],['six','6️⃣']]},
+ {t:'i',w:[['pin','📌'],['lip','👄'],['six','6️⃣'],['pig','🐷'],['bin','🗑️']]},
  {t:'o',w:[['dog','🐕'],['fox','🦊'],['box','📦'],['pot','🍲']]},
  {t:'u',w:[['sun','☀️'],['bus','🚌'],['cup','☕'],['bug','🐛']]}
 ];
@@ -493,7 +526,7 @@ function goBack(){closeOv();if(hd>0){try{history.back();return}catch(e){}}back()
 function top(title){return `<div class="top"><button class="ib" data-a="back" aria-label="${T('Kembali','Back')}">⬅️</button><h1>${title}</h1><div class="stars">⭐ ${S.stars}</div></div>`}
 const SCR={};
 let after=null;
-const FIT=new Set(['main','baca','eja','dengar','kecil','hilang','kira','warna','jodoh','huruf','tulis','splash','letter','kad','teka','cari','awal','kuizbaca','kata','ayat','gabung']);
+const FIT=new Set(['m_beza','m_pola','m_saiz','m_nombor','m_seterus','m_banyak','m_tambah','m_tolak','m_bentuk','main','baca','eja','dengar','kecil','hilang','kira','warna','jodoh','huruf','tulis','splash','letter','kad','teka','cari','awal','kuizbaca','kata','ayat','gabung']);
 let TM=null;function render(){after=null;closeOv();if(TM){clearInterval(TM);TM=null}app.className=(FIT.has(cur.name)?'fit':'')+(cur.name==='tulis'?' tl':'');SW.down=SW.up=null;app.innerHTML=SCR[cur.name](cur.arg||{});document.documentElement.lang=S.lang==='en'?'en':'ms';if(after)after()}
 
 /* ---------- Screens ---------- */
@@ -518,7 +551,8 @@ return `<div class="top"><h1>${S.av||'🐱'} ${n}</h1><button class="stars" data
 <button class="tile c4" data-a="go" data-v="suku"><span class="em">🧩</span><b>${T('Suku Kata','Spelling')}</b></button>
 <button class="tile c7" data-a="go" data-v="kadlist"><span class="em">🃏</span><b>${T('Kad Bergambar','Picture Cards')}</b></button>
 <button class="tile c3" data-a="go" data-v="baca"><span class="em">📖</span><b>${T('Membaca','Reading')}</b></button>
-<button class="tile c5" data-a="go" data-v="tulis"><span class="em">✏️</span><b>${T('Tulis Huruf','Write Letters')}</b></button>
+<button class="tile c5" data-a="go" data-v="tulis"><span class="em">✏️</span><b>${T('Menulis','Writing')}</b></button>
+<button class="tile c0" data-a="go" data-v="mat"><span class="em">🔢</span><b>${T('Matematik','Maths')}</b></button>
 <button class="tile c1" data-a="go" data-v="main"><span class="em">🏆</span><b>${T('Kuiz','Quiz')}</b></button>
 <button class="tile c6" data-a="go" data-v="teka"><span class="em">❓</span><b>${T('Teka-teki','Riddles')}</b></button>
 <button class="tile c2" data-a="go" data-v="lang2"><span class="em">${S.lang==='en'?'🇲🇾':'🇬🇧'}</span><b>${S.lang==='en'?'Bahasa Melayu':'English'}</b></button>
@@ -538,18 +572,18 @@ function slider(sl,n,start,onIdx){let idx=start,t;
 const LCOL=['red','orange','green','sky','purple','pink'];
 SCR.letter=({i})=>{
  const seen=j=>{const h=HURUF[j][0];if(!S.seen[h]){S.seen[h]=1;save();addStars(1)}};
- const speak=j=>say([{t:lname(j)},{t:hw(j)[0]}]);
+ const speak=j=>say(cl()==='en'?[{t:lname(j)},{t:SND[HURUF[j][0].toLowerCase()]},...(HURUF[j][0]==='X'?[{t:'as in box'}]:[]),{t:hw(j)[0]}]:[{t:lname(j)},{t:hw(j)[0]}]);
  after=()=>{const sl=document.getElementById('sl'),h1=document.querySelector('.top h1');
   const upd=j=>{};
   const S_=slider(sl,26,i,j=>{upd(j);speak(j);seen(j);tone([700],0.06)});upd(i);speak(i);seen(i);
   const taps={};
   H.sayl=()=>{const j=S_.idx,n=taps[j]||0;taps[j]=n+1;const card=sl.children[j];const ls=[...card.querySelectorAll('.word .lc')];const clr=()=>ls.forEach(x=>x.classList.remove('hl'));clr();
-   if(n%2===0){say(lname(j));return}
+   if(n%2===0){say(cl()==='en'?[{t:lname(j)},{t:SND[HURUF[j][0].toLowerCase()]}]:lname(j));return}
    const w=hw(j)[0];const parts=[...w].map((c,k)=>({c,k})).filter(o=>/[a-z]/i.test(o.c)).map(o=>({t:lname(HURUF.findIndex(h=>h[0]===o.c.toUpperCase())),s:()=>{clr();ls[o.k].classList.add('hl')}}));
    parts.push({t:w,s:()=>ls.forEach(x=>x.classList.add('hl')),e:clr});say(parts)};
   sl.addEventListener('scroll',()=>{for(const k in taps)delete taps[k]})};
  return `${top(cl()==='en'?'ABC':T('Kenal Huruf','Letters'))}<div class="slides" id="sl">${HURUF.map((h,j)=>{const [w,p]=hw(j);return `<div class="slide"><div class="card flash"><div class="tap" data-a="sayl"><div class="fl"><span class="big" style="color:var(--${LCOL[j%6]})">${h[0]}</span><span class="small">${h[0].toLowerCase()}</span></div>
-<span class="pic">${pic(p)}</span><div class="word sp">${[...w].map((c,k)=>`<span class="lc${k===0?' f':''}">${esc(c)}</span>`).join('')}</div></div></div></div>`}).join('')}</div>
+<span class="pic">${pic(p)}</span><div class="word sp">${[...w].map((c,k)=>`<span class="lc${k===0?' f':''}">${esc(c)}</span>`).join('')}</div>${cl()==='en'?`<div class="snd">${sndShow(h[0].toLowerCase())}${h[0]==='X'?' · box':''}</div>`:''}</div></div></div>`}).join('')}</div>
 <p class="hint2">👆 ${T('Tekan gambar untuk dengar, leret untuk huruf lain','Tap to listen, swipe for more')}</p>`};
 
 SCR.suku=()=>{if(cl()==='en')return `${top(T('Mengeja (English)','Spelling'))}<p class="q">${T('Bina perkataan Inggeris dengan huruf.','Build short words with letters.')}</p><div class="list">${EN.map((l,k)=>`<button class="li ${COLS[k%8]}" data-a="go" data-v="gabung" data-x='{"k":${k}}'><span class="em">${l.w[0][1]}</span><div><b>${T('Perkataan dengan','Words with')} "${l.t}"</b><span>${l.w.map(x=>x[0]).join(', ')}</span></div></button>`).join('')}</div>`;
@@ -581,21 +615,23 @@ function done(got,tot,again,arg){win();confetti(30);overlay(`<div class="em">${g
 function rdLevels(){const en=cl()==='en';const mk=x=>({parts:x.slice(0,-1),w:x.slice(0,-1).join(''),p:x[x.length-1]});
  const nm=ws=>ws.slice(0,2).map(x=>x.parts.join('-')).join(', ');
  let L;if(en)L=EN.map((l,k)=>{const w=l.w.map(x=>({parts:[x[0]],w:x[0],p:x[1]}));return {name:nm(w),e:w[0].p,w}});
- else{L=SK.slice(1,6).map(l=>{const w=l.w.map(mk);return {name:nm(w),e:w[0].p,w}});const tt=SK[6].w.map(mk);L.push({name:nm(tt.slice(0,8)),e:tt[0].p,w:tt.slice(0,8)},{name:nm(tt.slice(8)),e:tt[8].p,w:tt.slice(8)})}
- L.push({name:T('Baca ayat','Read sentences'),e:'📚',ayat:true});return L}
+ else{L=SK.slice(1,6).map(l=>{const w=l.w.map(mk);return {name:'KV+KV: '+nm(w),e:w[0].p,w}});
+  POLA.forEach(l=>{const w=l.w.map(mk);L.push({name:l.t+': '+nm(w),e:w[0].p,w})})}
+ if(en)L.push({name:'Common words: I, a, the',e:'👀',ayat:'h'});
+ L.push({name:T('Baca frasa','Read phrases'),e:'🧸',ayat:'f'},{name:T('Baca ayat','Read sentences'),e:'📚',ayat:true});return L}
 const CT=(bm,en)=>cl()==='en'?en:bm;
 const rkey=w=>cl()+':'+w;
 const lvDone=l=>!l.ayat&&l.w.every(x=>(S.rd||{})[rkey(x.w)]);
-SCR.baca=()=>{const L=rdLevels();const open=i=>i===0||lvDone(L[i-1]);const curI=L.findIndex((l,i)=>open(i)&&!lvDone(l));
+SCR.baca=()=>{const L=rdLevels();const open=i=>i===0||(L[i-1].ayat?open(i-1):lvDone(L[i-1]));const curI=L.findIndex((l,i)=>open(i)&&!lvDone(l));
  after=()=>{const P=document.getElementById('path');const draw=()=>{if(!P.isConnected)return;const svg=P.querySelector('svg');const R=P.getBoundingClientRect();
    const pts=[...P.querySelectorAll('.ln')].map(n=>{const r=n.getBoundingClientRect();return [(r.left+r.width/2-R.left).toFixed(1),(r.top+r.height/2-R.top).toFixed(1)]});
    svg.innerHTML=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#E9C46A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 16"/>`};
   draw();setTimeout(draw,300);onresize=draw;
   H.lvl=b=>{const i=+b.dataset.v;if(!open(i)){no();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say(T('Habiskan tahap '+i+' dahulu','Finish level '+i+' first'));return}
-   if(L[i].ayat)go('ayat',{i:0});else go('eja',{i})}};
+   if(L[i].ayat)go('ayat',{i:0,f:L[i].ayat===true?'':L[i].ayat});else go('eja',{i})}};
  return `${top(T('Membaca','Reading'))}<p class="hi2 rh">${T('Ikut jalan, buka tahap baru!','Follow the path to open new levels!')} 🚩</p><div class="path" id="path"><svg></svg>${L.map((l,i)=>`<button class="lv ${i%2?'r':'l'}${lvDone(l)?' dn':''}${open(i)?'':' lk'}${i===curI?' cur':''}" data-a="lvl" data-v="${i}"><span class="ln ${COLS[i%8]}">${open(i)?pic(l.e):'🔒'}${lvDone(l)?'<i>⭐</i>':''}</span><span class="lt2"><b>${T('Tahap','Level')} ${i+1}</b><span>${esc(l.name)}</span></span></button>`).join('')}</div>`};
 SCR.eja=({i})=>{const L=rdLevels();const l=L[i];const W=l.w;const en=cl()==='en';S.rd=S.rd||{};
- const ln=c=>{const k=c.charCodeAt(0)-97;return (en?LNAME_EN:LNAME_BM)[k]||c};
+ const ln=c=>{const k=c.charCodeAt(0)-97;return en?(SND[c]||c):(LNAME_BM[k]||c)};
  const steps=W.map(w=>{const st=[];w.parts.forEach((p,pi)=>{[...p].forEach((c,ci)=>st.push({k:'l',pi,ci,t:ln(c)}));if(w.parts.length>1)st.push({k:'s',pi,t:p})});st.push({k:'w',t:w.w});return st});
  const pos=W.map(()=>0);const nextL=L[i+1];
  const dots=()=>W.map(w=>`<i class="${S.rd[rkey(w.w)]?'on':''}"></i>`).join('');
@@ -617,12 +653,12 @@ SCR.eja=({i})=>{const L=rdLevels();const l=L[i];const W=l.w;const en=cl()==='en'
     sd.querySelector('.ins').innerHTML=`⭐ ${T('Pandainya!','Well done!')}<span class="nx">👉 ${T('Leret untuk perkataan seterusnya','Swipe for the next word')}</span>`;
     sd.querySelector('.obtn').innerHTML=`🔊 ${T('Dengar lagi','Hear again')}`;document.querySelectorAll('.edots').forEach(d=>d.innerHTML=dots())}
    if(pos[j]<st.length)sd.querySelector('.obtn').innerHTML=`👆 ${T('Tekan lagi','Tap again')}`};
-  H.enext=()=>{if(!nextL)H.back();else if(nextL.ayat)go('ayat',{i:0},true);else go('eja',{i:i+1},true)};
+  H.enext=()=>{if(!nextL)H.back();else if(nextL.ayat)go('ayat',{i:0,f:nextL.ayat===true?'':nextL.ayat},true);else go('eja',{i:i+1},true)};
   H.eback=()=>{const k=W.findIndex(w=>!S.rd[rkey(w.w)]);S_.goTo(k<0?0:k)}};
  return `${top(T('Tahap','Level')+' '+(i+1))}<div class="slides" id="sl">${W.map(w=>`<div class="slide"><div class="card eja"><div class="edots">${dots()}</div>
  <div class="ew tap" data-a="estep">${w.parts.map((p,pi)=>`<span class="es" style="--c:${CRAY[(pi*3+i)%8]}">${[...p].map(c=>`<span class="el">${esc(c)}</span>`).join('')}</span>`).join('')}</div>
  <div class="esay">&nbsp;</div><div class="mystery tap" data-a="estep"><span class="q2">❓</span><span class="pic">${pic(w.p)}</span></div>
- <p class="ins">👆 ${T('Tekan untuk eja satu-satu','Tap to spell step by step')}</p><button class="obtn" data-a="estep">👆 ${T('Tekan','Tap')}</button></div></div>`).join('')}<div class="slide"><div class="card eja"><div class="fin"></div></div></div></div>`};
+ <p class="ins">👆 ${en?'Tap to say each sound, then blend':T('Tekan untuk eja satu-satu','Tap to spell step by step')}</p><button class="obtn" data-a="estep">👆 ${T('Tekan','Tap')}</button></div></div>`).join('')}<div class="slide"><div class="card eja"><div class="fin"></div></div></div></div>`};
 
 function allWords(){return cl()==='en'?EN.flatMap(l=>l.w.map(x=>({parts:x[0].split(''),w:x[0],p:x[1]}))):SK.slice(1).flatMap(l=>l.w.map(x=>({parts:x.slice(0,-1),w:x.slice(0,-1).join(''),p:x[x.length-1]})))}
 SCR.kata=({i=0})=>{const W=allWords();const sw=w=>say(cl()==='en'?[{t:w.w}]:[{t:w.parts.join(' ')},{t:w.w}]);
@@ -634,13 +670,13 @@ SCR.kata=({i=0})=>{const W=allWords();const sw=w=>say(cl()==='en'?[{t:w.w}]:[{t:
  <div class="wd tap" data-a="kword">${cl()==='en'?`<span>${esc(w.w)}</span>`:w.parts.map(s=>`<span>${esc(s)}</span>`).join('')}</div><div class="mystery tap" data-a="reveal"><span class="q2">❓</span><span class="pic">${w.p}</span></div></div></div>`).join('')}</div>
  <p class="hint2"><span id="kc">${i+1} / ${W.length}</span> · 👆 ${T('Baca dulu, kemudian tekan ❓ untuk lihat gambar','Read first, then tap ❓ to see the picture')}</p>`};
 
-SCR.ayat=({i=0})=>{const A=cl()==='en'?SENT:AYAT;
+SCR.ayat=({i=0,f=''})=>{const en=cl()==='en';const A=f==='h'?HFW.map(x=>[x[1],x[2],x[0]]):f==='f'?(en?PHRASE:FRASA):(en?SENT:AYAT);
  after=()=>{const sl=document.getElementById('sl'),ct=document.getElementById('kc');
   const S_=slider(sl,A.length,i,j=>{ct.textContent=(j+1)+' / '+A.length;tone([700],0.06)});
   H.readall=()=>{const a=A[S_.idx],ws=a[0].split(' ');const bs=[...sl.children[S_.idx].querySelectorAll('.sent button')];
    const parts=ws.map((w,j)=>({t:w.replace(/[.,]/g,''),s:()=>{bs.forEach(b=>b.classList.remove('hi'));bs[j].classList.add('hi')}}));
    parts.push({t:a[0],s:()=>bs.forEach(b=>b.classList.add('hi')),e:()=>bs.forEach(b=>b.classList.remove('hi'))});say(parts)}};
- return `${top(T('Baca ayat','Read sentences'))}<div class="slides" id="sl">${A.map(a=>`<div class="slide"><div class="card"><span class="pic tap" data-a="readall">${a[1]}</span>
+ return `${top(f==='h'?'Common words':f==='f'?T('Baca frasa','Read phrases'):T('Baca ayat','Read sentences'))}<div class="slides" id="sl">${A.map(a=>`<div class="slide"><div class="card">${a[2]?`<button class="wd hf" data-a="sayt" data-v="${esc(a[2])}"><span>${esc(a[2])}</span></button>`:''}<span class="pic tap" data-a="readall">${a[1]}</span>
  <div class="sent">${a[0].split(' ').map(w=>`<button data-a="sayt" data-v="${esc(w.replace(/[.,]/g,''))}">${esc(w)}</button>`).join(' ')}</div></div></div>`).join('')}</div>
  <p class="hint2"><span id="kc">${i+1} / ${A.length}</span> · ${T('Tekan gambar untuk dengar ayat, tekan perkataan untuk satu perkataan','Tap the picture for the sentence, tap a word for one word')}</p>`};
 
@@ -762,6 +798,50 @@ SCR.hilang=()=>{const W=shuf(hilangWords());
  return mcq(T('Huruf hilang','Missing letter'),qi=>{const o=W[qi%W.length];const k=1+Math.floor(Math.random()*(o.w.length-1));const c=o.w[k];
   const others=shuf('abcdefghijklmnopqrstuvwxyz'.split('').filter(x=>x!==c&&!'qxz'.includes(x))).slice(0,2);const opts=shuf([c,...others]);
   return {html:`<span class="pic">${pic(o.p)}</span><div class="word hw">${esc(o.w.slice(0,k))}<span class="gap">${esc(c)}</span>${esc(o.w.slice(k+1))}</div><p class="q">${T('Huruf apa yang hilang?','Which letter is missing?')}</p>`,opts,ans:opts.indexOf(c),speak:()=>say(o.w),after:()=>{const g=document.querySelector('#mq .gap');if(g)g.classList.add('on');say(o.w)}}},'hilang',20)};
+
+/* ---------- Matematik Awal (ikut urutan: pranombor, nombor, operasi, bentuk) ---------- */
+const MP=['🍎','🍌','🐟','⭐','🎈','🚗','🐤','🍊','⚽','🌸','🐱','🍇'];
+const nb=(n,e,cls)=>Array(n).fill(cls?`<span class="${cls}"><i>${e}</i></span>`:`<span>${e}</span>`).join('');
+const pickN=(n,ex,k)=>shuf([...Array(11).keys()].filter(x=>x>=1&&x<=10&&x!==n&&!(ex||[]).includes(x))).slice(0,k);
+const SHP=[['bulatan','circle','<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#E53935"/></svg>'],
+ ['segi tiga','triangle','<svg viewBox="0 0 100 100"><polygon points="50,8 94,90 6,90" fill="#1E88E5"/></svg>'],
+ ['segi empat sama','square','<svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" fill="#2EC27E"/></svg>'],
+ ['segi empat tepat','rectangle','<svg viewBox="0 0 100 100"><rect x="2" y="27" width="96" height="46" fill="#8E24AA"/></svg>']];
+const MATS=[
+ ['m_beza','🔍',['Sama atau lain?','Same or different?'],['Cari yang lain','Find the odd one']],
+ ['m_pola','🔁',['Pola','Patterns'],['Apa seterusnya?','What comes next?']],
+ ['m_saiz','🐘',['Besar dan kecil','Big and small'],['Banding saiz','Compare sizes']],
+ ['m_nombor','🔢',['Kenal nombor 0 hingga 10','Numbers 0 to 10'],['Dengar dan pilih','Listen and pick']],
+ ['kira','🍎',['Kira','Count'],['Ada berapa?','How many?']],
+ ['m_seterus','➡️',['Susunan nombor','Number order'],['1, 2, 3, ...','1, 2, 3, ...']],
+ ['m_banyak','⚖️',['Banyak atau sedikit','More or fewer'],['Banding kumpulan','Compare groups']],
+ ['m_tambah','➕',['Tambah','Add'],['Hingga 10','Up to 10']],
+ ['m_tolak','➖',['Tolak','Take away'],['Hingga 10','Up to 10']],
+ ['m_bentuk','🔺',['Bentuk','Shapes'],['Bulatan, segi tiga, segi empat','Circle, triangle, square']]];
+SCR.mat=()=>`${top(T('Matematik','Maths'))}<p class="q">${T('Ikut urutan dari nombor 1.','Go in order, starting from 1.')}</p><div class="list">${MATS.map((m,k)=>`<button class="li ${COLS[k%8]}" data-a="go" data-v="${m[0]}"><span class="em">${m[1]}</span><div><b>${k+1}. ${T(m[2][0],m[2][1])}</b><span>${T(m[3][0],m[3][1])}</span></div></button>`).join('')}</div>`;
+SCR.m_beza=()=>mcq(T('Sama atau lain?','Same or different?'),qi=>{const [a,b]=shuf(MP);const items=shuf([a,a,a,b]);
+ return {html:`<p class="q">${T('Pilih yang lain','Pick the one that is different')}</p>`,opts:items,ans:items.indexOf(b),cls:'pic2',speak:()=>say(CT('Pilih yang lain','Pick the one that is different'))}},'m_beza',10);
+SCR.m_pola=()=>mcq(T('Pola','Patterns'),qi=>{const P=[[0,1],[0,0,1],[0,1,2],[0,1,1]][qi%4];const sym=shuf(MP).slice(0,4);const per=P.length;const n=per===2?4:5;
+ const seq=[...Array(n).keys()].map(k=>sym[P[k%per]]);const ans=sym[P[n%per]];const opts=shuf([...new Set(P)].map(x=>sym[x]).concat(per===2||new Set(P).size===2?[sym[3]]:[]));
+ return {html:`<div class="cnt">${seq.map(e=>`<span>${e}</span>`).join('')}<span>❓</span></div><p class="q">${T('Apa seterusnya?','What comes next?')}</p>`,opts,ans:opts.indexOf(ans),cls:'pic2',speak:()=>say(CT('Apa seterusnya?','What comes next?'))}},'m_pola',10);
+SCR.m_saiz=()=>mcq(T('Besar dan kecil','Big and small'),qi=>{const e=MP[rnd(MP.length)];const big=qi%2===0?rnd(2)===0:rnd(2)===1;const o=shuf([1,0]);
+ const qq=big?T('Pilih yang besar','Pick the big one'):T('Pilih yang kecil','Pick the small one');
+ return {html:`<p class="q">${qq}</p>`,opts:o.map(b=>`<span style="font-size:${b?'1.15em':'.5em'}">${e}</span>`),ans:o.indexOf(big?1:0),cls:'pic2',speak:()=>say(qq)}},'m_saiz',10);
+SCR.m_nombor=()=>{const ord=shuf([0,1,2,3,4,5,6,7,8,9,10]);return mcq(T('Kenal nombor','Numbers'),qi=>{const n=ord[qi%11];const opts=shuf([n,...shuf([...Array(11).keys()].filter(x=>x!==n)).slice(0,2)]);
+ return {html:`<p class="q">${T('Tekan nombor','Tap the number')} <b>${nw(n)}</b></p><p class="sum">🔊</p>`,opts:opts.map(String),ans:opts.indexOf(n),speak:()=>say(CT('Tekan nombor '+nw(n),'Tap the number '+nw(n)))}},'m_nombor',10)};
+SCR.m_seterus=()=>mcq(T('Susunan nombor','Number order'),qi=>{const st=1+rnd(7);const ans=st+3;const opts=shuf([ans,...pickN(ans,[st,st+1,st+2],2)]);
+ return {html:`<p class="sum">${st}, ${st+1}, ${st+2}, ❓</p><p class="q">${T('Nombor apa seterusnya?','Which number comes next?')}</p>`,opts:opts.map(String),ans:opts.indexOf(ans),speak:()=>say(CT(nw(st)+', '+nw(st+1)+', '+nw(st+2)+'. Nombor apa seterusnya?',nw(st)+', '+nw(st+1)+', '+nw(st+2)+'. Which number comes next?'))}},'m_seterus',10);
+SCR.m_banyak=()=>mcq(T('Banyak atau sedikit','More or fewer'),qi=>{const e=MP[rnd(MP.length)];let a=1+rnd(9),b=1+rnd(9);while(b===a)b=1+rnd(9);const more=rnd(2)===0;const g=[a,b];
+ const qq=more?T('Kumpulan mana lebih banyak?','Which group has more?'):T('Kumpulan mana lebih sedikit?','Which group has fewer?');const want=more?Math.max(a,b):Math.min(a,b);
+ return {html:`<p class="q">${qq}</p>`,opts:g.map(n=>`<span class="mini">${nb(n,e)}</span>`),ans:g.indexOf(want),cls:'pic2',speak:()=>say(qq),after:()=>say(nw(want))}},'m_banyak',10);
+SCR.m_tambah=()=>mcq(T('Tambah','Add'),qi=>{const a=1+rnd(5),b=1+rnd(Math.min(5,10-a));const c=a+b;const e=MP[rnd(MP.length)];const opts=shuf([c,...pickN(c,[],2)]);
+ return {html:`<div class="eq"><span class="cnt">${nb(a,e)}</span><b>+</b><span class="cnt">${nb(b,e)}</span></div><p class="sum">${a} + ${b} = ❓</p>`,opts:opts.map(String),ans:opts.indexOf(c),
+  speak:()=>say(CT(nw(a)+' tambah '+nw(b)+', jadi berapa?',nw(a)+' plus '+nw(b)+' makes how many?')),after:()=>say(CT(nw(a)+' tambah '+nw(b)+' jadi '+nw(c),nw(a)+' plus '+nw(b)+' makes '+nw(c)))}},'m_tambah',10);
+SCR.m_tolak=()=>mcq(T('Tolak','Take away'),qi=>{const a=2+rnd(9),b=1+rnd(Math.min(5,a-1));const c=a-b;const e=MP[rnd(MP.length)];const opts=shuf([c,...shuf([...Array(11).keys()].filter(x=>x!==c&&x<=10)).slice(0,2)]);
+ return {html:`<div class="cnt">${nb(c,e)}${nb(b,e,'gone')}</div><p class="sum">${a} − ${b} = ❓</p>`,opts:opts.map(String),ans:opts.indexOf(c),
+  speak:()=>say(CT(nw(a)+' tolak '+nw(b)+', tinggal berapa?',nw(a)+' take away '+nw(b)+' leaves how many?')),after:()=>say(CT(nw(a)+' tolak '+nw(b)+' tinggal '+nw(c),nw(a)+' take away '+nw(b)+' leaves '+nw(c)))}},'m_tolak',10);
+SCR.m_bentuk=()=>{const ord=shuf([0,1,2,3,0,1,2,3,0,1]);return mcq(T('Bentuk','Shapes'),qi=>{const k=ord[qi];const opts=shuf([k,...shuf([0,1,2,3].filter(x=>x!==k)).slice(0,2)]);const nm=SHP[k][cl()==='en'?1:0];
+ return {html:`<p class="q">${T('Mana','Where is the')} <b>${nm}</b>?</p>`,opts:opts.map(j=>`<span class="shp">${SHP[j][2]}</span>`),ans:opts.indexOf(k),cls:'pic2',speak:()=>say(CT('Mana '+nm+'?','Where is the '+nm+'?'))}},'m_bentuk',10)};
 const KIRA_P=['🍎','🍌','🐟','⭐','🎈','🚗','🐤','🍊','⚽','🌸'];
 SCR.kira=()=>{const ns=shuf([1,2,3,4,5,6,7,8,9,10,1,2,3,4,5,6,7,8,9,10]);
  return mcq(T('Kira','Count'),qi=>{const n=ns[qi];const e=KIRA_P[qi%KIRA_P.length];const others=shuf([1,2,3,4,5,6,7,8,9,10].filter(x=>x!==n)).slice(0,2);const opts=shuf([n,...others]);
@@ -838,17 +918,20 @@ function demo(cv,ch){const st=STROKES[ch];if(!st||!cv)return;const id=++DEMO;con
   const B=badges(st);let acc2=0;const starts=per.map((p,k)=>{const v=acc2;acc2+=p+gap;return v});st.forEach((s,j)=>{if(t<starts[j])return;const a=P(B[j]);g.fillStyle=SCOL[j%4];g.beginPath();g.arc(a[0],a[1],sz*0.065,0,7);g.fill();g.fillStyle='#fff';g.font=`700 ${sz*0.085}px Andika,Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(j+1,a[0],a[1]+1)});
   requestAnimationFrame(frame)};
  requestAnimationFrame(frame)}
-SCR.tulis=({i=0})=>{const N=HURUF.length;i=((i%N)+N)%N;const ch=HURUF[i][0];
- wcol=CRAY[i%CRAY.length];
- after=()=>{initCanvas(ch,'up',i);demo(document.getElementById('demo'),ch);say(lname(i));
+const WSET={up:()=>HURUF.map(h=>h[0]),low:()=>HURUF.map(h=>h[0].toLowerCase()),num:()=>'0123456789'.split('')};
+function wName(){if(!W)return '';if(W.set==='num')return nw(+W.ch);if(W.set==='name')return W.ch;return lname(HURUF.findIndex(h=>h[0]===W.ch.toUpperCase()))}
+SCR.tulis=({i=0,set='up'})=>{if(!WSET[set])set='up';const CH=WSET[set]();const N=CH.length;i=((i%N)+N)%N;const ch=CH[i];
+ wcol=CRAY[i%CRAY.length];const hasDemo=!!STROKES[ch];
+ after=()=>{initCanvas(ch,set,i);if(hasDemo)demo(document.getElementById('demo'),ch);say(wName());
   let x0=null,y0=null;const inCw=e=>e.target.closest&&e.target.closest('#cw,button,.demo');
   SW.down=e=>{if(cur.name!=='tulis'||inCw(e)){x0=null;return}x0=e.clientX;y0=e.clientY};
-  SW.up=e=>{if(x0===null||cur.name!=='tulis')return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go('tulis',{i:i+(dx<0?1:-1)},true)}};
- return `${top(T('Tulis Huruf','Write Letters'))}
- <div class="wtop"><canvas id="demo" class="demo" data-a="demo" aria-label="${T('Cara menulis','How to write')}"></canvas><div class="msg" id="wm">${T('Lihat petak, kemudian tulis','Watch, then write')} ☝️</div></div>
+  SW.up=e=>{if(x0===null||cur.name!=='tulis')return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go('tulis',{set,i:i+(dx<0?1:-1)},true)}};
+ return `${top(T('Menulis','Writing'))}
+ <div class="wsets">${[['up','ABC'],['low','abc'],['num','123']].map(([k,l])=>`<button class="wst${k===set?' on':''}" data-a="wset" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="wtop"><canvas id="demo" class="demo"${hasDemo?'':' style="display:none"'} data-a="demo" aria-label="${T('Cara menulis','How to write')}"></canvas><div class="msg" id="wm">${hasDemo?T('Lihat petak, kemudian tulis','Watch, then write'):T('Ikut garisan dengan jari','Trace it with your finger')} ☝️</div></div>
  <div class="cw" id="cw"><canvas id="cg"></canvas><canvas id="ci"></canvas></div>
  <div class="row" id="wrow"><button class="btn r" data-a="wclear">🧽 ${T('Padam','Clear')}</button><button class="btn g" data-a="wcheck">✅ ${T('Siap','Done')}</button></div>
- <p class="hint2">👆 ${T('Leret untuk huruf lain','Swipe for another letter')}</p>`};
+ <p class="hint2">👆 ${set==='num'?T('Leret untuk nombor lain','Swipe for another number'):T('Leret untuk huruf lain','Swipe for another letter')}</p>`};
 
 let W=null;const SW={down:null,up:null};app.addEventListener('pointerdown',e=>SW.down&&SW.down(e));app.addEventListener('pointerup',e=>SW.up&&SW.up(e));
 function initCanvas(ch,set,idx){const cw=document.getElementById('cw');
@@ -865,7 +948,7 @@ function initCanvas(ch,set,idx){const cw=document.getElementById('cw');
  let sx=null,sy=null;
  ci.onpointerdown=e=>{e.preventDefault();if(W.done){sx=e.clientX;sy=e.clientY;return}drawing=true;try{ci.setPointerCapture(e.pointerId)}catch(_){}last=pt(e);dot(last)};
  ci.onpointermove=e=>{if(!drawing)return;const p=pt(e);[ctx,rctx].forEach(c=>{c.strokeStyle=wcol;c.lineWidth=W.pen*dpr;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(last[0],last[1]);c.lineTo(p[0],p[1]);c.stroke()});clip();last=p;W.ink=true};
- ci.onpointerup=e=>{drawing=false;if(W.done&&sx!==null&&e){const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go('tulis',{i:W.idx+(dx<0?1:-1)},true)}};ci.onpointercancel=()=>{drawing=false};
+ ci.onpointerup=e=>{drawing=false;if(W.done&&sx!==null&&e){const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go('tulis',{set:W.set,i:W.idx+(dx<0?1:-1)},true)}};ci.onpointercancel=()=>{drawing=false};
  function dot(p){[ctx,rctx].forEach(c=>{c.fillStyle=wcol;c.beginPath();c.arc(p[0],p[1],W.pen*dpr/2,0,7);c.fill()});clip();W.ink=true}
 }
 function layout(){const{Wd,Hd,ch}=W;const base=Hd*0.72,capTop=Hd*0.2;const c=document.createElement('canvas').getContext('2d');c.font='700 100px Andika,Arial,sans-serif';
@@ -883,7 +966,7 @@ function checkWriting(){if(!W)return;const m=document.getElementById('wm');if(!W
  const A=a.getImageData(0,0,w,h).data,B=b.getImageData(0,0,w,h).data,C=c.getImageData(0,0,w,h).data;let ma=0,cov=0,ink=0,inside=0;
  for(let p=3;p<A.length;p+=4){const g=A[p]>100,d=B[p]>40,n=C[p]>60;if(g){ma++;if(n)cov++}if(n){ink++;if(d)inside++}}
  const cr=ma?cov/ma:0,ir=ink?inside/ink:0;let st=0;if(ir>=0.7){st=cr>=0.75?3:cr>=0.55?2:cr>=0.35?1:0}
- if(st>0){const key=W.set+':'+W.ch;S.wrote[key]=Math.max(S.wrote[key]||0,st);save();m.innerHTML=`${'⭐'.repeat(st)} ${st===3?T('Hebat!','Awesome!'):st===2?T('Bagus!','Good job!'):T('Boleh lagi!','Nice try!')}`;yes();confetti(st*6);addStars(st);W.done=true;say(cl()==='en'?'Well done! This is the letter '+lname(W.idx)+'.':'Pandainya! Ini huruf '+lname(W.idx)+'.');m.innerHTML=`${'⭐'.repeat(st)} ${T('Pandainya!','Well done!')} <span class="nx">👉 ${T('Leret untuk huruf seterusnya','Swipe for the next letter')}</span>`}
+ if(st>0){const key=W.set+':'+W.ch;S.wrote[key]=Math.max(S.wrote[key]||0,st);save();m.innerHTML=`${'⭐'.repeat(st)} ${st===3?T('Hebat!','Awesome!'):st===2?T('Bagus!','Good job!'):T('Boleh lagi!','Nice try!')}`;yes();confetti(st*6);addStars(st);W.done=true;const isN=W.set==='num';say(cl()==='en'?'Well done! This is the '+(isN?'number ':'letter ')+wName()+'.':'Pandainya! Ini '+(isN?'nombor ':'huruf ')+wName()+'.');m.innerHTML=`${'⭐'.repeat(st)} ${T('Pandainya!','Well done!')} <span class="nx">👉 ${isN?T('Leret untuk nombor seterusnya','Swipe for the next number'):T('Leret untuk huruf seterusnya','Swipe for the next letter')}</span>`}
  else{no();m.textContent=ir<0.7?T('Cuba ikut garisan huruf 🙂','Try to stay on the letter 🙂'):T('Teruskan, lengkapkan huruf ✏️','Keep going, finish the letter ✏️')}}
 
 SCR.stiker=()=>{const have=Math.min(Math.floor(S.stars/STEP),STK.length);const nxt=STEP-(S.stars%STEP);
@@ -926,7 +1009,7 @@ const H={
  col:b=>{wcol=b.dataset.v;document.querySelectorAll('[data-a=col]').forEach(x=>x.classList.toggle('on',x===b))},
  wclear:()=>{if(!W)return;W.done=false;W.raw.getContext('2d').clearRect(0,0,W.raw.width,W.raw.height);W.ci.getContext('2d').clearRect(0,0,W.ci.width,W.ci.height);W.ink=false;document.getElementById('wm').textContent=T('Ikut garisan dengan jari ☝️','Trace the letter with your finger ☝️')},
  wcheck:checkWriting,
- demo:()=>{if(!W)return;demo(document.getElementById('demo'),W.ch);say(lname(W.idx))},
+ demo:()=>{if(!W)return;demo(document.getElementById('demo'),W.ch);say(wName())},
  wnext:()=>{if(!W)return;const n=(W.idx+1)%26;const pv=stack[stack.length-1];if(pv&&pv.name==='letter'){stack.pop();go('letter',{i:n},true)}else go('tulis',{set:W.set,i:n},true)},
  wsay:()=>{if(!W)return;if(W.set==='name'){say(W.ch);return}const i=HURUF.findIndex(h=>h[0]===W.ch.toUpperCase());if(i>=0)say(lname(i))}
 };
