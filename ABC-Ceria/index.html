@@ -405,6 +405,11 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .pill b,.pill .word{color:var(--fg)}.pill .lc.hl{background:var(--yellow);border-radius:8px;color:var(--ink)}
 .sndb{background:#fff;border-radius:999px;padding:8px 22px;font-size:clamp(20px,min(6vw,4dvh),32px);font-weight:700;color:#6B4A3A;box-shadow:0 4px 0 var(--line)}
 .sndb b{color:var(--fg)}
+.fit .tiles.hm{flex:1 1 auto;min-height:0;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:clamp(8px,2.2vw,18px);padding-bottom:8px}
+.tiles.hm .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;min-height:0}
+.tiles.hm .tile .em{font-size:clamp(34px,min(11vw,7dvh),76px);width:clamp(58px,min(19vw,12dvh),128px);height:clamp(58px,min(19vw,12dvh),128px);margin:0 auto 8px}
+.tiles.hm .tile b{font-size:clamp(16px,min(4.8vw,3dvh),32px);line-height:1.15}
+.fit .hi2{flex:none}
 #app .lcard .lrow{flex-direction:row;flex-wrap:nowrap}
 #app .lcard .pill{display:block}
 #app .lcard .pill .word{display:inline;font-size:inherit}
@@ -550,7 +555,7 @@ function goBack(){closeOv();if(hd>0){try{history.back();return}catch(e){}}back()
 function top(title){return `<div class="top"><button class="ib" data-a="back" aria-label="${T('Kembali','Back')}">⬅️</button><h1>${title}</h1><div class="stars">⭐ ${S.stars}</div></div>`}
 const SCR={};
 let after=null;
-const FIT=new Set(['m_wang','m_masa','m_beza','m_pola','m_saiz','m_nombor','m_seterus','m_banyak','m_tambah','m_tolak','m_bentuk','main','baca','eja','dengar','kecil','hilang','kira','warna','jodoh','huruf','tulis','splash','letter','kad','teka','cari','awal','kuizbaca','kata','ayat','gabung']);
+const FIT=new Set(['home','m_wang','m_masa','m_beza','m_pola','m_saiz','m_nombor','m_seterus','m_banyak','m_tambah','m_tolak','m_bentuk','main','baca','eja','dengar','kecil','hilang','kira','warna','jodoh','huruf','tulis','splash','letter','kad','teka','cari','awal','kuizbaca','kata','ayat','gabung']);
 let TM=null;function render(){after=null;closeOv();if(TM){clearInterval(TM);TM=null}app.className=(FIT.has(cur.name)?'fit':'')+(cur.name==='tulis'?' tl':'');SW.down=SW.up=null;app.innerHTML=SCR[cur.name](cur.arg||{});document.documentElement.lang=S.lang==='en'?'en':'ms';if(after)after()}
 
 /* ---------- Screens ---------- */
@@ -570,7 +575,7 @@ function deskMode(){try{return matchMedia('(pointer:coarse)').matches&&screen.wi
 SCR.home=()=>{CL=null;const n=S.name?esc(S.name):T('kawan','friend');
 return `<div class="top"><h1>${avImg(S.av)} ${n}</h1><button class="stars" data-a="go" data-v="stiker">⭐ ${S.stars}</button><button class="ib" data-a="go" data-v="stiker" aria-label="${T('Stiker','Stickers')}">🎁</button><button class="ib" data-a="go" data-v="set" aria-label="${T('Tetapan','Settings')}">⚙️</button></div>
 <p class="hi2">${T('Hari ini nak belajar apa?','What shall we learn today?')} 👇</p>
-<div class="tiles">
+<div class="tiles hm">
 <button class="tile c0" data-a="go" data-v="huruf"><span class="em">🔤</span><b>${T('Kenal Huruf','Letters')}</b></button>
 <button class="tile c4" data-a="go" data-v="suku"><span class="em">🧩</span><b>${T('Suku Kata','Spelling')}</b></button>
 <button class="tile c7" data-a="go" data-v="kadlist"><span class="em">🃏</span><b>${T('Kad Bergambar','Picture Cards')}</b></button>
