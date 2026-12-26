@@ -393,6 +393,21 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .gone::after{content:'✖';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#E53935;font-size:.9em;font-weight:700}
 .sum{font-size:clamp(30px,8vw,48px);font-weight:700;margin:4px 0}
 .shp svg{width:1.1em;height:1.1em}
+.lcard{position:relative;background:var(--bg);border:3px dashed var(--fg);border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2dvh,18px);overflow:hidden}
+.lcard .dec{position:absolute;font-style:normal;font-size:clamp(18px,5vw,28px);opacity:.75;pointer-events:none}
+.lcard .d1{top:5%;right:8%}.lcard .d2{top:8%;left:7%}.lcard .d3{bottom:6%;left:9%}.lcard .d4{bottom:8%;right:7%}
+.lrow{display:flex;align-items:center;justify-content:center;gap:clamp(6px,3vw,24px);width:100%}
+.puffy{font-weight:700;line-height:1;color:var(--fg);font-size:clamp(84px,min(32vw,26dvh),220px);text-shadow:3px 3px 0 #fff,-3px -3px 0 #fff,3px -3px 0 #fff,-3px 3px 0 #fff,0 4px 0 #fff,0 9px 0 var(--dk),0 14px 16px rgba(0,0,0,.18)}
+.puffy span{font-size:.62em;margin-left:.04em}
+.lpic{background:#fff;border-radius:50%;width:clamp(100px,min(36vw,27dvh),230px);aspect-ratio:1;display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.06)}
+.lpic .pic{font-size:clamp(60px,min(22vw,15dvh),130px);line-height:1}.lpic .pic svg{width:1em;height:1em}
+.pill{background:#fff;border:3px dashed var(--fg);border-radius:999px;padding:6px 22px;font-size:clamp(26px,min(8vw,5.5dvh),46px);font-weight:700;color:#6B4A3A;text-align:center;line-height:1.25}
+.pill b,.pill .word{color:var(--fg)}.pill .lc.hl{background:var(--yellow);border-radius:8px;color:var(--ink)}
+.sndb{background:#fff;border-radius:999px;padding:8px 22px;font-size:clamp(20px,min(6vw,4dvh),32px);font-weight:700;color:#6B4A3A;box-shadow:0 4px 0 var(--line)}
+.sndb b{color:var(--fg)}
+#app .lcard .lrow{flex-direction:row;flex-wrap:nowrap}
+#app .lcard .pill{display:block}
+#app .lcard .pill .word{display:inline;font-size:inherit}
 .opt.pic2 .mny svg{width:1.6em;height:1.6em}
 #app .card .opts .opt.tm{font-size:clamp(28px,8.5vw,50px)}
 #app .card .opts .opt.tw{font-size:clamp(18px,5vw,32px);line-height:1.15}
@@ -578,6 +593,8 @@ function slider(sl,n,start,onIdx){let idx=start,t;
  sl.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>setIdx(at()),140)});
  if(KK)removeEventListener('keydown',KK);const me=cur;KK=e=>{if(cur!==me)return;if(e.key==='ArrowRight')goTo(idx+1);if(e.key==='ArrowLeft')goTo(idx-1)};addEventListener('keydown',KK);
  return {goTo,get idx(){return idx}}}
+const LPAL=[['#FFE3EC','#F0588A','#C23A6A'],['#FFE9D6','#F57C2B','#C25A12'],['#FFF5C7','#E9A800','#B07F00'],['#DFF7EA','#22A869','#147A4A'],['#DDF1FF','#2B8FD6','#1B67A3'],['#EFE5FF','#8E5BD8','#6639A8'],['#D9F6F3','#139C8E','#0B7066'],['#FFE1DC','#E8553F','#B33A27']];
+const SNDBM=c=>'aeiou'.includes(c)?c:c==='x'?'eks':c==='q'?'ke':c+'e';
 const LCOL=['red','orange','green','sky','purple','pink'];
 SCR.letter=({i})=>{
  const seen=j=>{const h=HURUF[j][0];if(!S.seen[h]){S.seen[h]=1;save();addStars(1)}};
@@ -590,9 +607,12 @@ SCR.letter=({i})=>{
    if(n%2===0){say(cl()==='en'?[{t:lname(j)},{t:SND[HURUF[j][0].toLowerCase()]}]:lname(j));return}
    const w=hw(j)[0];const parts=[...w].map((c,k)=>({c,k})).filter(o=>/[a-z]/i.test(o.c)).map(o=>({t:lname(HURUF.findIndex(h=>h[0]===o.c.toUpperCase())),s:()=>{clr();ls[o.k].classList.add('hl')}}));
    parts.push({t:w,s:()=>ls.forEach(x=>x.classList.add('hl')),e:clr});say(parts)};
+  H.lsnd=()=>{const j=S_.idx,c=HURUF[j][0].toLowerCase();say(cl()==='en'?[{t:SND[c]},{t:SND[c]},...(c==='x'?[{t:'as in box'}]:[]),{t:hw(j)[0]}]:[{t:SNDBM(c)},{t:SNDBM(c)},{t:hw(j)[0]}])};
   sl.addEventListener('scroll',()=>{for(const k in taps)delete taps[k]})};
- return `${top(cl()==='en'?'ABC':T('Kenal Huruf','Letters'))}<div class="slides" id="sl">${HURUF.map((h,j)=>{const [w,p]=hw(j);return `<div class="slide"><div class="card flash"><div class="tap" data-a="sayl"><div class="fl"><span class="big" style="color:var(--${LCOL[j%6]})">${h[0]}</span><span class="small">${h[0].toLowerCase()}</span></div>
-<span class="pic">${pic(p)}</span><div class="word sp">${[...w].map((c,k)=>`<span class="lc${k===0?' f':''}">${esc(c)}</span>`).join('')}</div>${cl()==='en'?`<div class="snd">${sndShow(h[0].toLowerCase())}${h[0]==='X'?' · box':''}</div>`:''}</div></div></div>`}).join('')}</div>
+ return `${top(cl()==='en'?'ABC':T('Kenal Huruf','Letters'))}<div class="slides" id="sl">${HURUF.map((h,j)=>{const [w,p]=hw(j);return `<div class="slide"><div class="card lcard" style="--bg:${LPAL[j%8][0]};--fg:${LPAL[j%8][1]};--dk:${LPAL[j%8][2]}"><i class="dec d1">💗</i><i class="dec d2">⭐</i><i class="dec d3">✨</i><i class="dec d4">💜</i>
+<div class="lrow tap" data-a="sayl"><div class="puffy">${h[0]}<span>${h[0].toLowerCase()}</span></div><div class="lpic"><span class="pic">${pic(p)}</span></div></div>
+<div class="pill tap" data-a="sayl"><b>${h[0]}</b> ${cl()==='en'?'is for':'untuk'} <span class="word">${[...w].map((c,k)=>`<span class="lc${k===0?' f':''}">${esc(c)}</span>`).join('')}</span></div>
+<button class="sndb" data-a="lsnd">🔊 ${cl()==='en'?'Sound':'Bunyi'}: <b>${cl()==='en'?sndShow(h[0].toLowerCase()):'/'+h[0].toLowerCase()+'/'}</b></button></div></div>`}).join('')}</div>
 <p class="hint2">👆 ${T('Tekan gambar untuk dengar, leret untuk huruf lain','Tap to listen, swipe for more')}</p>`};
 
 SCR.suku=()=>{if(cl()==='en')return `${top(T('Mengeja (English)','Spelling'))}<p class="q">${T('Bina perkataan Inggeris dengan huruf.','Build short words with letters.')}</p><div class="list">${EN.map((l,k)=>`<button class="li ${COLS[k%8]}" data-a="go" data-v="gabung" data-x='{"k":${k}}'><span class="em">${l.w[0][1]}</span><div><b>${T('Perkataan dengan','Words with')} "${l.t}"</b><span>${l.w.map(x=>x[0]).join(', ')}</span></div></button>`).join('')}</div>`;
