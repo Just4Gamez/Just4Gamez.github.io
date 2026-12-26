@@ -391,6 +391,7 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .gone::after{content:'✖';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#E53935;font-size:.9em;font-weight:700}
 .sum{font-size:clamp(30px,8vw,48px);font-weight:700;margin:4px 0}
 .shp svg{width:1.1em;height:1.1em}
+.mny svg{width:1.6em;height:1.6em}
 .opt.tm{font-size:clamp(24px,7vw,40px)}
 .clk{width:min(52vw,210px);height:auto;display:block;margin:4px auto}
 </style>
@@ -851,9 +852,9 @@ const WANG=[['5','sen','lima sen','five sen'],['10','sen','sepuluh sen','ten sen
  ['RM1','#1E88E5','satu ringgit','one ringgit'],['RM5','#2E7D32','lima ringgit','five ringgit'],['RM10','#D32F2F','sepuluh ringgit','ten ringgit']];
 const wLabel=w=>w[1]==='sen'?w[0]+' sen':w[0];
 const wSvg=w=>w[1]==='sen'?`<svg viewBox="0 0 100 100" data-w="${wLabel(w)}"><circle cx="50" cy="50" r="44" fill="#F2D675" stroke="#B8902E" stroke-width="5"/><text x="50" y="54" font-size="34" font-weight="700" text-anchor="middle" fill="#5D4100">${w[0]}</text><text x="50" y="76" font-size="17" font-weight="700" text-anchor="middle" fill="#5D4100">sen</text></svg>`
- :`<svg viewBox="0 0 100 100" data-w="${w[0]}"><rect x="2" y="24" width="96" height="52" rx="6" fill="${w[1]}"/><rect x="8" y="30" width="84" height="40" rx="4" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><text x="50" y="59" font-size="24" font-weight="700" text-anchor="middle" fill="#fff">${w[0]}</text></svg>`;
+ :`<svg viewBox="0 0 100 100" data-w="${w[0]}"><rect x="2" y="20" width="96" height="60" rx="6" fill="${w[1]}"/><rect x="8" y="26" width="84" height="48" rx="4" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><text x="50" y="61" font-size="30" font-weight="700" text-anchor="middle" fill="#fff">${w[0]}</text></svg>`;
 SCR.m_wang=()=>{const ord=shuf([0,1,2,3,4,5,6,...shuf([0,1,2,3,4,5,6]).slice(0,3)]);return mcq(T('Wang','Money'),qi=>{const k=ord[qi];const opts=shuf([k,...shuf([0,1,2,3,4,5,6].filter(x=>x!==k)).slice(0,2)]);const w=WANG[k];const sp=cl()==='en'?w[3]:w[2];
- return {html:`<p class="q">${T('Mana','Where is')} <b>${wLabel(w)}</b>?</p>`,opts:opts.map(j=>wSvg(WANG[j])),ans:opts.indexOf(k),cls:'pic2',speak:()=>say(CT('Mana '+sp+'?','Where is '+sp+'?'))}},'m_wang',10)};
+ return {html:`<p class="q">${T('Mana','Where is')} <b>${wLabel(w)}</b>?</p>`,opts:opts.map(j=>`<span class="mny">${wSvg(WANG[j])}</span>`),ans:opts.indexOf(k),cls:'pic2',speak:()=>say(CT('Mana '+sp+'?','Where is '+sp+'?'))}},'m_wang',10)};
 /* Masa: waktu, jam penuh, hari */
 const WAKTU=[['pagi','morning','🌅'],['tengah hari','midday','☀️'],['malam','night','🌙']];
 const HARI=[['Isnin','Monday'],['Selasa','Tuesday'],['Rabu','Wednesday'],['Khamis','Thursday'],['Jumaat','Friday'],['Sabtu','Saturday'],['Ahad','Sunday']];
