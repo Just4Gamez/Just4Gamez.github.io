@@ -1183,12 +1183,17 @@ addEventListener('load',()=>setTimeout(async()=>{window.__fast=1;stack=[];cur=nu
 </script>
 <script>
 if(location.search.includes('zz'))setTimeout(()=>{Object.defineProperty(window,'innerWidth',{value:980});Object.defineProperty(window,'innerHeight',{value:2170});dispatchEvent(new Event('resize'))},1500);
-if(1)setTimeout(()=>{const ci=document.getElementById('ci');const out=document.createElement('div');out.style.cssText='position:fixed;left:0;top:0;background:#000;color:#0f0;font-size:14px;z-index:99999;padding:4px';document.body.appendChild(out);
+if(location.hash.includes('tulis'))setTimeout(()=>{const ci=document.getElementById('ci');const out=document.createElement('div');out.style.cssText='position:fixed;left:0;top:0;background:#000;color:#0f0;font-size:14px;z-index:99999;padding:4px';document.body.appendChild(out);
  if(!ci){out.textContent='no canvas';return}const r=ci.getBoundingClientRect();const P=(fx,fy)=>({clientX:r.left+fx*r.width,clientY:r.top+fy*r.height,pointerId:1,bubbles:true,isPrimary:true,pointerType:'touch'});
  ci.dispatchEvent(new PointerEvent('pointerdown',P(.5,.25)));for(let i=1;i<=20;i++){const t=i/20;ci.dispatchEvent(new PointerEvent('pointermove',P(.5-.3*t,.25+.5*t)))}ci.dispatchEvent(new PointerEvent('pointerup',P(.2,.75)));
  const c=ci.getContext('2d');const a=(fx,fy)=>c.getImageData(Math.round(fx*ci.width),Math.round(fy*ci.height),1,1).data[3];
  let ink=0;const d=c.getImageData(0,0,ci.width,ci.height).data;for(let i=3;i<d.length;i+=4)if(d[i])ink++;
  out.textContent='ZM-ish r.w='+r.width.toFixed(0)+' cw='+ci.width+' mid alpha='+a(.35,.5)+' inkpx='+ink;},3500);
+</script>
+<script>
+if(location.search.includes('jj'))setTimeout(()=>{const area=document.querySelector('.match');const A=area.querySelector('.mA .mi');const B=[...area.querySelectorAll('.mB .mi')].find(x=>x.dataset.k===A.dataset.k);
+ const ev=(el,t)=>{const r=el.getBoundingClientRect();el.dispatchEvent(new PointerEvent(t,{clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerId:1,bubbles:true}))};
+ ev(A,'pointerdown');ev(A,'pointerup');ev(B,'pointerdown');ev(B,'pointerup');},3500);
 </script>
 </body>
 </html>
