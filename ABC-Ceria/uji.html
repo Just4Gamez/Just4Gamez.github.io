@@ -410,6 +410,7 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .tiles.hm .tile .em{font-size:clamp(34px,min(11vw,7dvh),76px);width:clamp(58px,min(19vw,12dvh),128px);height:clamp(58px,min(19vw,12dvh),128px);margin:0 auto 8px}
 .tiles.hm .tile b{font-size:clamp(16px,min(4.8vw,3dvh),32px);line-height:1.15}
 .fit .hi2{flex:none}
+.flash .flt{display:flex;align-items:flex-end;justify-content:center;gap:12px}
 #app .tiles.hm .tile .em.ei{background:#fff;border-radius:24%;overflow:hidden;padding:0;width:clamp(74px,min(27vw,17dvh),180px);height:clamp(74px,min(27vw,17dvh),180px)}
 .tile .em.ei img{width:100%;height:100%;display:block;object-fit:cover}
 #app .lcard .lrow{flex-direction:row;flex-wrap:nowrap}
@@ -615,7 +616,7 @@ SCR.letter=({i})=>{
    const w=hw(j)[0];const parts=[...w].map((c,k)=>({c,k})).filter(o=>/[a-z]/i.test(o.c)).map(o=>({t:lname(HURUF.findIndex(h=>h[0]===o.c.toUpperCase())),s:()=>{clr();ls[o.k].classList.add('hl')}}));
    parts.push({t:w,s:()=>ls.forEach(x=>x.classList.add('hl')),e:clr});say(parts)};
   sl.addEventListener('scroll',()=>{for(const k in taps)delete taps[k]})};
- return `${top(cl()==='en'?'ABC':T('Kenal Huruf','Letters'))}<div class="slides" id="sl">${HURUF.map((h,j)=>{const [w,p]=hw(j);return `<div class="slide"><div class="card flash"><div class="tap" data-a="sayl"><div class="fl"><span class="big" style="color:var(--${LCOL[j%6]})">${h[0]}</span><span class="small">${h[0].toLowerCase()}</span></div>
+ return `${top(cl()==='en'?'ABC':T('Kenal Huruf','Letters'))}<div class="slides" id="sl">${HURUF.map((h,j)=>{const [w,p]=hw(j);return `<div class="slide"><div class="card flash"><div class="tap" data-a="sayl"><div class="flt"><span class="big" style="color:var(--${LCOL[j%6]})">${h[0]}</span><span class="small">${h[0].toLowerCase()}</span></div>
 <span class="pic">${pic(p)}</span><div class="word sp">${[...w].map((c,k)=>`<span class="lc${k===0?' f':''}">${esc(c)}</span>`).join('')}</div>${cl()==='en'?`<div class="snd">${sndShow(h[0].toLowerCase())}${h[0]==='X'?' · box':''}</div>`:''}</div></div></div>`}).join('')}</div>
 <p class="hint2">👆 ${T('Tekan gambar untuk dengar, leret untuk huruf lain','Tap to listen, swipe for more')}</p>`};
 
