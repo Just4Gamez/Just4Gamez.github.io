@@ -452,6 +452,13 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 #mq .opt.pic2{font-size:clamp(56px,min(calc(21*var(--vw)),calc(12*var(--vh))),128px)}
 #mq .opt.pic2 .mny svg{width:1.2em;height:1.2em}
 #app #mq .opts .opt.tm,#app #mq .opts .opt.tw{min-height:clamp(90px,calc(16*var(--vh)),170px)}
+#mq .opts .opt{border:3px solid #F1E3C4}
+#mq .opts .opt:nth-child(3n+1){background:#E8F5FF;border-color:#BFE0FA}
+#mq .opts .opt:nth-child(3n+2){background:#FFF0E5;border-color:#FAD3B8}
+#mq .opts .opt:nth-child(3n){background:#EAF9E6;border-color:#C5EBBB}
+#mq .opts .opt.ok{background:var(--green);border-color:#1d8f5b;color:#fff}
+#mq .opts .opt.no{background:#FFE0E0;border-color:#F5B5B5}
+#mq:has(.tap>.q:only-child) .opts .opt{min-height:clamp(120px,calc(30*var(--vh)),300px)}
 #mq .tap>.q:only-child{font-size:clamp(30px,min(calc(9*var(--vw)),calc(5.4*var(--vh))),50px);line-height:1.25}
 .fit .flash .big{font-size:clamp(90px,min(calc(62*var(--vw)),calc(34*var(--vh))),330px)}
 .fit .flash .small{font-size:clamp(44px,min(calc(20*var(--vw)),calc(11*var(--vh))),110px)}
