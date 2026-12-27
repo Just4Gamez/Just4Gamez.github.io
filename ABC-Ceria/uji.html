@@ -1121,7 +1121,7 @@ cur={name:'splash'};render();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{})}
 }
 </script>
-<script><script>
+<script>
 (function(){const h=new URLSearchParams(location.hash.slice(1));if(!h.size)return;
 localStorage.setItem('abcCeria1',JSON.stringify({name:'Uji',av:'🐱',lang:h.get('lang')||'bm',voice:'girl',slow:false,stars:0,seen:{},wrote:{},rd:h.get('rd')?JSON.parse(h.get('rd')):{}}));
 const E=[];onerror=(m,s,l)=>{E.push('ERR '+m+' @'+l)};
@@ -1160,5 +1160,5 @@ addEventListener('load',()=>setTimeout(async()=>{window.__fast=1;stack=[];cur=nu
  log('ERRORS: '+(E.join(' ; ')||'none'));log('FAILS: '+fails);document.body.appendChild(out)},900));
 })();
 </script>
-</script></body>
+</body>
 </html>
