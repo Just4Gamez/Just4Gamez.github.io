@@ -459,6 +459,15 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 #mq .opts .opt.ok{background:var(--green);border-color:#1d8f5b;color:#fff}
 #mq .opts .opt.no{background:#FFE0E0;border-color:#F5B5B5}
 #mq:has(.tap>.q:only-child) .opts .opt{min-height:clamp(120px,calc(30*var(--vh)),300px)}
+#gb{justify-content:center;gap:clamp(14px,calc(4*var(--vh)),44px)}
+#gb .prog{align-self:stretch;width:100%;margin-bottom:auto}
+#gb .pic{font-size:clamp(90px,min(calc(40*var(--vw)),calc(22*var(--vh))),220px)}
+#gb .slots{flex-wrap:nowrap;gap:8px;margin:0;width:100%}
+#gb .slot{flex:0 1 clamp(70px,calc(24*var(--vw)),150px);min-width:0;height:clamp(76px,calc(11*var(--vh)),124px);font-size:clamp(34px,min(calc(11*var(--vw)),calc(6.5*var(--vh))),64px);padding:0 4px}
+#gb .opts{margin:0 0 auto;gap:14px}
+#gb .opt{min-width:clamp(96px,calc(26*var(--vw)),150px);min-height:clamp(80px,calc(11*var(--vh)),124px);font-size:clamp(36px,min(calc(11*var(--vw)),calc(6.5*var(--vh))),64px);border-radius:24px}
+.jodoh .mi{font-size:clamp(24px,min(calc(7*var(--vw)),calc(4.4*var(--vh))),42px);min-height:clamp(84px,calc(17*var(--vh)),170px)}
+.jodoh .match{gap:16%}
 #mq .tap>.q:only-child{font-size:clamp(30px,min(calc(9*var(--vw)),calc(5.4*var(--vh))),50px);line-height:1.25}
 .fit .flash .big{font-size:clamp(90px,min(calc(62*var(--vw)),calc(34*var(--vh))),330px)}
 .fit .flash .small{font-size:clamp(44px,min(calc(20*var(--vw)),calc(11*var(--vh))),110px)}
@@ -709,7 +718,7 @@ const rkey=w=>cl()+':'+w;
 const lvDone=l=>!l.ayat&&l.w.every(x=>(S.rd||{})[rkey(x.w)]);
 SCR.baca=()=>{const L=rdLevels();const open=i=>i===0||(L[i-1].ayat?open(i-1):lvDone(L[i-1]));const curI=L.findIndex((l,i)=>open(i)&&!lvDone(l));
  after=()=>{const P=document.getElementById('path');const draw=()=>{if(!P.isConnected)return;const svg=P.querySelector('svg');const R=P.getBoundingClientRect();
-   const pts=[...P.querySelectorAll('.ln')].map(n=>{const r=n.getBoundingClientRect();return [(r.left+r.width/2-R.left).toFixed(1),(r.top+r.height/2-R.top).toFixed(1)]});
+   const pts=[...P.querySelectorAll('.ln')].map(n=>{const r=n.getBoundingClientRect();return [((r.left+r.width/2-R.left)/ZM).toFixed(1),((r.top+r.height/2-R.top)/ZM).toFixed(1)]});
    svg.innerHTML=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#E9C46A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 16"/>`};
   draw();setTimeout(draw,300);onresize=draw;
   H.lvl=b=>{const i=+b.dataset.v;if(!open(i)){no();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say(T('Habiskan tahap '+i+' dahulu','Finish level '+i+' first'));return}
@@ -794,7 +803,7 @@ const JCOL=['#E53935','#1E88E5','#2EC27E','#8E24AA','#F57C00'];
 SCR.jodoh=()=>{const RS=jodohRounds();const q=t=>({pw:T('Padankan gambar dengan perkataan','Match the picture to the word'),lp:T('Padankan huruf dengan gambar','Match the letter to the picture'),lw:T('Padankan huruf dengan perkataan','Match the letter to the word'),ul:T('Padankan huruf besar dengan huruf kecil','Match big and small letters')}[t]);
  after=()=>{const sl=document.getElementById('sl');const S_=slider(sl,RS.length,0,j=>{say(q(RS[j].t));tone([700],0.06)});say(q(RS[0].t));
   sl.querySelectorAll('.match').forEach(area=>{const svg=area.querySelector('svg');let start=null,tmp=null,sel=null;const NS='http://www.w3.org/2000/svg';
-   const anchor=el=>{const r=el.getBoundingClientRect(),A=area.getBoundingClientRect();const left=el.closest('.mA');return[(left?r.right:r.left)-A.left,r.top+r.height/2-A.top]};
+   const anchor=el=>{const r=el.getBoundingClientRect(),A=area.getBoundingClientRect();const left=el.closest('.mA');return[((left?r.right:r.left)-A.left)/ZM,(r.top+r.height/2-A.top)/ZM]};
    const mk=(p,q2,c)=>{const g=document.createElementNS(NS,'g');g.innerHTML=`<line x1="${p[0]}" y1="${p[1]}" x2="${q2[0]}" y2="${q2[1]}" stroke="${c}" stroke-width="12" stroke-linecap="round"/><line x1="${p[0]}" y1="${p[1]}" x2="${q2[0]}" y2="${q2[1]}" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`;svg.appendChild(g);return g};
    const tryPair=(x,y)=>{if(!x||!y||x===y)return false;const xa=!!x.closest('.mA'),ya=!!y.closest('.mA');if(xa===ya)return false;const A=xa?x:y,B=xa?y:x;
     if(A.classList.contains('ok')||B.classList.contains('ok'))return false;
@@ -804,7 +813,7 @@ SCR.jodoh=()=>{const RS=jodohRounds();const q=t=>({pw:T('Padankan gambar dengan 
     const g=mk(anchor(A),anchor(B),'#9E9E9E');setTimeout(()=>g.classList.add('fade'),60);setTimeout(()=>g.remove(),750);no();return true};
    area.querySelectorAll('.mi').forEach(it=>{
     it.addEventListener('pointerdown',e=>{if(it.classList.contains('ok'))return;e.preventDefault();try{it.setPointerCapture(e.pointerId)}catch(_){}start={el:it,x:e.clientX,y:e.clientY,moved:false};const a=anchor(it);tmp=mk(a,a,'#FFB300')});
-    it.addEventListener('pointermove',e=>{if(!start||!tmp)return;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>10)start.moved=true;const A=area.getBoundingClientRect();tmp.querySelectorAll('line').forEach(l=>{l.setAttribute('x2',e.clientX-A.left);l.setAttribute('y2',e.clientY-A.top)})});
+    it.addEventListener('pointermove',e=>{if(!start||!tmp)return;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>10)start.moved=true;const A=area.getBoundingClientRect();tmp.querySelectorAll('line').forEach(l=>{l.setAttribute('x2',(e.clientX-A.left)/ZM);l.setAttribute('y2',(e.clientY-A.top)/ZM)})});
     const end=e=>{if(!start)return;const st=start;start=null;if(tmp){tmp.remove();tmp=null}
      if(!st.moved){if(sel&&sel!==it&&tryPair(sel,it)){sel.classList.remove('sel');sel=null;return}if(sel)sel.classList.remove('sel');sel=it;it.classList.add('sel');if(it.dataset.say&&!it.closest('.mA'))say(it.dataset.say);return}
      const el=document.elementFromPoint(e.clientX,e.clientY);const tg=el&&el.closest&&el.closest('.mi');if(tg&&tg.closest('.match')===area)tryPair(it,tg)};
@@ -826,8 +835,8 @@ SCR.cari=()=>{const Wd=shuf(susunWords());
   H.stap=tile=>{const sd=slideOf(tile),bx=nextBox(sd);if(!bx)return;if(bx.dataset.c===tile.dataset.c)place(tile,bx);else wrong(tile)};
   sl.querySelectorAll('.tile2').forEach(t=>{let g=null,ox=0,oy=0,sx=0,sy=0,moved=false;
    t.addEventListener('pointerdown',e=>{if(t.classList.contains('used'))return;e.preventDefault();try{t.setPointerCapture(e.pointerId)}catch(_){}const r=t.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=e.clientX-r.left;oy=e.clientY-r.top;moved=false;
-    g=t.cloneNode(true);g.classList.add('ghost');g.style.left=r.left+'px';g.style.top=r.top+'px';g.style.width=r.width+'px';g.style.height=r.height+'px';document.body.appendChild(g);t.style.opacity='.3'});
-   t.addEventListener('pointermove',e=>{if(!g)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)>8)moved=true;g.style.left=(e.clientX-ox)+'px';g.style.top=(e.clientY-oy)+'px'});
+    g=t.cloneNode(true);g.classList.add('ghost');g.style.left=r.left/ZM+'px';g.style.top=r.top/ZM+'px';g.style.width=r.width/ZM+'px';g.style.height=r.height/ZM+'px';document.body.appendChild(g);t.style.opacity='.3'});
+   t.addEventListener('pointermove',e=>{if(!g)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)>8)moved=true;g.style.left=(e.clientX-ox)/ZM+'px';g.style.top=(e.clientY-oy)/ZM+'px'});
    const end=e=>{if(!g)return;const gg=g;g=null;t.style.opacity='';
     if(!moved){gg.remove();H.stap(t);return}
     gg.style.display='none';const el=document.elementFromPoint(e.clientX,e.clientY);const bx=el&&el.closest&&el.closest('.box');gg.remove();
@@ -1051,7 +1060,7 @@ function initCanvas(ch,set,idx){const cw=document.getElementById('cw');
  (document.fonts&&document.fonts.load?document.fonts.load('700 100px Andika').catch(()=>{}):Promise.resolve()).then(draw);
  let drawing=false,last=null;const ctx=ci.getContext('2d'),rctx=raw.getContext('2d');
  const clip=()=>{ctx.save();ctx.globalCompositeOperation='destination-in';ctx.drawImage(mk,0,0);ctx.restore()};
- const pt=e=>{const r=ci.getBoundingClientRect();return[(e.clientX-r.left)*dpr,(e.clientY-r.top)*dpr]};
+ const pt=e=>{const r=ci.getBoundingClientRect();return[(e.clientX-r.left)/ZM*dpr,(e.clientY-r.top)/ZM*dpr]};
  let sx=null,sy=null;
  ci.onpointerdown=e=>{e.preventDefault();if(W.done){sx=e.clientX;sy=e.clientY;return}drawing=true;try{ci.setPointerCapture(e.pointerId)}catch(_){}last=pt(e);dot(last)};
  ci.onpointermove=e=>{if(!drawing)return;const p=pt(e);[ctx,rctx].forEach(c=>{c.strokeStyle=wcol;c.lineWidth=W.pen*dpr;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(last[0],last[1]);c.lineTo(p[0],p[1]);c.stroke()});clip();last=p;W.ink=true};
