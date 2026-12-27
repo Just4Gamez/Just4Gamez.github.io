@@ -1182,7 +1182,7 @@ addEventListener('load',()=>setTimeout(async()=>{window.__fast=1;stack=[];cur=nu
 })();
 </script>
 <script>
-if(location.hash.includes('tt=1'))setTimeout(()=>{const ci=document.getElementById('ci');const out=document.createElement('div');out.style.cssText='position:fixed;left:0;top:0;background:#000;color:#0f0;font-size:14px;z-index:99999;padding:4px';document.body.appendChild(out);
+if(1)setTimeout(()=>{const ci=document.getElementById('ci');const out=document.createElement('div');out.style.cssText='position:fixed;left:0;top:0;background:#000;color:#0f0;font-size:14px;z-index:99999;padding:4px';document.body.appendChild(out);
  if(!ci){out.textContent='no canvas';return}const r=ci.getBoundingClientRect();const P=(fx,fy)=>({clientX:r.left+fx*r.width,clientY:r.top+fy*r.height,pointerId:1,bubbles:true,isPrimary:true,pointerType:'touch'});
  ci.dispatchEvent(new PointerEvent('pointerdown',P(.5,.25)));for(let i=1;i<=20;i++){const t=i/20;ci.dispatchEvent(new PointerEvent('pointermove',P(.5-.3*t,.25+.5*t)))}ci.dispatchEvent(new PointerEvent('pointerup',P(.2,.75)));
  const c=ci.getContext('2d');const a=(fx,fy)=>c.getImageData(Math.round(fx*ci.width),Math.round(fy*ci.height),1,1).data[3];
