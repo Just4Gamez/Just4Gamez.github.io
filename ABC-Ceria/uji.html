@@ -445,6 +445,17 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 #mq .tap{flex:0 1 auto}
 #mq .opt{min-height:clamp(96px,calc(18*var(--vh)),190px);font-size:clamp(50px,min(calc(16*var(--vw)),calc(9*var(--vh))),96px)}
 #mq .opt.tw,#mq .opt.tm{min-height:clamp(80px,calc(12*var(--vh)),130px)}
+#mq .opt.pic2{font-size:clamp(52px,min(calc(17*var(--vw)),calc(9.5*var(--vh))),104px)}
+#mq .opt.pic2 .mny svg{width:1.45em;height:1.45em}
+#mq .tap>.q:only-child{font-size:clamp(30px,min(calc(9*var(--vw)),calc(5.4*var(--vh))),50px);line-height:1.25}
+.fit .flash .big{font-size:clamp(90px,min(calc(62*var(--vw)),calc(34*var(--vh))),330px)}
+.fit .flash .small{font-size:clamp(44px,min(calc(20*var(--vw)),calc(11*var(--vh))),110px)}
+.fit .flash .pic{font-size:clamp(70px,min(calc(36*var(--vw)),calc(20*var(--vh))),200px)}
+.fit .flash .word{font-size:clamp(34px,min(calc(14*var(--vw)),calc(8*var(--vh))),72px)}
+.ays .card{justify-content:center;gap:clamp(10px,calc(2.4*var(--vh)),30px)}
+.ays .pic{font-size:clamp(90px,min(calc(44*var(--vw)),calc(24*var(--vh))),240px)!important}
+.ays .sent{font-size:clamp(30px,min(calc(10.5*var(--vw)),calc(6.2*var(--vh))),60px)!important;line-height:1.35}
+.ays .wd.hf{font-size:clamp(40px,min(calc(14*var(--vw)),calc(8*var(--vh))),80px)}
 .tile.qt .em{font-size:clamp(40px,min(calc(13*var(--vw)),calc(7*var(--vh))),70px);width:clamp(64px,min(calc(22*var(--vw)),calc(12*var(--vh))),120px);height:clamp(64px,min(calc(22*var(--vw)),calc(12*var(--vh))),120px)}
 .tile.qt b{font-size:clamp(17px,min(calc(5*var(--vw)),calc(2.8*var(--vh))),28px)}
 #app.tl .cw{margin:auto}
@@ -738,7 +749,7 @@ SCR.ayat=({i=0,f=''})=>{const en=cl()==='en';const A=f==='h'?HFW.map(x=>[x[1],x[
   H.readall=()=>{const a=A[S_.idx],ws=a[0].split(' ');const bs=[...sl.children[S_.idx].querySelectorAll('.sent button')];
    const parts=ws.map((w,j)=>({t:w.replace(/[.,]/g,''),s:()=>{bs.forEach(b=>b.classList.remove('hi'));bs[j].classList.add('hi')}}));
    parts.push({t:a[0],s:()=>bs.forEach(b=>b.classList.add('hi')),e:()=>bs.forEach(b=>b.classList.remove('hi'))});say(parts)}};
- return `${top(f==='h'?'Common words':f==='f'?T('Baca frasa','Read phrases'):T('Baca ayat','Read sentences'))}<div class="slides" id="sl">${A.map(a=>`<div class="slide"><div class="card">${a[2]?`<button class="wd hf" data-a="sayt" data-v="${esc(a[2])}"><span>${esc(a[2])}</span></button>`:''}<span class="pic tap" data-a="readall">${a[1]}</span>
+ return `${top(f==='h'?'Common words':f==='f'?T('Baca frasa','Read phrases'):T('Baca ayat','Read sentences'))}<div class="slides ays" id="sl">${A.map(a=>`<div class="slide"><div class="card">${a[2]?`<button class="wd hf" data-a="sayt" data-v="${esc(a[2])}"><span>${esc(a[2])}</span></button>`:''}<span class="pic tap" data-a="readall">${a[1]}</span>
  <div class="sent">${a[0].split(' ').map(w=>`<button data-a="sayt" data-v="${esc(w.replace(/[.,]/g,''))}">${esc(w)}</button>`).join(' ')}</div></div></div>`).join('')}</div>
  <p class="hint2"><span id="kc">${i+1} / ${A.length}</span> · ${T('Tekan gambar untuk dengar ayat, tekan perkataan untuk satu perkataan','Tap the picture for the sentence, tap a word for one word')}</p>`};
 
@@ -1110,7 +1121,7 @@ cur={name:'splash'};render();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{})}
 }
 </script>
-<script>
+<script><script>
 (function(){const h=new URLSearchParams(location.hash.slice(1));if(!h.size)return;
 localStorage.setItem('abcCeria1',JSON.stringify({name:'Uji',av:'🐱',lang:h.get('lang')||'bm',voice:'girl',slow:false,stars:0,seen:{},wrote:{},rd:h.get('rd')?JSON.parse(h.get('rd')):{}}));
 const E=[];onerror=(m,s,l)=>{E.push('ERR '+m+' @'+l)};
@@ -1149,5 +1160,5 @@ addEventListener('load',()=>setTimeout(async()=>{window.__fast=1;stack=[];cur=nu
  log('ERRORS: '+(E.join(' ; ')||'none'));log('FAILS: '+fails);document.body.appendChild(out)},900));
 })();
 </script>
-</body>
+</script></body>
 </html>
