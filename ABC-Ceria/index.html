@@ -484,7 +484,13 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .wcols{display:flex;gap:clamp(8px,calc(2.4*var(--vw)),14px);justify-content:center;flex:none;margin:12px 0 auto}
 .wcols button{width:clamp(34px,calc(10*var(--vw)),48px);aspect-ratio:1;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 0 var(--line);padding:0}
 .wcols button.on{transform:scale(1.18);box-shadow:0 0 0 3px #333}
-.urow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.urow>b{min-width:64px;font-size:20px}.ub{background:#fff;border:3px solid var(--line);border-radius:14px;padding:8px 12px;font:inherit;font-size:22px;font-weight:700;display:flex;gap:6px;align-items:baseline}.ub small{font-size:13px;color:#888}
+.urow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.urow>b{min-width:56px;font-size:20px}
+.ui{display:flex;flex-direction:column;gap:4px;background:#fff;border:3px solid var(--line);border-radius:16px;padding:5px;width:calc((100% - 32px)/5);min-width:62px}
+.ui.ok{background:#C8F7D4;border-color:#22A869}.ui.no{background:#FFD6D6;border-color:#E53935}
+.ub{background:none;border:0;font:inherit;font-size:21px;font-weight:800;padding:4px 0;color:#222}
+.um{display:flex;gap:4px}.um button{flex:1;border:0;border-radius:10px;font-size:20px;font-weight:900;padding:6px 0;background:#F1F1F1;color:#555}
+.ui.ok .um button[data-v=ok],.ui.ok .pk{background:#22A869;color:#fff}.ui.no .um button[data-v=no]{background:#E53935;color:#fff}
+.pk{font-size:15px!important}
 </style>
 </head>
 <body>
@@ -1157,13 +1163,27 @@ SCR.stiker=()=>{const have=Math.min(Math.floor(S.stars/STEP),STK.length);const n
  return `${top(T('Stiker Saya','My Stickers'))}<p class="q">${T(`Kumpul ${STEP} bintang untuk satu stiker. Lagi ${nxt} ⭐ untuk stiker seterusnya!`,`Collect ${STEP} stars for a sticker. ${nxt} more ⭐ for the next one!`)}</p>
  <div class="stk">${STK.map((s,i)=>i<have?`<div>${s}</div>`:`<div class="lock">🔒<br>${(i+1)*STEP} ⭐</div>`).join('')}</div>`};
 
-SCR.uji=()=>{let n=0;const b=(lbl,v,raw)=>`<button class="ub" data-a="ujis" data-v="${esc(v)}" data-r="${raw?1:''}"><small>${++n}</small>${esc(lbl)}</button>`;
+SCR.uji=()=>{const UK='ujiSuara1';let M={};try{M=JSON.parse(localStorage.getItem(UK)||'{}')}catch(e){}
  const CAND=[['N',['N','enn','\u00e8n']],['be',['b\u0115','ber','b\u00ea']],['he',['h\u0115','her','h\u00ea']],['ca',['cah','cha']],['co',['coh','c\u00f4']],['do',['doh','d\u00f4']],['ga',['gah','g\u00e2']],['hi',['hih','hee']],['ja',['jah','j\u00e2']],['lebah',['lebah','l\u0115bah','lerbah']]];
  const CS='bcdfghjklmnprstwyz'.split('');
- return `${top('Uji sebutan')}<p class="q">Tekan setiap butang dan dengar. Beritahu nombor yang bunyinya salah.</p>
-<h2>1. Pilihan ejaan</h2>${CAND.map(([w,c])=>`<div class="urow"><b>${w}</b>${c.map(x=>b(x,x,1)).join('')}</div>`).join('')}
-<h2>2. Huruf</h2><div class="urow">${HURUF.map((h,i)=>b(h[0],'#L'+i)).join('')}</div>
-<h2>3. Suku kata</h2><div class="urow">${VOK.map(v=>b(v,v)).join('')}</div>${CS.map(c=>`<div class="urow">${VOK.map(v=>b(c+v,c+v)).join('')}</div>`).join('')}`};
+ const it=(id,lbl,v,raw)=>`<div class="ui ${M[id]||''}" data-id="${esc(id)}"><button class="ub" data-a="ujis" data-v="${esc(v)}" data-r="${raw?1:''}">🔊 ${esc(lbl)}</button><div class="um"><button data-a="ujim" data-v="ok" aria-label="Betul">✓</button><button data-a="ujim" data-v="no" aria-label="Salah">✗</button></div></div>`;
+ const ch=(g,i,v)=>`<div class="ui ${M['p:'+g]===i?'ok':''}" data-g="${esc(g)}" data-i="${i}"><button class="ub" data-a="ujis" data-v="${esc(v)}" data-r="1">🔊 ${i+1}</button><div class="um"><button class="pk" data-a="ujip">✓ Pilih</button></div></div>`;
+ after=()=>{const sv=()=>{try{localStorage.setItem(UK,JSON.stringify(M))}catch(e){}};
+  H.ujim=b=>{const d=b.closest('.ui'),id=d.dataset.id,v=b.dataset.v;M[id]=M[id]===v?'':v;d.classList.remove('ok','no');if(M[id])d.classList.add(M[id]);sv();tone([M[id]==='ok'?784:M[id]==='no'?300:500],0.06)};
+  H.ujip=b=>{const d=b.closest('.ui'),g=d.dataset.g,i=+d.dataset.i;M['p:'+g]=M['p:'+g]===i?undefined:i;document.querySelectorAll(`.ui[data-g="${g}"]`).forEach(x=>x.classList.toggle('ok',M['p:'+g]===+x.dataset.i));sv();tone([784],0.06)};
+  H.ujicp=()=>{const pil=CAND.filter(([g])=>M['p:'+g]!=null).map(([g])=>g+'='+(M['p:'+g]+1));const bad=Object.keys(M).filter(k=>!k.startsWith('p:')&&M[k]==='no');const ok=Object.keys(M).filter(k=>!k.startsWith('p:')&&M[k]==='ok').length;
+   const t='Uji sebutan. Pilih: '+(pil.join(', ')||'-')+' | Salah: '+(bad.join(', ')||'tiada')+' | Betul: '+ok;
+   const done=()=>{toast('📋 Sudah disalin. Tampal dalam chat.');};
+   try{navigator.clipboard.writeText(t).then(done,()=>fb())}catch(e){fb()}
+   function fb(){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');done()}catch(e){}x.remove()}
+   document.getElementById('ures').textContent=t};
+  H.ujiclr=()=>{M={};sv();render()}};
+ return `${top('Uji sebutan')}<p class="q">Tekan 🔊 untuk dengar. Bunyi betul tekan ✓ (hijau), bunyi salah tekan ✗ (merah).</p>
+<h2>1. Pilih bunyi yang paling betul</h2>${CAND.map(([g,c])=>`<div class="urow"><b>${g}</b>${c.map((v,i)=>ch(g,i,v)).join('')}</div>`).join('')}
+<h2>2. Huruf</h2><div class="urow">${HURUF.map((h,i)=>it(h[0],h[0],'#L'+i)).join('')}</div>
+<h2>3. Suku kata</h2><div class="urow">${VOK.map(v=>it(v,v,v)).join('')}</div>${CS.map(c=>`<div class="urow">${VOK.map(v=>it(c+v,c+v,c+v)).join('')}</div>`).join('')}
+<div class="row"><button class="btn g" data-a="ujicp">📋 Salin keputusan</button></div><p class="q" id="ures" style="font-size:16px"></p>
+<div class="row"><button class="btn" data-a="ujiclr" style="background:#eee;color:#333">Padam semua tanda</button></div>`};
 SCR.set=()=>{const vk=voiceKind();
  return `${top(T('Tetapan','Settings'))}<div class="card" style="text-align:left">
  <div class="lbl">${T('Haiwan','Animal')}</div><div class="avs">${AVS.map(a=>`<button data-a="av" data-v="${a}" class="${S.av===a?'on':''}">${avImg(a)}</button>`).join('')}</div>
