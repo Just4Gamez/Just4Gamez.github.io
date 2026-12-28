@@ -1074,7 +1074,7 @@ SCR.warna=()=>{const C=KAD[2].c;const ord=[...shuf([...C.keys()]),...shuf([...C.
   return {html:`<span class="pic">🎨</span><p class="q">${T('Pilih warna','Pick the colour')} <b class="cw">${esc(nm)}</b></p>`,opts:opts.map(o=>`<span class="dot" style="background:${C[o][2].slice(2)}"></span>`),ans:opts.indexOf(j),cls:'pic2',speak:()=>say(nm),after:()=>say(nm)}},'warna',20)};
 SCR.teka=()=>{const R=cl()==='en'?TEKA_EN:TEKA_BM;const order=shuf(R);
  return mcq(T('Teka-teki','Riddles'),qi=>{const r=order[qi%order.length];const others=shuf(R.filter(x=>x[1]!==r[1])).slice(0,2);const opts=shuf([r,...others]);
-  return {html:`<p class="riddle">❓ ${esc(r[0])}</p><p class="q" id="ans">&nbsp;</p>`,opts:opts.map(o=>`${o[1]}<small class="ocap">${esc(o[2])}</small>`),ans:opts.indexOf(r),cls:'pic2',speak:()=>say(r[0]),after:()=>{document.getElementById('ans').textContent=r[2]+'!';say(r[2])}}},'teka',R.length)};
+  return {html:`<p class="riddle">${esc(r[0])}</p><p class="q" id="ans">&nbsp;</p>`,opts:opts.map(o=>`${o[1]}<small class="ocap">${esc(o[2])}</small>`),ans:opts.indexOf(r),cls:'pic2',speak:()=>say(r[0]),after:()=>{document.getElementById('ans').textContent=r[2]+'!';say(r[2])}}},'teka',R.length)};
 
 /* ---------- Second language hub ---------- */
 SCR.lang2=()=>{CL=S.lang==='en'?'bm':'en';const en=CL==='en';
