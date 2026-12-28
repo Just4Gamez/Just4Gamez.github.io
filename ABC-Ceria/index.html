@@ -496,9 +496,13 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .vkn{flex:none;margin:0}
 .skp{height:100%;display:flex;flex-direction:column;min-height:0}
 .skp>.q{flex:none;margin:0 0 10px}
-.skg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;gap:clamp(8px,calc(1.2*var(--vh)),14px);padding-bottom:6px}
-.skg .syl{display:flex;align-items:center;justify-content:center;padding:0;font-size:clamp(32px,min(calc(10.5*var(--vw)),calc(7*var(--vh))),90px);font-weight:800;line-height:1;border-radius:24px;box-shadow:0 5px 0 #E8D9A8}
-.skw{overflow:hidden!important;grid-auto-rows:1fr!important}
+.skp>.skn{margin-top:12px}.skp>.skn .btn{font-size:clamp(20px,calc(4.6*var(--vw)),30px)}
+.skdots{margin:6px 0 0!important}
+.skg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));grid-auto-flow:column;grid-template-rows:auto repeat(5,1fr);gap:clamp(8px,calc(1.2*var(--vh)),16px);align-content:center;margin:0 auto;width:100%}
+.skh{justify-self:center;color:#fff;font-weight:800;font-size:clamp(20px,calc(.42*var(--th,60px)),40px);line-height:1;padding:6px 22px 8px;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.skg .syl{display:flex;align-items:center;justify-content:center;padding:0;min-height:0;font-size:calc(var(--th,90px)*.5);font-weight:800;line-height:1;border-radius:24px;box-shadow:0 5px 0 #E8D9A8}
+.skw{overflow:hidden!important;display:flex!important;flex-direction:column;justify-content:center;flex:1;min-height:0}
+.skw .li{flex:1 1 0;min-height:0;max-height:calc(17*var(--vh));margin:0}
 .skw .li .em{font-size:clamp(40px,min(calc(13*var(--vw)),calc(6*var(--vh))),72px)}
 .skw .li b{font-size:clamp(26px,min(calc(8.5*var(--vw)),calc(4.4*var(--vh))),46px)}
 .skw .li span{font-size:clamp(18px,min(calc(5.5*var(--vw)),calc(2.8*var(--vh))),30px)}
@@ -624,19 +628,33 @@ const WSAY=[[/\blebah\b/g,'lerbah'],[/\bLebah\b/g,'Lerbah']];
 function sylSay(x,ctx){const m=KV.exec(x);if(!m)return x;if(m[2]==='e')return ctx?x:(SYLX[x]||m[1]+'\u0115');return SYLX[x]!=null?SYLX[x]:x+'h'}
 function bmSay(t){const w=t.split(' ');if(w.length===1)return KV.test(t)?sylSay(t):WSAY.reduce((a,[r,v])=>a.replace(r,v),t);
  if(w.every(x=>/^[a-z]{1,4}$/.test(x)))return w.map(x=>sylSay(x,1)).join(', ');return WSAY.reduce((a,[r,v])=>a.replace(r,v),t)}
-let SQ=0;
-function say(parts,lg){lg=lg||cl();
- if(!TTS)return;
- if(typeof parts==='string')parts=[{t:parts}];
- parts=parts.map(p=>{const m=/^#L(\d+)$/.exec(p.t||'');if(m)return Object.assign({},p,{t:(lg==='en'?LNAME_EN:LNAME_BM)[+m[1]],sh:1});
-  if(lg!=='en'&&!p.lg&&!p.raw){const t2=bmSay(p.t);return Object.assign({},p,{t:t2,sh:p.t.length<=4||t2.includes(', ')?1:0})}return Object.assign({},p,{sh:(p.t||'').length<=4?1:0})});
- try{speechSynthesis.cancel()}catch(e){}
- const v=pickVoice(lg),my=++SQ;let k=0;
- const next=()=>{if(my!==SQ||k>=parts.length)return;const p=parts[k++];const u=new SpeechSynthesisUtterance(p.t);const pl=p.lg||lg,pv=p.lg&&p.lg!==lg?pickVoice(p.lg):v;
+let SQ=0,SJ=null;
+/* Satu barisan suara untuk seluruh app. Permintaan baru batalkan yang lama; setiap bahagian bermula hanya
+   selepas bahagian sebelum betul-betul habis (onend + enjin senyap), jadi tiada suara bertindih.
+   opt.add: sambung selepas suara yang sedang berjalan. opt.done: dipanggil bila semua habis. */
+function sayStop(){SQ++;SJ=null;try{speechSynthesis.cancel()}catch(e){}}
+function busyTTS(){try{return speechSynthesis.speaking||speechSynthesis.pending}catch(e){return false}}
+function afterSay(cb,min,max){min=min||0;max=max||12000;const t0=Date.now(),my=SQ;const tick=()=>{const el=Date.now()-t0;
+ if(el>=max||(el>=min&&!SJ&&(!busyTTS()||el>=min+2500)))cb();else setTimeout(tick,100)};setTimeout(tick,Math.min(min,100))}
+function prepParts(parts,lg){if(typeof parts==='string')parts=[{t:parts}];
+ return parts.filter(p=>p&&p.t!=null&&String(p.t).trim()!=='').map(p=>{const m=/^#L(\d+)$/.exec(p.t||'');if(m)return Object.assign({},p,{t:(lg==='en'?LNAME_EN:LNAME_BM)[+m[1]],sh:1});
+  if(lg!=='en'&&!p.lg&&!p.raw){const t2=bmSay(p.t);return Object.assign({},p,{t:t2,sh:p.t.length<=4||t2.includes(', ')?1:0})}return Object.assign({},p,{sh:(p.t||'').length<=4?1:0})})}
+function say(parts,lg,opt){lg=lg||cl();opt=opt||{};
+ if(!TTS){if(opt.done)opt.done();return}
+ parts=prepParts(parts,lg);
+ if(opt.add&&SJ){parts.forEach(p=>{if(!p.lg&&lg!==SJ.lg)p.lg=lg});SJ.parts.push(...parts);if(opt.done)SJ.done.push(opt.done);return}
+ const my=++SQ;try{speechSynthesis.cancel()}catch(e){}
+ const J=SJ={parts,lg,done:opt.done?[opt.done]:[],k:0};
+ const v=pickVoice(lg);
+ const idle=(cb,t0)=>{if(my!==SQ)return;t0=t0||Date.now();if(!busyTTS()||Date.now()-t0>2500)cb();else setTimeout(()=>idle(cb,t0),60)};
+ const next=()=>{if(my!==SQ)return;if(J.k>=J.parts.length){SJ=null;J.done.forEach(f=>{try{f()}catch(e){}});return}
+  const p=J.parts[J.k++];const u=new SpeechSynthesisUtterance(p.t);const pl=p.lg||lg,pv=p.lg&&p.lg!==lg?pickVoice(p.lg):v;
   u.lang=pv?pv.lang:(pl==='en'?'en-GB':'ms-MY');if(pv)u.voice=pv;
   u.pitch=S.voice==='girl'?1.2:0.85;u.rate=(S.slow?0.55:0.72)*(p.sh?0.85:1);
-  if(p.s)u.onstart=p.s;let dn=0;const fin=()=>{if(dn)return;dn=1;if(p.e)p.e();setTimeout(next,280)};u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)};
- setTimeout(next,60);
+  let dn=0;const fb=setTimeout(()=>fin(),2000+String(p.t).length*280/u.rate);
+  const fin=()=>{if(dn)return;dn=1;clearTimeout(fb);if(my!==SQ)return;if(p.e)p.e();setTimeout(()=>idle(next),300)};
+  if(p.s)u.onstart=()=>{if(my===SQ)p.s()};u.onend=fin;u.onerror=fin;try{speechSynthesis.speak(u)}catch(e){fin()}};
+ setTimeout(()=>idle(next),80);
 }
 /* ---------- Sound + fx ---------- */
 let AC=null;
@@ -652,14 +670,14 @@ function closeOv(){const o=document.getElementById('ov');if(o)o.remove()}
 /* ---------- Router ---------- */
 let stack=[],cur=null;
 function go(name,arg,replace){if(cur&&!replace)stack.push(cur);cur={name,arg};render();if(!replace){try{history.pushState({d:stack.length},'');hd++}catch(e){}}window.scrollTo(0,0)}
-function back(){closeOv();if(TTS)try{speechSynthesis.cancel()}catch(e){}cur=stack.pop()||{name:'home'};render();window.scrollTo(0,0)}
+function back(){closeOv();sayStop();cur=stack.pop()||{name:'home'};render();window.scrollTo(0,0)}
 let hd=0;addEventListener('popstate',()=>{if(hd>0)hd--;if(stack.length)back()});
 function goBack(){closeOv();if(hd>0){try{history.back();return}catch(e){}}back()}
 function top(title){return `<div class="top"><button class="ib" data-a="back" aria-label="${T('Kembali','Back')}">⬅️</button><h1>${title}</h1><div class="stars">⭐ ${S.stars}</div></div>`}
 const SCR={};
 let after=null;
 const FIT=new Set(['suku','kadlist','mat','lang2','home','m_wang','m_masa','m_beza','m_pola','m_saiz','m_nombor','m_seterus','m_banyak','m_tambah','m_tolak','m_bentuk','main','baca','eja','dengar','kecil','hilang','kira','warna','jodoh','huruf','tulis','splash','letter','kad','teka','cari','awal','kuizbaca','kata','ayat','gabung','sk']);
-let TM=null;function render(){after=null;closeOv();if(TM){clearInterval(TM);TM=null}app.className=(FIT.has(cur.name)||(cur.name==='sk'&&(cur.arg||{}).k===0)?'fit':'')+(cur.name==='tulis'?' tl':'');SW.down=SW.up=null;app.innerHTML=SCR[cur.name](cur.arg||{});document.documentElement.lang=S.lang==='en'?'en':'ms';if(after)after()}
+let TM=null;function render(){after=null;closeOv();sayStop();if(TM){clearInterval(TM);TM=null}app.className=(FIT.has(cur.name)||(cur.name==='sk'&&(cur.arg||{}).k===0)?'fit':'')+(cur.name==='tulis'?' tl':'');SW.down=SW.up=null;app.innerHTML=SCR[cur.name](cur.arg||{});document.documentElement.lang=S.lang==='en'?'en':'ms';if(after)after()}
 
 /* ---------- Screens ---------- */
 SCR.welcome=()=>{after=()=>{};return `<div class="top"><h1>${T('Kenalkan diri kamu 😊','Tell us about you 😊')}</h1></div>
@@ -728,16 +746,22 @@ SCR.sk=({k})=>{const l=SK[k];let h=top(T(l.t,l.t));
  <div class="row vkn"><button class="btn g" data-a="go" data-v="sk" data-x='{"k":1}'>${T('Seterusnya','Next')}: b, c, d ▶</button></div>`;return h}
  const G=[];SK.forEach((g,gi)=>{if(gi===0)return;if(g.cs.length)G.push({g:gi,t:'s'});const n=Math.ceil(g.w.length/6),per=Math.ceil(g.w.length/n);for(let i=0;i<n;i++)G.push({g:gi,t:'w',w:g.w.slice(i*per,(i+1)*per)});G.push({g:gi,t:'c'})});
  const st=G.findIndex(x=>x.g===k);
- const pg=x=>{const g=SK[x.g];if(x.t==='s')return `<p class="q">${T('Tekan suku kata untuk dengar.','Tap a syllable to listen.')}</p><div class="skg">${g.cs.map((c,ci)=>VOK.map(v=>`<button class="syl k" data-a="sayt" data-v="${c+v}" style="color:${CRAY[(x.g*3+ci)%6]}">${c+v}</button>`).join('')).join('')}</div>`;
+ const nxl=j=>{const x=G[j],y=G[j+1];if(!y)return '✅ '+T('Kembali ke Suku Kata','Back to Syllables');if(y.g!==x.g)return T('Seterusnya','Next')+': '+SK[y.g].t+' ▶';
+  return T('Seterusnya','Next')+': '+(y.t==='w'?(x.t==='w'?T('Perkataan lagi','More words'):T('Perkataan','Words')):T('Main cantum','Join game'))+' ▶'};
+ const pg=x=>{const g=SK[x.g];if(x.t==='s')return `<p class="q">${T('Tekan suku kata untuk dengar.','Tap a syllable to listen.')}</p><div class="skg" style="--n:${g.cs.length}">${g.cs.map((c,ci)=>`<span class="skh" style="background:${CRAY[(x.g*3+ci)%6]}">${c}</span>`+VOK.map(v=>`<button class="syl k" data-a="sayt" data-v="${c+v}" style="color:${CRAY[(x.g*3+ci)%6]}">${c+v}</button>`).join('')).join('')}</div>`;
   if(x.t==='w')return `<p class="q">${T('Perkataan','Words')} 👇</p><div class="list skw">${x.w.map(w=>`<button class="li c7" data-a="sayw" data-v="${w.slice(0,-1).join('|')}"><span class="em">${w[w.length-1]}</span><div><b>${w.slice(0,-1).join(' - ')}</b><span>${w.slice(0,-1).join('')}</span></div></button>`).join('')}</div>`;
   return `<p class="q">🧩 ${T('Cantum suku kata: tekan ikut urutan.','Join the syllables in order.')}</p><div class="card gbslot" data-k="${x.g}"></div>`};
  after=()=>{const sl=document.getElementById('sl'),h1=document.querySelector('.top h1'),dt=document.getElementById('skd');
   const upd=j=>{const x=G[j];h1.textContent=SK[x.g].t;const mine=G.map((y,i)=>[y,i]).filter(([y])=>y.g===x.g);const last=j===G.length-1;
-   dt.innerHTML=`<span class="dots">${mine.map(([y,i])=>`<i class="${i===j?'on':''}"></i>`).join('')}</span> ${last?'':'👉 '+T('Leret ke kiri','Swipe left')}`;
+   dt.innerHTML=`<span class="dots">${mine.map(([y,i])=>`<i class="${i===j?'on':''}"></i>`).join('')}</span> ${last?'':'· 👉 '+T('atau leret','or swipe')}`;
    document.querySelectorAll('.gbslot').forEach(e=>{e.removeAttribute('id');e.innerHTML=''});GBT++;
-   if(x.t==='c'){const el=sl.children[j].querySelector('.gbslot');el.id='gb';gabungGame(x.g,(g,t)=>{win();confetti(30);el.innerHTML=`<div class="em" style="font-size:80px">${g===t?'🏆':'🎉'}</div><h2>${g===t?T('Hebat!','Awesome!'):T('Bagus!','Good job!')}</h2><p style="font-size:24px">${T('Betul','Correct')}: <b>${g} / ${t}</b> ⭐</p><div class="row"><button class="btn g" data-a="gbagain">🔁 ${T('Main lagi','Play again')}</button></div>${last?'':`<p class="q">👉 ${T('Leret untuk kumpulan seterusnya','Swipe for the next group')}</p>`}`;H.gbagain=()=>upd(S_.idx);say(g===t?T('Hebat!','Awesome!'):T('Bagus!','Good job!'))})}};
-  const S_=slider(sl,G.length,st,j=>{upd(j);tone([700],0.06)});upd(st)};
- return `${top(l.t)}<div class="slides" id="sl">${G.map(x=>`<div class="slide"><div class="skp">${pg(x)}</div></div>`).join('')}</div><p class="skdots" id="skd"></p>`};
+   if(x.t==='c'){const el=sl.children[j].querySelector('.gbslot');el.id='gb';gabungGame(x.g,(g,t)=>{win();confetti(30);el.innerHTML=`<div class="em" style="font-size:80px">${g===t?'🏆':'🎉'}</div><h2>${g===t?T('Hebat!','Awesome!'):T('Bagus!','Good job!')}</h2><p style="font-size:24px">${T('Betul','Correct')}: <b>${g} / ${t}</b> ⭐</p><div class="row"><button class="btn g" data-a="gbagain">🔁 ${T('Main lagi','Play again')}</button></div>`;H.gbagain=()=>upd(S_.idx);say(g===t?T('Hebat!','Awesome!'):T('Bagus!','Good job!'))})}};
+  const S_=slider(sl,G.length,st,j=>{sayStop();upd(j);tone([700],0.06)});upd(st);
+  const fitG=()=>{sl.querySelectorAll('.skg').forEach(gd=>{gd.style.width='';gd.style.gridTemplateRows='';const n=+gd.style.getPropertyValue('--n')||3,gp=parseFloat(getComputedStyle(gd).columnGap)||12;const hh=(gd.querySelector('.skh')||{}).offsetHeight||40;
+    const w=(gd.clientWidth-gp*(n-1))/n,h=(gd.clientHeight-hh-gp*5-8)/5;const th=Math.max(48,Math.min(h,w*0.95));gd.style.gridTemplateRows=`auto repeat(5,${th}px)`;gd.style.setProperty('--th',th+'px');gd.style.width=Math.min(gd.parentNode.clientWidth,(th*1.25)*n+gp*(n-1))+'px'})};
+  fitG();addEventListener('resize',fitG);
+  H.sknext=()=>{if(S_.idx<G.length-1){S_.goTo(S_.idx+1);return}const si=stack.map(y=>y.name).lastIndexOf('suku');if(si>=0){stack.length=si+1;back()}else go('suku',{},true)}};
+ return `${top(l.t)}<div class="slides" id="sl">${G.map((x,j)=>`<div class="slide"><div class="skp">${pg(x)}<div class="row vkn skn"><button class="btn g" data-a="sknext">${nxl(j)}</button></div></div></div>`).join('')}</div><p class="skdots" id="skd"></p>`};
 
 /* word builder (BM syllables / EN letters) */
 let GBT=0;
@@ -747,8 +771,8 @@ function gabungGame(k,onEnd){const tok=++GBT;const en=cl()==='en';const words=en
   el.innerHTML=`<div class="prog"><i style="width:${qi/order.length*100}%"></i></div><span class="pic tap" data-a="ghint">${w.p}</span>
   <div class="slots">${w.parts.map((_,j)=>`<div class="slot" id="s${j}"></div>`).join('')}</div>
   <div class="opts">${opts.map((o,j)=>`<button class="opt" data-a="gpick" data-v="${esc(o)}" id="o${j}">${esc(o)}</button>`).join('')}</div>`;}
- q();H.gpick=(b)=>{if(tok!==GBT)return;const w=order[qi],v=b.dataset.v;if(v===w.parts[pos]){say(v);const s=document.getElementById('s'+pos);s.textContent=v;s.classList.add('f');b.classList.add('used');pos++;
-   if(pos===w.parts.length){yes();if(!miss){got++;addStars(1)}confetti(10);const full=w.parts.join('');setTimeout(()=>{if(tok===GBT)say(en?[{t:w.parts.join(', ')},{t:full}]:[{t:w.parts.join(' ')},{t:full}])},500);setTimeout(()=>{if(tok!==GBT)return;qi++;if(qi<order.length)q();else onEnd(got,order.length)},2600)}}
+ q();H.gpick=(b)=>{if(tok!==GBT)return;const w=order[qi],v=b.dataset.v;if(v===w.parts[pos]){const s=document.getElementById('s'+pos);s.textContent=v;s.classList.add('f');b.classList.add('used');pos++;
+   if(pos===w.parts.length){yes();if(!miss){got++;addStars(1)}confetti(10);const full=w.parts.join('');let gone=0;const adv=()=>{if(gone||tok!==GBT)return;gone=1;qi++;if(qi<order.length)q();else onEnd(got,order.length)};say(en?[{t:w.parts.join(', ')},{t:full}]:[{t:w.parts.join(' ')},{t:full}],null,{done:()=>setTimeout(adv,700)});setTimeout(adv,9000)}else say(v)}
    else{miss=true;no();b.classList.add('no');setTimeout(()=>b.classList.remove('no'),450)}};
  H.ghint=()=>{const w=order[qi];say(en?[{t:w.parts.join(', ')},{t:w.parts.join('')}]:[{t:w.parts.join(' ')},{t:w.parts.join('')}])}}
 SCR.gabung=({k})=>{const en=cl()==='en';after=()=>gabungGame(k,(g,t)=>done(g,t,'gabung',{k}));
@@ -827,7 +851,7 @@ SCR.ayat=({i=0,f=''})=>{const en=cl()==='en';const A=f==='h'?HFW.map(x=>[x[1],x[
 /* generic multiple choice game */
 function mcq(title,makeQ,againName,N=20){let qi=0,got=0,miss=false,Q=null,lock=false;
  function q(){miss=false;lock=false;Q=makeQ(qi);const el=document.getElementById('mq');el.innerHTML=`<div class="prog"><i style="width:${qi/N*100}%"></i></div><div class="tap" data-a="mhint">${Q.html}</div><div class="opts">${Q.opts.map((o,j)=>`<button class="opt ${Q.cls||''}" data-a="mpick" data-v="${j}">${o}</button>`).join('')}</div>${Q.nohint?'':`<p class="hint2">👆 ${T('Tekan di atas untuk dengar lagi','Tap above to listen again')}</p>`}`;Q.speak()}
- after=()=>{q();H.mpick=b=>{if(lock)return;const j=+b.dataset.v;if(j===Q.ans){lock=true;b.classList.add('ok');yes();if(!miss){got++;addStars(1)}confetti(8);if(Q.after)Q.after();setTimeout(()=>{qi++;if(qi<N)q();else done(got,N,againName)},1500)}else{miss=true;no();b.classList.add('no');setTimeout(()=>b.classList.remove('no'),450)}};H.mhint=()=>Q.speak()};
+ after=()=>{q();H.mpick=b=>{if(lock)return;const j=+b.dataset.v;if(j===Q.ans){lock=true;b.classList.add('ok');yes();if(!miss){got++;addStars(1)}confetti(8);if(Q.after)Q.after();const Q0=Q;afterSay(()=>{if(Q!==Q0||!document.getElementById('mq'))return;qi++;if(qi<N)q();else done(got,N,againName)},1300,9000)}else{miss=true;no();b.classList.add('no');setTimeout(()=>b.classList.remove('no'),450)}};H.mhint=()=>Q.speak()};
  return `${top(title)}<div class="card" id="mq"></div>`}
 
 SCR.kuizbaca=()=>{const W=allWords();const order=shuf(W);
@@ -858,7 +882,7 @@ SCR.jodoh=()=>{const RS=jodohRounds();const q=t=>({pw:T('Padankan gambar dengan 
    const tryPair=(x,y)=>{if(!x||!y||x===y)return false;const xa=!!x.closest('.mA'),ya=!!y.closest('.mA');if(xa===ya)return false;const A=xa?x:y,B=xa?y:x;
     if(A.classList.contains('ok')||B.classList.contains('ok'))return false;
     if(A.dataset.k===B.dataset.k){const n=area.querySelectorAll('.mA .mi.ok').length;const c=JCOL[n%JCOL.length];mk(anchor(A),anchor(B),c);A.classList.add('ok');B.classList.add('ok');A.style.borderColor=c;B.style.borderColor=c;yes();say(B.dataset.say||'');
-     if(area.querySelectorAll('.mA .mi:not(.ok)').length===0){const sd=area.closest('.slide');sd.querySelector('.ins').innerHTML=`⭐ ${T('Pandainya!','Well done!')}<span class="nx">👉 ${T('Leret untuk soalan seterusnya','Swipe for the next one')}</span>`;confetti(14);addStars(1);setTimeout(()=>say(CT('Pandainya!','Well done!')),900)}
+     if(area.querySelectorAll('.mA .mi:not(.ok)').length===0){const sd=area.closest('.slide');sd.querySelector('.ins').innerHTML=`⭐ ${T('Pandainya!','Well done!')}<span class="nx">👉 ${T('Leret untuk soalan seterusnya','Swipe for the next one')}</span>`;confetti(14);addStars(1);say(CT('Pandainya!','Well done!'),null,{add:1})}
      return true}
     const g=mk(anchor(A),anchor(B),'#9E9E9E');setTimeout(()=>g.classList.add('fade'),60);setTimeout(()=>g.remove(),750);no();return true};
    area.querySelectorAll('.mi').forEach(it=>{
@@ -879,7 +903,7 @@ SCR.cari=()=>{const Wd=shuf(susunWords());
   H.sword=()=>say(Wd[S_.idx].w);
   const slideOf=el=>el.closest('.slide');
   const place=(tile,box)=>{box.textContent=tile.dataset.c;box.classList.add('f','pop');tile.classList.add('used');{const k=tile.dataset.c.toLowerCase().charCodeAt(0)-97;say(k>=0&&k<26?lname(k):tile.dataset.c)}yes();
-   const sd=slideOf(box);if([...sd.querySelectorAll('.box')].every(x=>x.classList.contains('f'))){const j=+sd.dataset.i;const w=Wd[j].w;sd.querySelector('.ins').innerHTML=`⭐ ${T('Pandainya!','Well done!')}<span class="nx">👉 ${T('Leret untuk perkataan seterusnya','Swipe for the next word')}</span>`;confetti(14);addStars(1);setTimeout(()=>say([{t:w},{t:CT('Pandainya!','Well done!')}]),350)}};
+   const sd=slideOf(box);if([...sd.querySelectorAll('.box')].every(x=>x.classList.contains('f'))){const j=+sd.dataset.i;const w=Wd[j].w;sd.querySelector('.ins').innerHTML=`⭐ ${T('Pandainya!','Well done!')}<span class="nx">👉 ${T('Leret untuk perkataan seterusnya','Swipe for the next word')}</span>`;confetti(14);addStars(1);say([{t:w},{t:CT('Pandainya!','Well done!')}],null,{add:1})}};
   const wrong=tile=>{no();tile.classList.add('no');setTimeout(()=>tile.classList.remove('no'),450)};
   const nextBox=sd=>[...sd.querySelectorAll('.box')].find(x=>!x.classList.contains('f'));
   H.stap=tile=>{const sd=slideOf(tile),bx=nextBox(sd);if(!bx)return;if(bx.dataset.c===tile.dataset.c)place(tile,bx);else wrong(tile)};
@@ -899,7 +923,7 @@ SCR.cari=()=>{const Wd=shuf(susunWords());
 
 SCR.awal=()=>{const order=shuf([...Array(26).keys()]).filter(i=>HURUF[i][0]!=='X');
  return mcq(T('Huruf pertama','First letter'),qi=>{const i=order[qi],[w,p]=hw(i);const opts=shuf([i,...shuf([...Array(26).keys()].filter(x=>x!==i)).slice(0,2)]);
-  return {html:`<span class="pic">${pic(p)}</span><p class="q">${T('Huruf pertama untuk','First letter of')} … ?</p>`,opts:opts.map(o=>HURUF[o][0]),ans:opts.indexOf(i),speak:()=>say(w),after:()=>{document.querySelector('#mq .q').innerHTML=`<span class="word"><u>${esc(w[0])}</u>${esc(w.slice(1))}</span>`;setTimeout(()=>say([{t:lname(i)},{t:w}]),300)}}},'awal',order.length)};
+  return {html:`<span class="pic">${pic(p)}</span><p class="q">${T('Huruf pertama untuk','First letter of')} … ?</p>`,opts:opts.map(o=>HURUF[o][0]),ans:opts.indexOf(i),speak:()=>say(w),after:()=>{document.querySelector('#mq .q').innerHTML=`<span class="word"><u>${esc(w[0])}</u>${esc(w.slice(1))}</span>`;say([{t:lname(i)},{t:w}],null,{add:1})}}},'awal',order.length)};
 
 SCR.padan=()=>{let round=0,got=0;const R=3;
  function q(){const set=shuf([...Array(26).keys()]).slice(0,4);const L=shuf(set),Rr=shuf(set);let sel=null,left=4,miss=false;
