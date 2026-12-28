@@ -1166,22 +1166,22 @@ SCR.stiker=()=>{const have=Math.min(Math.floor(S.stars/STEP),STK.length);const n
  return `${top(T('Stiker Saya','My Stickers'))}<p class="q">${T(`Kumpul ${STEP} bintang untuk satu stiker. Lagi ${nxt} ⭐ untuk stiker seterusnya!`,`Collect ${STEP} stars for a sticker. ${nxt} more ⭐ for the next one!`)}</p>
  <div class="stk">${STK.map((s,i)=>i<have?`<div>${s}</div>`:`<div class="lock">🔒<br>${(i+1)*STEP} ⭐</div>`).join('')}</div>`};
 
-SCR.uji=()=>{const UK='ujiSuara2';let M={};try{M=JSON.parse(localStorage.getItem(UK)||'{}')}catch(e){}
+SCR.uji=()=>{const UK='ujiSuara3';let M={};try{M=JSON.parse(localStorage.getItem(UK)||'{}')}catch(e){}
  const U=c=>[c+'u',c+'uu',c+'oo'],E=c=>[c+'er',c+'\u00ea',c+'eh'];
- const CAND=[['E',['E','ee','ii']],['H',['H','eic','ech']],['J',['J','jei','jay']],['K',['K','kei','kay']],
+ const CAND=[['we',['w\u0259','wuh','werr','w\u0115r','w\u0259r']],['ze',['z\u0259','zuh','zerr','z\u0115r','z\u0259r']]];
   ...['b','h','m','n','w','y','z'].map(c=>[c+'e',E(c)]),...['b','g','h','k','m','n','w'].map(c=>[c+'u',U(c)]),['hi',['hee','hii']]];
  const ch=(g,i,v)=>`<div class="ui ${M['p:'+g]===i?'ok':''}" data-g="${esc(g)}" data-i="${i}"><button class="ub" data-a="ujis" data-v="${esc(v)}" data-r="1">🔊 ${i+1}</button><div class="um"><button class="pk" data-a="ujip">✓ Pilih</button></div></div>`;
  const nn=g=>`<div class="ui no0 ${M['p:'+g]===-1?'no':''}" data-g="${esc(g)}" data-i="-1"><div class="um" style="height:100%"><button class="pk nx" data-a="ujip">✗ Semua salah</button></div></div>`;
  after=()=>{const sv=()=>{try{localStorage.setItem(UK,JSON.stringify(M))}catch(e){}};
   H.ujip=b=>{const d=b.closest('.ui'),g=d.dataset.g,i=+d.dataset.i;M['p:'+g]=M['p:'+g]===i?undefined:i;document.querySelectorAll(`.ui[data-g="${g}"]`).forEach(x=>{const on=M['p:'+g]===+x.dataset.i;x.classList.toggle(+x.dataset.i<0?'no':'ok',on)});sv();tone([784],0.06)};
   H.ujicp=()=>{const pil=CAND.filter(([g])=>M['p:'+g]!=null&&M['p:'+g]>=0).map(([g])=>g+'='+(M['p:'+g]+1));const bad=CAND.filter(([g])=>M['p:'+g]===-1).map(([g])=>g);const none=CAND.filter(([g])=>M['p:'+g]==null).map(([g])=>g);
-   const t='Uji sebutan 2. Pilih: '+(pil.join(', ')||'-')+' | Semua salah: '+(bad.join(', ')||'tiada')+(none.length?' | Belum: '+none.join(', '):'');
+   const t='Uji sebutan 3. Pilih: '+(pil.join(', ')||'-')+' | Semua salah: '+(bad.join(', ')||'tiada')+(none.length?' | Belum: '+none.join(', '):'');
    const done=()=>toast('📋 Sudah disalin. Tampal dalam chat.');
    try{navigator.clipboard.writeText(t).then(done,()=>fb())}catch(e){fb()}
    function fb(){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');done()}catch(e){}x.remove()}
    document.getElementById('ures').textContent=t};
   H.ujiclr=()=>{M={};sv();render()}};
- return `${top('Uji sebutan 2')}<p class="q">Ini yang salah tadi. Tekan 🔊 untuk dengar, kemudian tekan ✓ Pilih pada bunyi yang betul. Nombor 1 ialah bunyi yang sekarang dalam apps.</p>
+ return `${top('Uji sebutan 3')}<p class="q">Tinggal we dan ze. Tekan 🔊 untuk dengar, kemudian tekan ✓ Pilih pada bunyi yang betul.</p>
 ${CAND.map(([g,c])=>`<div class="urow"><b>${g}</b>${c.map((v,i)=>ch(g,i,v)).join('')}${nn(g)}</div>`).join('')}
 <div class="row"><button class="btn g" data-a="ujicp">📋 Salin keputusan</button></div><p class="q" id="ures" style="font-size:16px"></p>
 <div class="row"><button class="btn" data-a="ujiclr" style="background:#eee;color:#333">Padam semua tanda</button></div>`};
