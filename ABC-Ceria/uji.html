@@ -1236,7 +1236,7 @@ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(cur
 let ZM=1;function fitZoom(){const w=innerWidth,h=innerHeight;const z=(w>560&&h>w*1.3)?w/430:1;ZM=z;const d=document.documentElement;
  if(z>1){d.style.zoom=String(z);d.style.setProperty('--vw',(w/z/100)+'px');d.style.setProperty('--vh',(h/z/100)+'px')}else{d.style.zoom='';d.style.removeProperty('--vw');d.style.removeProperty('--vh')}}
 fitZoom();addEventListener('resize',fitZoom);
-cur={name:/[?&]uji=suara/.test(location.search)?'uji':'splash'};render();
+cur={name:/[?&]uji=suara/.test(location.search)?'uji':'splash'};render();if(location.hash.startsWith('#vok')){try{const S0=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}setTimeout(()=>{stack=[];cur=null;go('sk',{k:0},true)},300)}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{})}
 }
 </script>
