@@ -458,6 +458,17 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 #mq .opts .opt:nth-child(3n){background:#EAF9E6;border-color:#C5EBBB}
 #mq .opts .opt.ok{background:var(--green);border-color:#1d8f5b;color:#fff}
 #mq .opts .opt.no{background:#FFE0E0;border-color:#F5B5B5}
+.fit>#mq{container-type:size}
+.fit>#mq .opts{margin-bottom:auto!important}
+.fit>#mq .prog{margin-bottom:auto}
+#app .fit>#mq .opts,.fit>#mq .opts{display:flex;flex-wrap:wrap;justify-content:center;gap:min(2.4cqh,16px) 3%;width:100%}
+.fit>#mq .opts .opt{flex:0 0 30%;min-height:0!important;height:min(21cqh,30cqw);font-size:min(10cqh,16cqw)}
+.fit>#mq .opts:has(> :nth-child(4)) .opt{flex-basis:44%;height:min(22cqh,40cqw)}
+.fit>#mq .opts:has(> :nth-child(2):last-child) .opt{flex-basis:46%;height:min(38cqh,48cqw)}
+.fit>#mq .opts .opt.pic2{font-size:min(12cqh,19cqw)}
+.fit>#mq .opts:has(> :nth-child(4)) .opt.pic2{font-size:min(13cqh,26cqw)}
+.fit>#mq .opts .opt.pic2 .mini{font-size:.45em}
+.fit>#mq .opts .opt.tw,.fit>#mq .opts .opt.tm{height:min(14cqh,30cqw);font-size:min(5.5cqh,8cqw)}
 #mq:has(.tap>.q:only-child) .opts .opt{min-height:clamp(120px,calc(30*var(--vh)),300px)}
 #gb{justify-content:center;gap:clamp(14px,calc(4*var(--vh)),44px)}
 #gb .prog{align-self:stretch;width:100%;margin-bottom:auto}
@@ -859,8 +870,8 @@ SCR.ayat=({i=0,f=''})=>{const en=cl()==='en';const A=f==='h'?HFW.map(x=>[x[1],x[
 
 /* generic multiple choice game */
 function mcq(title,makeQ,againName,N=20){let qi=0,got=0,miss=false,Q=null,lock=false;
- function q(){miss=false;lock=false;Q=makeQ(qi);const el=document.getElementById('mq');el.innerHTML=`<div class="prog"><i style="width:${qi/N*100}%"></i></div><div class="tap" data-a="mhint">${Q.html}</div><div class="opts">${Q.opts.map((o,j)=>`<button class="opt ${Q.cls||''}" data-a="mpick" data-v="${j}">${o}</button>`).join('')}</div>${Q.nohint?'':`<p class="hint2">👆 ${T('Tekan di atas untuk dengar lagi','Tap above to listen again')}</p>`}`;Q.speak()}
- after=()=>{q();H.mpick=b=>{if(lock)return;const j=+b.dataset.v;if(j===Q.ans){lock=true;b.classList.add('ok');yes();if(!miss){got++;addStars(1)}confetti(8);if(Q.after)Q.after();const Q0=Q;afterSay(()=>{if(Q!==Q0||!document.getElementById('mq'))return;qi++;if(qi<N)q();else done(got,N,againName)},1300,9000)}else{miss=true;no();b.classList.add('no');setTimeout(()=>b.classList.remove('no'),450)}};H.mhint=()=>Q.speak()};
+ function q(){miss=false;lock=false;Q=makeQ(qi);const el=document.getElementById('mq');el.innerHTML=`<div class="prog"><i style="width:${qi/N*100}%"></i></div><div class="tap"${Q.speak?' data-a="mhint"':''}>${Q.html}</div><div class="opts">${Q.opts.map((o,j)=>`<button class="opt ${Q.cls||''}" data-a="mpick" data-v="${j}">${o}</button>`).join('')}</div>${Q.nohint||!Q.speak?'':`<p class="hint2">👆 ${T('Tekan di atas untuk dengar lagi','Tap above to listen again')}</p>`}`;if(Q.speak)Q.speak()}
+ after=()=>{q();H.mpick=b=>{if(lock)return;const j=+b.dataset.v;if(j===Q.ans){lock=true;b.classList.add('ok');yes();if(!miss){got++;addStars(1)}confetti(8);if(Q.after)Q.after();const Q0=Q;afterSay(()=>{if(Q!==Q0||!document.getElementById('mq'))return;qi++;if(qi<N)q();else done(got,N,againName)},1300,9000)}else{miss=true;no();b.classList.add('no');setTimeout(()=>b.classList.remove('no'),450)}};H.mhint=()=>{if(Q.speak)Q.speak()}};
  return `${top(title)}<div class="card" id="mq"></div>`}
 
 SCR.kuizbaca=()=>{const W=allWords();const order=shuf(W);
@@ -999,28 +1010,28 @@ const MATS=[
  ['m_bentuk','🔺',['Bentuk','Shapes'],['Bulatan, segi tiga, segi empat','Circle, triangle, square']]];
 SCR.mat=()=>`${top(T('Matematik','Maths'))}<p class="q">${T('Ikut urutan dari nombor 1.','Go in order, starting from 1.')}</p><div class="list">${MATS.map((m,k)=>`<button class="li ${COLS[k%8]}" data-a="go" data-v="${m[0]}"><span class="em">${m[1]}</span><div><b>${k+1}. ${T(m[2][0],m[2][1])}</b><span>${T(m[3][0],m[3][1])}</span></div></button>`).join('')}</div>`;
 SCR.m_beza=()=>mcq(T('Sama atau lain?','Same or different?'),qi=>{const [a,b]=shuf(MP);const items=shuf([a,a,a,b]);
- return {html:`<p class="q">${T('Pilih yang lain','Pick the one that is different')}</p>`,opts:items,ans:items.indexOf(b),cls:'pic2',speak:()=>say(CT('Pilih yang lain','Pick the one that is different'))}},'m_beza',10);
+ return {html:`<p class="q">${T('Pilih yang lain','Pick the one that is different')}</p>`,opts:items,ans:items.indexOf(b),cls:'pic2'}},'m_beza',10);
 SCR.m_pola=()=>mcq(T('Pola','Patterns'),qi=>{const P=[[0,1],[0,0,1],[0,1,2],[0,1,1]][qi%4];const sym=shuf(MP).slice(0,4);const per=P.length;const n=per===2?4:5;
  const seq=[...Array(n).keys()].map(k=>sym[P[k%per]]);const ans=sym[P[n%per]];const opts=shuf([...new Set(P)].map(x=>sym[x]).concat(per===2||new Set(P).size===2?[sym[3]]:[]));
- return {html:`<div class="cnt">${seq.map(e=>`<span>${e}</span>`).join('')}<span>❓</span></div><p class="q">${T('Apa seterusnya?','What comes next?')}</p>`,opts,ans:opts.indexOf(ans),cls:'pic2',speak:()=>say(CT('Apa seterusnya?','What comes next?'))}},'m_pola',10);
+ return {html:`<div class="cnt">${seq.map(e=>`<span>${e}</span>`).join('')}<span>❓</span></div><p class="q">${T('Apa seterusnya?','What comes next?')}</p>`,opts,ans:opts.indexOf(ans),cls:'pic2'}},'m_pola',10);
 SCR.m_saiz=()=>mcq(T('Besar dan kecil','Big and small'),qi=>{const e=MP[rnd(MP.length)];const big=qi%2===0?rnd(2)===0:rnd(2)===1;const o=shuf([1,0]);
  const qq=big?T('Pilih yang besar','Pick the big one'):T('Pilih yang kecil','Pick the small one');
- return {html:`<p class="q">${qq}</p>`,opts:o.map(b=>`<span style="font-size:${b?'1.15em':'.5em'}">${e}</span>`),ans:o.indexOf(big?1:0),cls:'pic2',speak:()=>say(qq)}},'m_saiz',10);
+ return {html:`<p class="q">${qq}</p>`,opts:o.map(b=>`<span style="font-size:${b?'1.15em':'.5em'}">${e}</span>`),ans:o.indexOf(big?1:0),cls:'pic2'}},'m_saiz',10);
 SCR.m_nombor=()=>{const ord=shuf([0,1,2,3,4,5,6,7,8,9,10]);return mcq(T('Kenal nombor','Numbers'),qi=>{const n=ord[qi%11];const opts=shuf([n,...shuf([...Array(11).keys()].filter(x=>x!==n)).slice(0,2)]);
- return {html:`<p class="q">${T('Tekan nombor','Tap the number')} <b>${nw(n)}</b></p><p class="sum">🔊</p>`,opts:opts.map(String),ans:opts.indexOf(n),speak:()=>say(CT('Tekan nombor '+nw(n),'Tap the number '+nw(n)))}},'m_nombor',10)};
+ return {html:`<p class="q">${T('Tekan nombor','Tap the number')} <b>${nw(n)}</b></p><p class="sum">🔊</p>`,opts:opts.map(String),ans:opts.indexOf(n),speak:()=>say(nw(n))}},'m_nombor',10)};
 SCR.m_seterus=()=>mcq(T('Susunan nombor','Number order'),qi=>{const st=1+rnd(7);const ans=st+3;const opts=shuf([ans,...pickN(ans,[st,st+1,st+2],2)]);
- return {html:`<p class="sum">${st}, ${st+1}, ${st+2}, ❓</p><p class="q">${T('Nombor apa seterusnya?','Which number comes next?')}</p>`,opts:opts.map(String),ans:opts.indexOf(ans),speak:()=>say(CT(nw(st)+', '+nw(st+1)+', '+nw(st+2)+'. Nombor apa seterusnya?',nw(st)+', '+nw(st+1)+', '+nw(st+2)+'. Which number comes next?'))}},'m_seterus',10);
+ return {html:`<p class="sum">${st}, ${st+1}, ${st+2}, ❓</p><p class="q">${T('Nombor apa seterusnya?','Which number comes next?')}</p>`,opts:opts.map(String),ans:opts.indexOf(ans),speak:()=>say(nw(st)+', '+nw(st+1)+', '+nw(st+2))}},'m_seterus',10);
 SCR.m_banyak=()=>mcq(T('Banyak atau sedikit','More or fewer'),qi=>{const e=MP[rnd(MP.length)];let a=1+rnd(9),b=1+rnd(9);while(b===a)b=1+rnd(9);const more=rnd(2)===0;const g=[a,b];
  const qq=more?T('Kumpulan mana lebih banyak?','Which group has more?'):T('Kumpulan mana lebih sedikit?','Which group has fewer?');const want=more?Math.max(a,b):Math.min(a,b);
- return {html:`<p class="q">${qq}</p>`,opts:g.map(n=>`<span class="mini">${nb(n,e)}</span>`),ans:g.indexOf(want),cls:'pic2',speak:()=>say(qq),after:()=>say(nw(want))}},'m_banyak',10);
+ return {html:`<p class="q">${qq}</p>`,opts:g.map(n=>`<span class="mini">${nb(n,e)}</span>`),ans:g.indexOf(want),cls:'pic2',after:()=>say(nw(want))}},'m_banyak',10);
 SCR.m_tambah=()=>mcq(T('Tambah','Add'),qi=>{const a=1+rnd(5),b=1+rnd(Math.min(5,10-a));const c=a+b;const e=MP[rnd(MP.length)];const opts=shuf([c,...pickN(c,[],2)]);
  return {html:`<div class="eq"><span class="cnt">${nb(a,e)}</span><b>+</b><span class="cnt">${nb(b,e)}</span></div><p class="sum">${a} + ${b} = ❓</p>`,opts:opts.map(String),ans:opts.indexOf(c),
-  speak:()=>say(CT(nw(a)+' tambah '+nw(b)+', jadi berapa?',nw(a)+' plus '+nw(b)+' makes how many?')),after:()=>say(CT(nw(a)+' tambah '+nw(b)+' jadi '+nw(c),nw(a)+' plus '+nw(b)+' makes '+nw(c)))}},'m_tambah',10);
+  after:()=>say(CT(nw(a)+' tambah '+nw(b)+' jadi '+nw(c),nw(a)+' plus '+nw(b)+' makes '+nw(c)))}},'m_tambah',10);
 SCR.m_tolak=()=>mcq(T('Tolak','Take away'),qi=>{const a=2+rnd(9),b=1+rnd(Math.min(5,a-1));const c=a-b;const e=MP[rnd(MP.length)];const opts=shuf([c,...shuf([...Array(11).keys()].filter(x=>x!==c&&x<=10)).slice(0,2)]);
  return {html:`<div class="cnt">${nb(c,e)}${nb(b,e,'gone')}</div><p class="sum">${a} − ${b} = ❓</p>`,opts:opts.map(String),ans:opts.indexOf(c),
-  speak:()=>say(CT(nw(a)+' tolak '+nw(b)+', tinggal berapa?',nw(a)+' take away '+nw(b)+' leaves how many?')),after:()=>say(CT(nw(a)+' tolak '+nw(b)+' tinggal '+nw(c),nw(a)+' take away '+nw(b)+' leaves '+nw(c)))}},'m_tolak',10);
+  after:()=>say(CT(nw(a)+' tolak '+nw(b)+' tinggal '+nw(c),nw(a)+' take away '+nw(b)+' leaves '+nw(c)))}},'m_tolak',10);
 SCR.m_bentuk=()=>{const ord=shuf([0,1,2,3,0,1,2,3,0,1]);return mcq(T('Bentuk','Shapes'),qi=>{const k=ord[qi];const opts=shuf([k,...shuf([0,1,2,3].filter(x=>x!==k)).slice(0,2)]);const nm=SHP[k][cl()==='en'?1:0];
- return {html:`<p class="q">${T('Mana','Where is the')} <b>${nm}</b>?</p>`,opts:opts.map(j=>`<span class="shp">${SHP[j][2]}</span>`),ans:opts.indexOf(k),cls:'pic2',speak:()=>say(CT('Mana '+nm+'?','Where is the '+nm+'?'))}},'m_bentuk',10)};
+ return {html:`<p class="q">${T('Mana','Where is the')} <b>${nm}</b>?</p>`,opts:opts.map(j=>`<span class="shp">${SHP[j][2]}</span>`),ans:opts.indexOf(k),cls:'pic2',speak:()=>say(nm)}},'m_bentuk',10)};
 /* Wang: syiling sen dan wang kertas ringgit */
 const WANG=[['5','sen','lima sen','five sen'],['10','sen','sepuluh sen','ten sen'],['20','sen','dua puluh sen','twenty sen'],['50','sen','lima puluh sen','fifty sen'],
  ['RM1','#1E88E5','satu ringgit','one ringgit'],['RM5','#2E7D32','lima ringgit','five ringgit'],['RM10','#D32F2F','sepuluh ringgit','ten ringgit']];
@@ -1028,7 +1039,7 @@ const wLabel=w=>w[1]==='sen'?w[0]+' sen':w[0];
 const wSvg=w=>w[1]==='sen'?`<svg viewBox="0 0 100 100" data-w="${wLabel(w)}"><circle cx="50" cy="50" r="44" fill="#F2D675" stroke="#B8902E" stroke-width="5"/><text x="50" y="54" font-size="34" font-weight="700" text-anchor="middle" fill="#5D4100">${w[0]}</text><text x="50" y="76" font-size="17" font-weight="700" text-anchor="middle" fill="#5D4100">sen</text></svg>`
  :`<svg viewBox="0 0 100 100" data-w="${w[0]}"><rect x="2" y="20" width="96" height="60" rx="6" fill="${w[1]}"/><rect x="8" y="26" width="84" height="48" rx="4" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><text x="50" y="61" font-size="30" font-weight="700" text-anchor="middle" fill="#fff">${w[0]}</text></svg>`;
 SCR.m_wang=()=>{const ord=shuf([0,1,2,3,4,5,6,...shuf([0,1,2,3,4,5,6]).slice(0,3)]);return mcq(T('Wang','Money'),qi=>{const k=ord[qi];const opts=shuf([k,...shuf([0,1,2,3,4,5,6].filter(x=>x!==k)).slice(0,2)]);const w=WANG[k];const sp=cl()==='en'?w[3]:w[2];
- return {html:`<p class="q">${T('Mana','Where is')} <b>${wLabel(w)}</b>?</p>`,opts:opts.map(j=>`<span class="mny">${wSvg(WANG[j])}</span>`),ans:opts.indexOf(k),cls:'pic2',speak:()=>say(CT('Mana '+sp+'?','Where is '+sp+'?'))}},'m_wang',10)};
+ return {html:`<p class="q">${T('Mana','Where is')} <b>${wLabel(w)}</b>?</p>`,opts:opts.map(j=>`<span class="mny">${wSvg(WANG[j])}</span>`),ans:opts.indexOf(k),cls:'pic2',speak:()=>say(sp)}},'m_wang',10)};
 /* Masa: waktu, jam penuh, hari */
 const WAKTU=[['pagi','morning','🌅'],['tengah hari','midday','☀️'],['malam','night','🌙']];
 const HARI=[['Isnin','Monday'],['Selasa','Tuesday'],['Rabu','Wednesday'],['Khamis','Thursday'],['Jumaat','Friday'],['Sabtu','Saturday'],['Ahad','Sunday']];
@@ -1036,16 +1047,16 @@ const clock=h=>{let t='';for(let i=1;i<=12;i++){const a=(i*30-90)*Math.PI/180;t+
  const a=((h%12)*30-90)*Math.PI/180;return `<svg viewBox="0 0 100 100" class="clk" data-h="${h}"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#E53935" stroke-width="4"/>${t}<line x1="50" y1="50" x2="50" y2="22" stroke="#1E88E5" stroke-width="3.5" stroke-linecap="round"/><line x1="50" y1="50" x2="${(50+19*Math.cos(a)).toFixed(1)}" y2="${(50+19*Math.sin(a)).toFixed(1)}" stroke="#222" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#222"/></svg>`};
 SCR.m_masa=()=>{const hs=shuf([1,2,3,4,5,6,7,8,9,10,11,12]);const en=cl()==='en';return mcq(T('Masa','Time'),qi=>{const ty=qi%3;
  if(ty===0){const k=rnd(3);const opts=shuf([0,1,2]);const nm=WAKTU[k][en?1:0];const qq=en?'Which one is '+nm+'?':'Mana waktu '+nm+'?';
-  return {html:`<p class="q">${en?'Which one is':'Mana waktu'} <b>${nm}</b>?</p>`,opts:opts.map(j=>WAKTU[j][2]),ans:opts.indexOf(k),cls:'pic2',speak:()=>say(qq)}}
+  return {html:`<p class="q">${en?'Which one is':'Mana waktu'} <b>${nm}</b>?</p>`,opts:opts.map(j=>WAKTU[j][2]),ans:opts.indexOf(k),cls:'pic2',speak:()=>say(nm)}}
  if(ty===1){const h=hs[qi];const opts=shuf([h,...shuf([1,2,3,4,5,6,7,8,9,10,11,12].filter(x=>x!==h)).slice(0,2)]);
-  return {html:`${clock(h)}<p class="q">${T('Pukul berapa?','What time is it?')}</p>`,opts:opts.map(x=>x+':00'),ans:opts.indexOf(h),cls:'tm',speak:()=>say(CT('Pukul berapa?','What time is it?')),after:()=>say(en?(h<=10?nw(h):h===11?'eleven':'twelve')+" o'clock":'Pukul '+(h<=10?nw(h):h===11?'sebelas':'dua belas'))}}
+  return {html:`${clock(h)}<p class="q">${T('Pukul berapa?','What time is it?')}</p>`,opts:opts.map(x=>x+':00'),ans:opts.indexOf(h),cls:'tm',after:()=>say(en?(h<=10?nw(h):h===11?'eleven':'twelve')+" o'clock":'Pukul '+(h<=10?nw(h):h===11?'sebelas':'dua belas'))}}
  const d=rnd(7);const nx=(d+1)%7;const opts=shuf([nx,...shuf([0,1,2,3,4,5,6].filter(x=>x!==nx&&x!==d)).slice(0,2)]);const dn=j=>HARI[j][en?1:0];const qq=en?'Today is '+dn(d)+'. What day is tomorrow?':'Hari ini '+dn(d)+'. Esok hari apa?';
- return {html:`<p class="q">${en?'Today is':'Hari ini'} <b>${dn(d)}</b>.<br>${en?'What day is tomorrow?':'Esok hari apa?'}</p>`,opts:opts.map(dn),ans:opts.indexOf(nx),cls:'tw',speak:()=>say(qq),after:()=>say(dn(nx))}},'m_masa',9)};
+ return {html:`<p class="q">${en?'Today is':'Hari ini'} <b>${dn(d)}</b>.<br>${en?'What day is tomorrow?':'Esok hari apa?'}</p>`,opts:opts.map(dn),ans:opts.indexOf(nx),cls:'tw',speak:()=>say(dn(d)),after:()=>say(dn(nx))}},'m_masa',9)};
 const KIRA_P=['🍎','🍌','🐟','⭐','🎈','🚗','🐤','🍊','⚽','🌸'];
 SCR.kira=()=>{const ns=shuf([1,2,3,4,5,6,7,8,9,10,1,2,3,4,5,6,7,8,9,10]);
  return mcq(T('Kira','Count'),qi=>{const n=ns[qi];const e=KIRA_P[qi%KIRA_P.length];const others=shuf([1,2,3,4,5,6,7,8,9,10].filter(x=>x!==n)).slice(0,2);const opts=shuf([n,...others]);
   const nw=KAD[3].c[n-1][cl()==='en'?1:0];
-  return {html:`<div class="cnt">${Array(n).fill(`<span>${e}</span>`).join('')}</div><p class="q">${T('Ada berapa?','How many?')}</p>`,opts:opts.map(String),ans:opts.indexOf(n),speak:()=>say(CT('Ada berapa?','How many?')),after:()=>say(nw)}},'kira',20)};
+  return {html:`<div class="cnt">${Array(n).fill(`<span>${e}</span>`).join('')}</div><p class="q">${T('Ada berapa?','How many?')}</p>`,opts:opts.map(String),ans:opts.indexOf(n),after:()=>say(nw)}},'kira',20)};
 SCR.warna=()=>{const C=KAD[2].c;const ord=[...shuf([...C.keys()]),...shuf([...C.keys()])];
  return mcq(T('Warna','Colours'),qi=>{const j=ord[qi];const c=C[j];const nm=c[cl()==='en'?1:0];const others=shuf([...C.keys()].filter(x=>x!==j)).slice(0,2);const opts=shuf([j,...others]);
   return {html:`<span class="pic">🎨</span><p class="q">${T('Pilih warna','Pick the colour')} <b class="cw">${esc(nm)}</b></p>`,opts:opts.map(o=>`<span class="dot" style="background:${C[o][2].slice(2)}"></span>`),ans:opts.indexOf(j),cls:'pic2',speak:()=>say(nm),after:()=>say(nm)}},'warna',20)};
