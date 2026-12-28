@@ -994,7 +994,7 @@ SCR.lang2=()=>{CL=S.lang==='en'?'bm':'en';const en=CL==='en';
 /* ---------- Writing ---------- */
 let wcol=CRAY[0];
 /* stroke order (uppercase), box x 0..100, y 0 (top) .. 100 (baseline) */
-function arc(cx,cy,rx,ry,a0,a1,n=24){const p=[];for(let k=0;k<=n;k++){const a=(a0+(a1-a0)*k/n)*Math.PI/180;p.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)])}return p}
+function arc(cx,cy,rx,ry,a0,a1,n=48){const p=[];for(let k=0;k<=n;k++){const a=(a0+(a1-a0)*k/n)*Math.PI/180;p.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)])}return p}
 const STROKES={
  A:[[[50,0],[10,100]],[[50,0],[90,100]],[[26,64],[74,64]]],
  B:[[[15,0],[15,100]],[[15,0],[55,0],...arc(55,24,28,24,-90,90),[15,48]],[[15,48],[58,48],...arc(58,74,30,26,-90,90),[15,100]]],
@@ -1116,7 +1116,7 @@ function initCanvas(ch,set,idx){const cw=document.getElementById('cw');
 function layout(){const{Wd,Hd,ch}=W;const base=Hd*0.72,capTop=Hd*0.2;const c=document.createElement('canvas').getContext('2d');c.font='700 100px Andika,Arial,sans-serif';
  const m=c.measureText('H');const asc=(m.actualBoundingBoxAscent||72)/100;let fs=(base-capTop)/asc;c.font=`700 ${fs}px Andika,Arial,sans-serif`;const tw=c.measureText(ch).width;if(tw>Wd*0.9)fs*=Wd*0.9/tw;
  W.fs=fs;W.base=base;W.capH=asc*fs;W.pen=Math.max(14,W.capH*0.22);W.font=`700 ${fs}px Andika,Arial,sans-serif`;
- W.P=W.set!=='name'&&STROKES[ch]||null;if(W.P){W.sc=W.capH/100;W.oy=base-W.capH;W.ox=Wd/2-50*W.sc;W.T=W.capH*0.16;W.pen=W.T*1.05}}
+ W.P=W.set!=='name'&&STROKES[ch]||null;if(W.P){W.sc=W.capH/100;W.oy=base-W.capH;W.ox=Wd/2-50*W.sc;W.T=W.capH*0.17;W.pen=W.T*1.05}}
 function wpath(c,k){const{P,sc,ox,oy}=W;c.beginPath();P.forEach(st=>{st.forEach((q,j)=>{const x=(ox+q[0]*sc)*k,y=(oy+q[1]*sc)*k;j?c.lineTo(x,y):c.moveTo(x,y)})})}
 function wstroke(c,k,w,col){c.save();c.lineCap='round';c.lineJoin='round';c.lineWidth=w*k;c.strokeStyle=col||'#000';wpath(c,k);c.stroke();c.restore()}
 function glyph(ctx,k,mode,extra){ctx.save();ctx.scale(k,k);ctx.font=W.font;ctx.textAlign='center';ctx.textBaseline='alphabetic';
