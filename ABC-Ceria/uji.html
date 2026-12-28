@@ -1249,5 +1249,11 @@ if(/[?&]at=/.test(location.search))addEventListener('load',()=>setTimeout(async(
   document.querySelector('[data-a=wcheck]').click();await sl(100);res.push(W.ch+':'+(document.getElementById('wm').textContent.match(/⭐/g)||[]).length)}
  out.textContent='AUTOTRACE '+set+' '+res.join(' ');document.body.appendChild(out)},1200));
 </script>
+<script>
+if(/[?&]pv=/.test(location.search))addEventListener('load',()=>setTimeout(async()=>{const set=new URLSearchParams(location.search).get('pv');const sl=ms=>new Promise(r=>setTimeout(r,ms));
+ const box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:99999;background:#ddd;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;overflow:auto';
+ const N=set==='num'?10:26;for(let i=0;i<N;i++){go('tulis',{set,i},true);await sl(300);const cg=document.getElementById('cg');const im=new Image();im.src=cg.toDataURL();im.style.cssText='width:200px;height:200px;background:#fff';box.appendChild(im)}
+ document.body.appendChild(box)},1200));
+</script>
 </body>
 </html>
