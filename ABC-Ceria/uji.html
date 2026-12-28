@@ -600,11 +600,12 @@ function pickVoice(lg){lg=lg||cl();
  return l.find(v=>g.test(v.name))||l.find(v=>/google/i.test(v.name))||l[0];
 }
 function voiceKind(){const v=pickVoice(S.lang);if(!TTS)return 'none';if(!v)return 'none';const x=v.lang.toLowerCase();return x.startsWith('ms')?'ms':x.startsWith('id')?'id':'en'}
-/* Suara Melayu baca suku kata pendek sebagai perkataan Inggeris/singkatan (do, co, be...). Ejaan sebutan: */
-const SYLSAY={ca:'cah',pa:'pah',va:'vah',co:'coh',do:'doh',go:'goh',ho:'hoh',jo:'joh',lo:'loh',mo:'moh',no:'noh',po:'poh',so:'soh',to:'toh',yo:'yoh',hi:'hih',pi:'pih',be:'b\u0115',he:'h\u0115',me:'m\u0115',we:'w\u0115',ye:'y\u0115',re:'r\u0115',ne:'n\u0115',se:'s\u0115',fe:'f\u0115',ve:'v\u0115'};
-const ESYL=new Set(['be','he','me','we','ye','re','ne','se','fe','ve']);
-function bmSay(t){const w=t.split(' ');if(w.length===1)return SYLSAY[t]||t;
- if(w.every(x=>/^[a-z]{1,4}$/.test(x)))return w.map(x=>ESYL.has(x)?x:(SYLSAY[x]||x)).join(', ');return t}
+/* Suara Melayu baca suku kata pendek sebagai perkataan Inggeris/singkatan (do, co, be, hi, ga...).
+   Jadi setiap suku kata KV diberi ejaan sebutan: KV(a,i,o,u)+h -> "bah", "doh"; KV(e) -> e pepet "bĕ". */
+const KV=/^(ng|ny|sy|kh|[bcdfghjklmnpqrstvwxyz])([aeiou])$/;
+function sylSay(x,ctx){const m=KV.exec(x);if(!m)return x;return m[2]==='e'?(ctx?x:m[1]+'\u0115'):x+'h'}
+function bmSay(t){const w=t.split(' ');if(w.length===1)return sylSay(t);
+ if(w.every(x=>/^[a-z]{1,4}$/.test(x)))return w.map(x=>sylSay(x,1)).join(', ');return t}
 let SQ=0;
 function say(parts,lg){lg=lg||cl();
  if(!TTS)return;
@@ -1162,7 +1163,7 @@ SCR.stiker=()=>{const have=Math.min(Math.floor(S.stars/STEP),STK.length);const n
  <div class="stk">${STK.map((s,i)=>i<have?`<div>${s}</div>`:`<div class="lock">🔒<br>${(i+1)*STEP} ⭐</div>`).join('')}</div>`};
 
 SCR.uji=()=>{let n=0;const b=(lbl,v,raw)=>`<button class="ub" data-a="ujis" data-v="${esc(v)}" data-r="${raw?1:''}"><small>${++n}</small>${esc(lbl)}</button>`;
- const CAND=[['N',['N','enn','\u00e8n','en']],['be',['b\u0115','ber','b\u00ea','be']],['ca',['cah','ca','cha']],['co',['coh','c\u00f4','co']],['do',['doh','d\u00f4','do']],['lebah',['lebah','l\u0115bah','lerbah']]];
+ const CAND=[['N',['N','enn','\u00e8n']],['be',['b\u0115','ber','b\u00ea']],['he',['h\u0115','her','h\u00ea']],['ca',['cah','cha']],['co',['coh','c\u00f4']],['do',['doh','d\u00f4']],['ga',['gah','g\u00e2']],['hi',['hih','hee']],['ja',['jah','j\u00e2']],['lebah',['lebah','l\u0115bah','lerbah']]];
  const CS='bcdfghjklmnprstwyz'.split('');
  return `${top('Uji sebutan')}<p class="q">Tekan setiap butang dan dengar. Beritahu nombor yang bunyinya salah.</p>
 <h2>1. Pilihan ejaan</h2>${CAND.map(([w,c])=>`<div class="urow"><b>${w}</b>${c.map(x=>b(x,x,1)).join('')}</div>`).join('')}
@@ -1233,13 +1234,13 @@ addEventListener('load',()=>setTimeout(async()=>{const sl=ms=>new Promise(r=>set
  go('tulis',{set:'up',i:13});await sl(600);flush('tulis N');
  go('tulis',{set:'low',i:12});await sl(600);flush('tulis m');
  go('tulis',{set:'num',i:3});await sl(600);flush('tulis 3');
- go('sk',{k:1});await sl(300);__U=[];for(const v of ['ba','be','ca','co','do','de']){const b=document.querySelector(`[data-a=sayt][data-v=${v}]`);b.click();await sl(500)}flush('sk grid');
+ go('sk',{k:1});await sl(300);__U=[];for(const k of [2]){};for(const v of ['ba','be','ca','co','do','de','ga','he','hi','ja']){say(v);await sl(300)}flush('sk grid');
  document.querySelector('[data-a=sayw]').click();await sl(1500);flush('sayw bola');
  go('sk',{k:4});await sl(300);__U=[];document.querySelectorAll('[data-a=sayw]')[1].click();await sl(1500);flush('sayw pena');
  go('uji');await sl(300);__U=[];for(const b of [...document.querySelectorAll('[data-a=ujis]')].slice(0,4))b.click(),await sl(300);flush('uji first4 '+document.querySelectorAll('[data-a=ujis]').length);
  go('eja',{i:3});await sl(500);__U=[];for(let k=0;k<6;k++){clk('[data-a=estep]');await sl(120)}flush('eja level4 steps');
  go('dengar');await sl(500);flush('dengar');
- go('kecil');await sl(500);flush('kecil');
+ go('kecil');await sl(500);flush('kecil');go('kata',{i:0});await sl(600);flush('kata');go('gabung',{k:1});await sl(600);__U=[];document.querySelector('[data-a=ghint]')&&document.querySelector('[data-a=ghint]').click();await sl(800);flush('gabung hint');
  document.body.appendChild(out)},1500));
 </script>
 </body>
