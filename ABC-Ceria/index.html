@@ -480,7 +480,10 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .ays .wd.hf{font-size:clamp(40px,min(calc(14*var(--vw)),calc(8*var(--vh))),80px)}
 .tile.qt .em{font-size:clamp(40px,min(calc(13*var(--vw)),calc(7*var(--vh))),70px);width:clamp(64px,min(calc(22*var(--vw)),calc(12*var(--vh))),120px);height:clamp(64px,min(calc(22*var(--vw)),calc(12*var(--vh))),120px)}
 .tile.qt b{font-size:clamp(17px,min(calc(5*var(--vw)),calc(2.8*var(--vh))),28px)}
-#app.tl .cw{margin:auto}
+#app.tl .cw{margin:auto auto 0}
+.wcols{display:flex;gap:clamp(8px,calc(2.4*var(--vw)),14px);justify-content:center;flex:none;margin:12px 0 auto}
+.wcols button{width:clamp(34px,calc(10*var(--vw)),48px);aspect-ratio:1;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 0 var(--line);padding:0}
+.wcols button.on{transform:scale(1.18);box-shadow:0 0 0 3px #333}
 </style>
 </head>
 <body>
@@ -574,7 +577,9 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],
 const QSVG='<svg viewBox="0 0 100 100" aria-label="Quran"><path d="M22 92 L78 56 M78 92 L22 56" stroke="#8B5A2B" stroke-width="8" stroke-linecap="round"/><path d="M50 40 C38 30 20 28 8 32 L8 70 C20 66 38 68 50 78 Z" fill="#1E7A46"/><path d="M50 40 C62 30 80 28 92 32 L92 70 C80 66 62 68 50 78 Z" fill="#239152"/><path d="M50 40 L50 78" stroke="#F2C94C" stroke-width="3"/><circle cx="29" cy="52" r="7" fill="#F2C94C"/><circle cx="71" cy="52" r="7" fill="#F2C94C"/></svg>';
 const pic=p=>p===XILO?XSVG:p==='qsvg'?QSVG:p;
 const hw=i=>cl()==='en'?[HURUF[i][3],HURUF[i][4]]:[HURUF[i][1],HURUF[i][2]];
-const lname=i=>(cl()==='en'?LNAME_EN:LNAME_BM)[i];
+/* Nama huruf disebut oleh suara English (sama macam sebutan huruf di Malaysia: ei, bi, si ... zed).
+   Suara Melayu baca 'en' sebagai 'encik', jadi nama huruf tidak dihantar ke suara Melayu. */
+const lname=i=>'#L'+i;
 
 /* ---------- Speech ---------- */
 const TTS='speechSynthesis' in window;
@@ -592,10 +597,11 @@ function voiceKind(){const v=pickVoice(S.lang);if(!TTS)return 'none';if(!v)retur
 function say(parts,lg){lg=lg||cl();
  if(!TTS)return;
  if(typeof parts==='string')parts=[{t:parts}];
+ parts=parts.map(p=>{const m=/^#L(\d+)$/.exec(p.t||'');return m?Object.assign({},p,{t:LNAME_EN[+m[1]],lg:'en'}):p});
  try{speechSynthesis.cancel()}catch(e){}
  const v=pickVoice(lg);
- setTimeout(()=>{parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p.t);
-  u.lang=v?v.lang:(lg==='en'?'en-GB':'ms-MY');if(v)u.voice=v;
+ setTimeout(()=>{parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p.t);const pl=p.lg||lg,pv=p.lg&&p.lg!==lg?pickVoice(p.lg):v;
+  u.lang=pv?pv.lang:(pl==='en'?'en-GB':'ms-MY');if(pv)u.voice=pv;
   u.pitch=S.voice==='girl'?1.3:0.75;u.rate=S.slow?0.65:0.85;
   if(p.s)u.onstart=p.s;if(p.e)u.onend=p.e;speechSynthesis.speak(u)})},60);
 }
@@ -726,7 +732,7 @@ SCR.baca=()=>{const L=rdLevels();const open=i=>i===0||(L[i-1].ayat?open(i-1):lvD
    if(L[i].ayat)go('ayat',{i:0,f:L[i].ayat===true?'':L[i].ayat});else go('eja',{i})}};
  return `${top(T('Membaca','Reading'))}<p class="hi2 rh">${T('Ikut jalan, buka tahap baru!','Follow the path to open new levels!')} 🚩</p><div class="path" id="path"><svg></svg>${L.map((l,i)=>`<button class="lv ${i%2?'r':'l'}${lvDone(l)?' dn':''}${open(i)?'':' lk'}${i===curI?' cur':''}" data-a="lvl" data-v="${i}"><span class="ln ${COLS[i%8]}">${open(i)?pic(l.e):'🔒'}${lvDone(l)?'<i>⭐</i>':''}</span><span class="lt2"><b>${T('Tahap','Level')} ${i+1}</b><span>${esc(l.name)}</span></span></button>`).join('')}</div>`};
 SCR.eja=({i})=>{const L=rdLevels();const l=L[i];const W=l.w;const en=cl()==='en';S.rd=S.rd||{};
- const ln=c=>{const k=c.charCodeAt(0)-97;return en?(SND[c]||c):(LNAME_BM[k]||c)};
+ const ln=c=>{const k=c.charCodeAt(0)-97;return en?(SND[c]||c):(k>=0&&k<26?lname(k):c)};
  const steps=W.map(w=>{const st=[];w.parts.forEach((p,pi)=>{[...p].forEach((c,ci)=>st.push({k:'l',pi,ci,t:ln(c)}));if(w.parts.length>1)st.push({k:'s',pi,t:p})});st.push({k:'w',t:w.w});return st});
  const pos=W.map(()=>0);const nextL=L[i+1];
  const dots=()=>W.map(w=>`<i class="${S.rd[rkey(w.w)]?'on':''}"></i>`).join('');
@@ -829,7 +835,7 @@ SCR.cari=()=>{const Wd=shuf(susunWords());
   const S_=slider(sl,Wd.length,0,j=>{say(Wd[j].w);tone([700],0.06)});say(Wd[0].w);
   H.sword=()=>say(Wd[S_.idx].w);
   const slideOf=el=>el.closest('.slide');
-  const place=(tile,box)=>{box.textContent=tile.dataset.c;box.classList.add('f','pop');tile.classList.add('used');say(tile.dataset.c);yes();
+  const place=(tile,box)=>{box.textContent=tile.dataset.c;box.classList.add('f','pop');tile.classList.add('used');{const k=tile.dataset.c.toLowerCase().charCodeAt(0)-97;say(k>=0&&k<26?lname(k):tile.dataset.c)}yes();
    const sd=slideOf(box);if([...sd.querySelectorAll('.box')].every(x=>x.classList.contains('f'))){const j=+sd.dataset.i;const w=Wd[j].w;sd.querySelector('.ins').innerHTML=`⭐ ${T('Pandainya!','Well done!')}<span class="nx">👉 ${T('Leret untuk perkataan seterusnya','Swipe for the next word')}</span>`;confetti(14);addStars(1);setTimeout(()=>say([{t:w},{t:CT('Pandainya!','Well done!')}]),350)}};
   const wrong=tile=>{no();tile.classList.add('no');setTimeout(()=>tile.classList.remove('no'),450)};
   const nextBox=sd=>[...sd.querySelectorAll('.box')].find(x=>!x.classList.contains('f'));
@@ -988,7 +994,7 @@ SCR.lang2=()=>{CL=S.lang==='en'?'bm':'en';const en=CL==='en';
 /* ---------- Writing ---------- */
 let wcol=CRAY[0];
 /* stroke order (uppercase), box x 0..100, y 0 (top) .. 100 (baseline) */
-function arc(cx,cy,rx,ry,a0,a1,n=24){const p=[];for(let k=0;k<=n;k++){const a=(a0+(a1-a0)*k/n)*Math.PI/180;p.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)])}return p}
+function arc(cx,cy,rx,ry,a0,a1,n=48){const p=[];for(let k=0;k<=n;k++){const a=(a0+(a1-a0)*k/n)*Math.PI/180;p.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)])}return p}
 const STROKES={
  A:[[[50,0],[10,100]],[[50,0],[90,100]],[[26,64],[74,64]]],
  B:[[[15,0],[15,100]],[[15,0],[55,0],...arc(55,24,28,24,-90,90),[15,48]],[[15,48],[58,48],...arc(58,74,30,26,-90,90),[15,100]]],
@@ -1015,7 +1021,45 @@ const STROKES={
  W:[[[5,0],[27,100],[50,30],[73,100],[95,0]]],
  X:[[[12,0],[88,100]],[[88,0],[12,100]]],
  Y:[[[12,0],[50,50]],[[88,0],[50,50]],[[50,50],[50,100]]],
- Z:[[[12,0],[88,0],[12,100],[88,100]]]
+ Z:[[[12,0],[88,0],[12,100],[88,100]]],
+ /* huruf kecil: y 40 = garis x-height, 100 = garis dasar, 135 = bawah */
+ a:[arc(48,70,28,30,-30,-360),[[76,40],[76,100]]],
+ b:[[[22,0],[22,100]],arc(50,70,28,30,180,540)],
+ c:[arc(52,70,30,30,-40,-320)],
+ d:[arc(50,70,28,30,-30,-360),[[78,0],[78,100]]],
+ e:[[[24,70],[78,70],...arc(51,70,27,30,0,-310)]],
+ f:[[...arc(62,18,16,18,-20,-180),[46,100]],[[28,42],[66,42]]],
+ g:[arc(48,70,28,30,-30,-360),[[76,40],[76,118],...arc(52,118,24,17,0,160)]],
+ h:[[[22,0],[22,100]],[[22,64],...arc(50,64,28,24,180,360),[78,100]]],
+ i:[[[50,40],[50,100]],[[50,17],[50,19]]],
+ j:[[[58,40],[58,118],...arc(36,118,22,17,0,160)],[[58,17],[58,19]]],
+ k:[[[25,0],[25,100]],[[72,40],[25,76]],[[42,64],[76,100]]],
+ l:[[[50,0],[50,100]]],
+ m:[[[12,40],[12,100]],[[12,62],...arc(31,62,19,22,180,360),[50,100]],[[50,62],...arc(69,62,19,22,180,360),[88,100]]],
+ n:[[[22,40],[22,100]],[[22,64],...arc(50,64,28,24,180,360),[78,100]]],
+ o:[arc(50,70,30,30,-90,-450)],
+ p:[[[22,40],[22,135]],arc(50,70,28,30,180,540)],
+ q:[arc(48,70,28,30,-30,-360),[[76,40],[76,135]]],
+ r:[[[30,40],[30,100]],[[30,66],...arc(52,64,22,24,180,300)]],
+ s:[[...arc(50,55,24,15,-20,-270),...arc(50,85,25,15,-90,150)]],
+ t:[[[45,10],[45,100]],[[24,40],[70,40]]],
+ u:[[[22,40],[22,76],...arc(50,76,28,24,180,0),[78,40]],[[78,40],[78,100]]],
+ v:[[[18,40],[50,100],[82,40]]],
+ w:[[[6,40],[28,100],[50,52],[72,100],[94,40]]],
+ x:[[[20,40],[80,100]],[[80,40],[20,100]]],
+ y:[[[18,40],[51,100]],[[82,40],[34,135]]],
+ z:[[[20,40],[80,40],[20,100],[80,100]]],
+ /* nombor */
+ '0':[arc(50,50,32,50,-90,-450)],
+ '1':[[[32,20],[52,0],[52,100]]],
+ '2':[[...arc(50,28,30,28,-160,10),[20,100],[82,100]]],
+ '3':[[...arc(48,25,28,25,-160,90),...arc(48,75,32,25,-90,160)]],
+ '4':[[[60,0],[15,68],[88,68]],[[62,30],[62,100]]],
+ '5':[[[28,0],[24,45],...arc(50,68,30,32,-140,150)],[[28,0],[76,0]]],
+ '6':[[...arc(56,50,30,50,-70,-180),...arc(50,70,28,30,180,-180)]],
+ '7':[[[18,0],[82,0],[40,100]]],
+ '8':[[...arc(50,25,24,25,-30,-270),...arc(50,75,28,25,-90,270),...arc(50,25,24,25,90,-30)]],
+ '9':[arc(50,30,28,30,-10,-360),[[78,30],[78,100]]]
 };
 const SCOL=['#E53935','#1E88E5','#2EC27E','#8E24AA'];
 let DEMO=0;
@@ -1023,7 +1067,7 @@ function badges(st){const out=[];const along=(s,want)=>{let d=0;for(let k=1;k<s.
  st.forEach(s=>{const a=s[0],b=along(s,4),dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;let p=[a[0]-dx/l*16,a[1]-dy/l*16];
   if(out.some(o=>Math.hypot(o[0]-p[0],o[1]-p[1])<23))p=along(s,32);out.push(p)});return out}
 function demo(cv,ch){const st=STROKES[ch];if(!st||!cv)return;const id=++DEMO;const dpr=Math.min(window.devicePixelRatio||1,2);const sz=cv.clientWidth||110;cv.width=sz*dpr;cv.height=sz*dpr;const g=cv.getContext('2d');if(!g)return;
- const m=sz*0.2,sc=(sz-2*m)/100,P=p=>[m+p[0]*sc,m+p[1]*sc];
+ const m=sz*0.16,my=Math.max(100,...st.flat().map(q=>q[1])),sc=(sz-2*m)/my,P=p=>[m+(sz-2*m-100*sc)/2+p[0]*sc,m+p[1]*sc];
  const L=st.map(s=>{let l=[0];for(let k=1;k<s.length;k++)l.push(l[k-1]+Math.hypot(s[k][0]-s[k-1][0],s[k][1]-s[k-1][1]));return l});
  const per=st.map((s,j)=>600+L[j][L[j].length-1]*9),gap=350,total=per.reduce((a,b)=>a+b+gap,0)+1300;let t0=null;
  const path=(s,upto,lens)=>{g.beginPath();const a=P(s[0]);g.moveTo(a[0],a[1]);let end=a,dir=null;for(let k=1;k<s.length;k++){if(lens[k]<=upto){const q=P(s[k]);g.lineTo(q[0],q[1]);dir=[q[0]-end[0],q[1]-end[1]];end=q}else{const f=(upto-lens[k-1])/(lens[k]-lens[k-1]);const p0=s[k-1],p1=s[k];const q=P([p0[0]+(p1[0]-p0[0])*f,p0[1]+(p1[1]-p0[1])*f]);g.lineTo(q[0],q[1]);dir=[q[0]-end[0],q[1]-end[1]];end=q;break}}g.stroke();return{end,dir}};
@@ -1038,7 +1082,7 @@ function demo(cv,ch){const st=STROKES[ch];if(!st||!cv)return;const id=++DEMO;con
 const WSET={up:()=>HURUF.map(h=>h[0]),low:()=>HURUF.map(h=>h[0].toLowerCase()),num:()=>'0123456789'.split('')};
 function wName(){if(!W)return '';if(W.set==='num')return nw(+W.ch);if(W.set==='name')return W.ch;return lname(HURUF.findIndex(h=>h[0]===W.ch.toUpperCase()))}
 SCR.tulis=({i=0,set='up'})=>{if(!WSET[set])set='up';const CH=WSET[set]();const N=CH.length;i=((i%N)+N)%N;const ch=CH[i];
- wcol=CRAY[i%CRAY.length];const hasDemo=!!STROKES[ch];
+ wcol=CRAY[i%6];const hasDemo=!!STROKES[ch];
  after=()=>{initCanvas(ch,set,i);if(hasDemo)demo(document.getElementById('demo'),ch);say(wName());
   let x0=null,y0=null;const inCw=e=>e.target.closest&&e.target.closest('#cw,button,.demo');
   SW.down=e=>{if(cur.name!=='tulis'||inCw(e)){x0=null;return}x0=e.clientX;y0=e.clientY};
@@ -1047,17 +1091,18 @@ SCR.tulis=({i=0,set='up'})=>{if(!WSET[set])set='up';const CH=WSET[set]();const N
  <div class="wsets">${[['up','ABC'],['low','abc'],['num','123']].map(([k,l])=>`<button class="wst${k===set?' on':''}" data-a="wset" data-v="${k}">${l}</button>`).join('')}</div>
  <div class="wtop"><canvas id="demo" class="demo"${hasDemo?'':' style="display:none"'} data-a="demo" aria-label="${T('Cara menulis','How to write')}"></canvas><div class="msg" id="wm">${hasDemo?T('Lihat petak, kemudian tulis','Watch, then write'):T('Ikut garisan dengan jari','Trace it with your finger')} ☝️</div></div>
  <div class="cw" id="cw"><canvas id="cg"></canvas><canvas id="ci"></canvas></div>
+ <div class="wcols">${CRAY.slice(0,6).map(c=>`<button data-a="col" data-v="${c}" class="${c===wcol?'on':''}" style="background:${c}" aria-label="${T('Warna','Colour')}"></button>`).join('')}</div>
  <div class="row" id="wrow"><button class="btn r" data-a="wclear">🧽 ${T('Padam','Clear')}</button><button class="btn g" data-a="wcheck">✅ ${T('Siap','Done')}</button></div>
  <p class="hint2">👆 ${set==='num'?T('Leret untuk nombor lain','Swipe for another number'):T('Leret untuk huruf lain','Swipe for another letter')}</p>`};
 
 let W=null;const SW={down:null,up:null};app.addEventListener('pointerdown',e=>SW.down&&SW.down(e));app.addEventListener('pointerup',e=>SW.up&&SW.up(e));
 function initCanvas(ch,set,idx){const cw=document.getElementById('cw');
- const size=Math.max(200,Math.min(app.clientWidth-28,window.innerHeight/ZM-330,560));const wide=set==='name';const Wd=wide?app.clientWidth-28:size,Hd=wide?Math.min(size,Math.round(Wd*0.55)):size;
+ const size=Math.max(200,Math.min(app.clientWidth-28,window.innerHeight/ZM-390,560));const wide=set==='name';const Wd=wide?app.clientWidth-28:size,Hd=wide?Math.min(size,Math.round(Wd*0.55)):size;
  cw.style.width=Wd+'px';cw.style.height=Hd+'px';const dpr=Math.min(window.devicePixelRatio||1,2);
  const cg=document.getElementById('cg'),ci=document.getElementById('ci');[cg,ci].forEach(c=>{c.width=Wd*dpr;c.height=Hd*dpr});
  const raw=document.createElement('canvas'),mk=document.createElement('canvas');[raw,mk].forEach(c=>{c.width=Wd*dpr;c.height=Hd*dpr});
  W={ch,set,idx,Wd,Hd,dpr,cg,ci,raw,mk,ink:false,strokes:[]};
- const draw=()=>{layout();drawGuide();const m=mk.getContext('2d');m.clearRect(0,0,mk.width,mk.height);m.fillStyle='#000';m.strokeStyle='#000';glyph(m,dpr,'fill');glyph(m,dpr,'stroke',5)};draw();
+ const draw=()=>{layout();drawGuide();const m=mk.getContext('2d');m.clearRect(0,0,mk.width,mk.height);m.fillStyle='#000';m.strokeStyle='#000';if(W.P)wstroke(m,dpr,W.T+2);else{glyph(m,dpr,'fill');glyph(m,dpr,'stroke',5)}};draw();
  (document.fonts&&document.fonts.load?document.fonts.load('700 100px Andika').catch(()=>{}):Promise.resolve()).then(draw);
  let drawing=false,last=null;const ctx=ci.getContext('2d'),rctx=raw.getContext('2d');
  const clip=()=>{ctx.save();ctx.globalCompositeOperation='destination-in';ctx.drawImage(mk,0,0);ctx.restore()};
@@ -1070,20 +1115,32 @@ function initCanvas(ch,set,idx){const cw=document.getElementById('cw');
 }
 function layout(){const{Wd,Hd,ch}=W;const base=Hd*0.72,capTop=Hd*0.2;const c=document.createElement('canvas').getContext('2d');c.font='700 100px Andika,Arial,sans-serif';
  const m=c.measureText('H');const asc=(m.actualBoundingBoxAscent||72)/100;let fs=(base-capTop)/asc;c.font=`700 ${fs}px Andika,Arial,sans-serif`;const tw=c.measureText(ch).width;if(tw>Wd*0.9)fs*=Wd*0.9/tw;
- W.fs=fs;W.base=base;W.capH=asc*fs;W.pen=Math.max(14,W.capH*0.22);W.font=`700 ${fs}px Andika,Arial,sans-serif`}
+ W.fs=fs;W.base=base;W.capH=asc*fs;W.pen=Math.max(14,W.capH*0.22);W.font=`700 ${fs}px Andika,Arial,sans-serif`;
+ W.P=W.set!=='name'&&STROKES[ch]||null;if(W.P){const lo=W.set==='low';W.capH=Hd*(lo?0.58:0.72);W.base=Hd*(lo?0.66:0.85);W.sc=W.capH/100;W.oy=W.base-W.capH;W.ox=Wd/2-50*W.sc;W.T=W.capH*0.17;W.pen=W.T*1.05}}
+function wpath(c,k){const{P,sc,ox,oy}=W;c.beginPath();P.forEach(st=>{st.forEach((q,j)=>{const x=(ox+q[0]*sc)*k,y=(oy+q[1]*sc)*k;j?c.lineTo(x,y):c.moveTo(x,y)})})}
+function wstroke(c,k,w,col){c.save();c.lineCap='round';c.lineJoin='round';c.lineWidth=w*k;c.strokeStyle=col||'#000';wpath(c,k);c.stroke();c.restore()}
 function glyph(ctx,k,mode,extra){ctx.save();ctx.scale(k,k);ctx.font=W.font;ctx.textAlign='center';ctx.textBaseline='alphabetic';
  if(mode==='fill')ctx.fillText(W.ch,W.Wd/2,W.base);else{ctx.lineWidth=extra;ctx.lineJoin='round';ctx.strokeText(W.ch,W.Wd/2,W.base)}ctx.restore()}
 function drawGuide(){const{cg,dpr,Wd,Hd}=W;const g=cg.getContext('2d');g.clearRect(0,0,cg.width,cg.height);
  const line=(y,dash,col,w)=>{g.save();g.setLineDash(dash);g.strokeStyle=col;g.lineWidth=w*dpr;g.beginPath();g.moveTo(0,y*dpr);g.lineTo(Wd*dpr,y*dpr);g.stroke();g.restore()};
- const xh=W.base-W.capH*0.68;line(W.base-W.capH,[],'#F3D7D7',2);line(xh,[10*dpr,8*dpr],'#BFDDF0',2);line(W.base,[],'#F4A6A6',3);
- g.fillStyle='#FFE9A8';glyph(g,dpr,'fill');g.save();g.setLineDash([9,7]);g.strokeStyle='#9A8F7A';glyph(g,dpr,'stroke',3);g.restore()}
+ const xh=W.base-W.capH*(W.P?0.6:0.68);line(W.base-W.capH,[],'#F3D7D7',2);line(xh,[10*dpr,8*dpr],'#BFDDF0',2);line(W.base,[],'#F4A6A6',3);
+ if(!W.P){g.fillStyle='#FFE9A8';glyph(g,dpr,'fill');g.save();g.setLineDash([9,7]);g.strokeStyle='#9A8F7A';glyph(g,dpr,'stroke',3);g.restore();return}
+ const{T,sc,ox,oy,P}=W,k=dpr,X=q=>[(ox+q[0]*sc)*k,(oy+q[1]*sc)*k];
+ wstroke(g,k,T+Math.max(5,T*0.2),'#F48FB1');wstroke(g,k,T,'#FFFFFF');
+ g.save();g.setLineDash([Math.max(6,sc*4)*k,Math.max(5,sc*3.5)*k]);wstroke(g,k,Math.max(2.5,sc*0.9),'#8E8E8E');g.restore();
+ const len=st=>{let l=[0];for(let j=1;j<st.length;j++)l.push(l[j-1]+Math.hypot(st[j][0]-st[j-1][0],st[j][1]-st[j-1][1]));return l};
+ const at=(st,L,d)=>{for(let j=1;j<st.length;j++)if(L[j]>=d){const f=(d-L[j-1])/((L[j]-L[j-1])||1);return[[st[j-1][0]+(st[j][0]-st[j-1][0])*f,st[j-1][1]+(st[j][1]-st[j-1][1])*f],[st[j][0]-st[j-1][0],st[j][1]-st[j-1][1]]]}const n=st.length-1;return[st[n],[st[n][0]-st[n-1][0],st[n][1]-st[n-1][1]]]};
+ const arrow=(q,d)=>{const p=X(q),l=Math.hypot(d[0],d[1])||1,ux=d[0]/l,uy=d[1]/l,h=Math.max(7,T*0.32)*k;g.fillStyle='#6D6D6D';g.beginPath();g.moveTo(p[0]+ux*h*0.6,p[1]+uy*h*0.6);g.lineTo(p[0]-ux*h*0.5-uy*h*0.55,p[1]-uy*h*0.5+ux*h*0.55);g.lineTo(p[0]-ux*h*0.5+uy*h*0.55,p[1]-uy*h*0.5-ux*h*0.55);g.closePath();g.fill()};
+ const used=[];P.forEach((st,i)=>{const L=len(st),tot=L[L.length-1];if(tot>8){[0.55,Math.max(0.6,(tot-7)/tot)].forEach(f=>{const[q,d]=at(st,L,tot*f);arrow(q,d)})}
+  let q=st[0];if(used.some(u=>Math.hypot(u[0]-q[0],u[1]-q[1])<T/sc*0.9))q=at(st,L,Math.min(tot*0.4,T/sc*1.1))[0];used.push(q);
+  const c=X(q),r=Math.max(10,T*0.36)*k;g.fillStyle='#EC407A';g.beginPath();g.arc(c[0],c[1],r,0,7);g.fill();g.fillStyle='#fff';g.font=`700 ${r*1.3}px Andika,Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(i+1,c[0],c[1]+r*0.08)})}
 function checkWriting(){if(!W)return;const m=document.getElementById('wm');if(!W.ink){m.textContent=T('Cuba tulis dulu ☝️','Try writing first ☝️');return}
  const k=160/Math.max(W.Wd,W.Hd),w=Math.ceil(W.Wd*k),h=Math.ceil(W.Hd*k);const mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:true})};
- const a=mk(),b=mk(),c=mk();glyph(a,k,'fill');glyph(b,k,'fill');b.fillStyle='#000';glyph(b,k,'stroke',W.pen*1.1);c.drawImage(W.raw,0,0,w,h);
+ const a=mk(),b=mk(),c=mk();if(W.P){wstroke(a,k,W.T*0.55);wstroke(b,k,W.T*1.9)}else{glyph(a,k,'fill');glyph(b,k,'fill');b.fillStyle='#000';glyph(b,k,'stroke',W.pen*1.1)}c.drawImage(W.raw,0,0,w,h);
  const A=a.getImageData(0,0,w,h).data,B=b.getImageData(0,0,w,h).data,C=c.getImageData(0,0,w,h).data;let ma=0,cov=0,ink=0,inside=0;
  for(let p=3;p<A.length;p+=4){const g=A[p]>100,d=B[p]>40,n=C[p]>60;if(g){ma++;if(n)cov++}if(n){ink++;if(d)inside++}}
  const cr=ma?cov/ma:0,ir=ink?inside/ink:0;let st=0;if(ir>=0.7){st=cr>=0.75?3:cr>=0.55?2:cr>=0.35?1:0}
- if(st>0){const key=W.set+':'+W.ch;S.wrote[key]=Math.max(S.wrote[key]||0,st);save();m.innerHTML=`${'⭐'.repeat(st)} ${st===3?T('Hebat!','Awesome!'):st===2?T('Bagus!','Good job!'):T('Boleh lagi!','Nice try!')}`;yes();confetti(st*6);addStars(st);W.done=true;const isN=W.set==='num';say(cl()==='en'?'Well done! This is the '+(isN?'number ':'letter ')+wName()+'.':'Pandainya! Ini '+(isN?'nombor ':'huruf ')+wName()+'.');m.innerHTML=`${'⭐'.repeat(st)} ${T('Pandainya!','Well done!')} <span class="nx">👉 ${isN?T('Leret untuk nombor seterusnya','Swipe for the next number'):T('Leret untuk huruf seterusnya','Swipe for the next letter')}</span>`}
+ if(st>0){const key=W.set+':'+W.ch;S.wrote[key]=Math.max(S.wrote[key]||0,st);save();m.innerHTML=`${'⭐'.repeat(st)} ${st===3?T('Hebat!','Awesome!'):st===2?T('Bagus!','Good job!'):T('Boleh lagi!','Nice try!')}`;yes();confetti(st*6);addStars(st);W.done=true;const isN=W.set==='num';say(isN?(cl()==='en'?'Well done! This is the number '+wName()+'.':'Pandainya! Ini nombor '+wName()+'.'):W.set==='name'?(cl()==='en'?'Well done! This is '+wName()+'.':'Pandainya! Ini '+wName()+'.'):[{t:CT('Pandainya! Ini huruf','Well done! This is the letter')},{t:wName()}]);m.innerHTML=`${'⭐'.repeat(st)} ${T('Pandainya!','Well done!')} <span class="nx">👉 ${isN?T('Leret untuk nombor seterusnya','Swipe for the next number'):T('Leret untuk huruf seterusnya','Swipe for the next letter')}</span>`}
  else{no();m.textContent=ir<0.7?T('Cuba ikut garisan huruf 🙂','Try to stay on the letter 🙂'):T('Teruskan, lengkapkan huruf ✏️','Keep going, finish the letter ✏️')}}
 
 SCR.stiker=()=>{const have=Math.min(Math.floor(S.stars/STEP),STK.length);const nxt=STEP-(S.stars%STEP);
