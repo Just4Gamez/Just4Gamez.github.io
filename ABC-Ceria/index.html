@@ -755,7 +755,7 @@ SCR.sk=({k})=>{const l=SK[k];let h=top(T(l.t,l.t));
   const upd=j=>{const x=G[j];h1.textContent=SK[x.g].t;const mine=G.map((y,i)=>[y,i]).filter(([y])=>y.g===x.g);const last=j===G.length-1;
    dt.innerHTML=`<span class="dots">${mine.map(([y,i])=>`<i class="${i===j?'on':''}"></i>`).join('')}</span> ${last?'':'· 👉 '+T('atau leret','or swipe')}`;
    document.querySelectorAll('.gbslot').forEach(e=>{e.removeAttribute('id');e.innerHTML=''});GBT++;
-   if(x.t==='c'){const el=sl.children[j].querySelector('.gbslot');el.id='gb';gabungGame(x.g,(g,t)=>{win();confetti(30);el.innerHTML=`<div class="em" style="font-size:80px">${g===t?'🏆':'🎉'}</div><h2>${g===t?T('Hebat!','Awesome!'):T('Bagus!','Good job!')}</h2><p style="font-size:24px">${T('Betul','Correct')}: <b>${g} / ${t}</b> ⭐</p><div class="row"><button class="btn g" data-a="gbagain">🔁 ${T('Main lagi','Play again')}</button></div>`;H.gbagain=()=>upd(S_.idx);say(g===t?T('Hebat!','Awesome!'):T('Bagus!','Good job!'))})}};
+   if(x.t==='c'){const el=sl.children[j].querySelector('.gbslot');el.id='gb';gabungGame(x.g,(g,t)=>{win();confetti(30);el.innerHTML=`<div class="em" style="font-size:80px">${g===t?'🏆':'🎉'}</div><h2>${g===t?T('Hebat!','Awesome!'):T('Bagus!','Good job!')}</h2><p style="font-size:24px">${T('Betul','Correct')}: <b>${g} / ${t}</b> ⭐</p><div class="row"><button class="btn g" data-a="gbagain">🔁 ${T('Main lagi','Play again')}</button></div>`;H.gbagain=()=>upd(S_.idx)})}};
   const S_=slider(sl,G.length,st,j=>{sayStop();upd(j);tone([700],0.06)});upd(st);
   const fitG=()=>{sl.querySelectorAll('.skg').forEach(gd=>{gd.style.width='';gd.style.gridTemplateRows='';const n=+gd.style.getPropertyValue('--n')||3,gp=parseFloat(getComputedStyle(gd).columnGap)||12;const hh=(gd.querySelector('.skh')||{}).offsetHeight||40;
     const w=(gd.clientWidth-gp*(n-1))/n,h=(gd.clientHeight-hh-gp*5-8)/5;const th=Math.max(48,Math.min(h,w*0.95));gd.style.gridTemplateRows=`auto repeat(5,${th}px)`;gd.style.setProperty('--th',th+'px');gd.style.width=Math.min(gd.parentNode.clientWidth,(th*1.25)*n+gp*(n-1))+'px'})};
@@ -778,7 +778,7 @@ function gabungGame(k,onEnd){const tok=++GBT;const en=cl()==='en';const words=en
 SCR.gabung=({k})=>{const en=cl()==='en';after=()=>gabungGame(k,(g,t)=>done(g,t,'gabung',{k}));
  return `${top(en?T('Eja perkataan','Build the word'):T('Cantum suku kata','Join the syllables'))}<p class="q">${en?T('Tekan huruf ikut urutan.','Tap the letters in order.'):T('Tekan suku kata ikut urutan.','Tap the syllables in order.')}</p><div class="card" id="gb"></div>`};
 
-function done(got,tot,again,arg){win();confetti(30);overlay(`<div class="em">${got===tot?'🏆':got>=tot/2?'🎉':'👍'}</div><h2>${got===tot?T('Hebat!','Awesome!'):got>=tot/2?T('Bagus!','Good job!'):T('Cuba lagi!','Keep trying!')}</h2><p style="font-size:22px">${T('Betul','Correct')}: <b>${got} / ${tot}</b> ⭐</p><div class="row"><button class="btn g" data-a="again" data-v="${again}" data-x='${JSON.stringify(arg||{})}'>🔁 ${T('Cuba lagi','Try again')}</button><button class="btn w" data-a="back">🏠 ${T('Menu','Menu')}</button></div>`);say(got===tot?T('Hebat!','Awesome!'):T('Bagus!','Good job!'))}
+function done(got,tot,again,arg){win();confetti(30);overlay(`<div class="em">${got===tot?'🏆':got>=tot/2?'🎉':'👍'}</div><h2>${got===tot?T('Hebat!','Awesome!'):got>=tot/2?T('Bagus!','Good job!'):T('Cuba lagi!','Keep trying!')}</h2><p style="font-size:22px">${T('Betul','Correct')}: <b>${got} / ${tot}</b> ⭐</p><div class="row"><button class="btn g" data-a="again" data-v="${again}" data-x='${JSON.stringify(arg||{})}'>🔁 ${T('Cuba lagi','Try again')}</button><button class="btn w" data-a="back">🏠 ${T('Menu','Menu')}</button></div>`);}
 
 function rdLevels(){const en=cl()==='en';const mk=x=>({parts:x.slice(0,-1),w:x.slice(0,-1).join(''),p:x[x.length-1]});
  const nm=ws=>ws.slice(0,2).map(x=>x.parts.join('-')).join(', ');
@@ -807,7 +807,7 @@ SCR.eja=({i})=>{const L=rdLevels();const l=L[i];const W=l.w;const en=cl()==='en'
   const fin=()=>{const sd=sl.children[W.length];const all=lvDone(l);
    sd.querySelector('.fin').innerHTML=all?`<div class="tro">🏆</div><p class="w1">${T('Tahap '+(i+1)+' selesai!','Level '+(i+1)+' done!')}</p><p class="q">${nextL?T('Tahap '+(i+2)+' sudah dibuka 🔓','Level '+(i+2)+' is open 🔓'):T('Semua tahap selesai!','All levels done!')}</p><button class="obtn" data-a="enext">${nextL?T('Tahap seterusnya','Next level')+' 👉':T('Kembali ke peta','Back to the map')+' 🗺️'}</button>`
     :`<div class="tro">📖</div><p class="w1">${T('Ada perkataan belum dibaca','Some words are not read yet')}</p><button class="obtn" data-a="eback">${T('Baca lagi','Read them')} 👈</button>`;
-   if(all){win();confetti(30);say(CT('Pandainya! Tahap '+(i+1)+' selesai!','Well done! Level '+(i+1)+' is done!'))}};
+   if(all){win();confetti(30)}};
   const S_=slider(sl,W.length+1,0,j=>{tone([700],0.06);if(j===W.length)fin()});
   H.estep=()=>{const j=S_.idx;if(j>=W.length)return;const sd=sl.children[j];const st=steps[j];const ew=sd.querySelector('.ew');const es=[...sd.querySelectorAll('.es')];const out=sd.querySelector('.esay');
    if(pos[j]>=st.length){ew.classList.remove('pop');void ew.offsetWidth;ew.classList.add('pop');say(en?[{t:W[j].w}]:[{t:W[j].parts.join(' ')},{t:W[j].w}]);return}
@@ -816,7 +816,7 @@ SCR.eja=({i})=>{const L=rdLevels();const l=L[i];const W=l.w;const en=cl()==='en'
     out.innerHTML=W[j].parts.slice(0,x.pi).map(p=>`<b>${esc(p)}</b>`).join(' ')+(x.pi?' · ':'')+[...W[j].parts[x.pi]].slice(0,x.ci+1).map(esc).join(' + ')}
    else if(x.k==='s'){es[x.pi].classList.add('on','cur');tone([660,880],0.06);say(x.t);out.innerHTML=W[j].parts.slice(0,x.pi+1).map(p=>`<b>${esc(p)}</b>`).join(' · ')}
    else{es.forEach(e=>e.classList.add('on'));ew.classList.add('all','pop');const m=sd.querySelector('.mystery');m.classList.add('open','pop');yes();confetti(16);
-    out.innerHTML=`<b class="big2">${esc(W[j].w)}</b> ⭐`;say([{t:x.t},{t:CT('Pandainya!','Well done!')}]);
+    out.innerHTML=`<b class="big2">${esc(W[j].w)}</b> ⭐`;say([{t:x.t}]);
     if(!S.rd[rkey(W[j].w)]){S.rd[rkey(W[j].w)]=1;save();addStars(1)}
     sd.querySelector('.ins').innerHTML=`⭐ ${T('Pandainya!','Well done!')}<span class="nx">👉 ${T('Leret untuk perkataan seterusnya','Swipe for the next word')}</span>`;
     sd.querySelector('.obtn').innerHTML=`🔊 ${T('Dengar lagi','Hear again')}`;document.querySelectorAll('.edots').forEach(d=>d.innerHTML=dots())}
@@ -882,7 +882,7 @@ SCR.jodoh=()=>{const RS=jodohRounds();const q=t=>({pw:T('Padankan gambar dengan 
    const tryPair=(x,y)=>{if(!x||!y||x===y)return false;const xa=!!x.closest('.mA'),ya=!!y.closest('.mA');if(xa===ya)return false;const A=xa?x:y,B=xa?y:x;
     if(A.classList.contains('ok')||B.classList.contains('ok'))return false;
     if(A.dataset.k===B.dataset.k){const n=area.querySelectorAll('.mA .mi.ok').length;const c=JCOL[n%JCOL.length];mk(anchor(A),anchor(B),c);A.classList.add('ok');B.classList.add('ok');A.style.borderColor=c;B.style.borderColor=c;yes();say(B.dataset.say||'');
-     if(area.querySelectorAll('.mA .mi:not(.ok)').length===0){const sd=area.closest('.slide');sd.querySelector('.ins').innerHTML=`⭐ ${T('Pandainya!','Well done!')}<span class="nx">👉 ${T('Leret untuk soalan seterusnya','Swipe for the next one')}</span>`;confetti(14);addStars(1);say(CT('Pandainya!','Well done!'),null,{add:1})}
+     if(area.querySelectorAll('.mA .mi:not(.ok)').length===0){const sd=area.closest('.slide');sd.querySelector('.ins').innerHTML=`⭐ ${T('Pandainya!','Well done!')}<span class="nx">👉 ${T('Leret untuk soalan seterusnya','Swipe for the next one')}</span>`;confetti(14);addStars(1);}
      return true}
     const g=mk(anchor(A),anchor(B),'#9E9E9E');setTimeout(()=>g.classList.add('fade'),60);setTimeout(()=>g.remove(),750);no();return true};
    area.querySelectorAll('.mi').forEach(it=>{
@@ -903,7 +903,7 @@ SCR.cari=()=>{const Wd=shuf(susunWords());
   H.sword=()=>say(Wd[S_.idx].w);
   const slideOf=el=>el.closest('.slide');
   const place=(tile,box)=>{box.textContent=tile.dataset.c;box.classList.add('f','pop');tile.classList.add('used');{const k=tile.dataset.c.toLowerCase().charCodeAt(0)-97;say(k>=0&&k<26?lname(k):tile.dataset.c)}yes();
-   const sd=slideOf(box);if([...sd.querySelectorAll('.box')].every(x=>x.classList.contains('f'))){const j=+sd.dataset.i;const w=Wd[j].w;sd.querySelector('.ins').innerHTML=`⭐ ${T('Pandainya!','Well done!')}<span class="nx">👉 ${T('Leret untuk perkataan seterusnya','Swipe for the next word')}</span>`;confetti(14);addStars(1);say([{t:w},{t:CT('Pandainya!','Well done!')}],null,{add:1})}};
+   const sd=slideOf(box);if([...sd.querySelectorAll('.box')].every(x=>x.classList.contains('f'))){const j=+sd.dataset.i;const w=Wd[j].w;sd.querySelector('.ins').innerHTML=`⭐ ${T('Pandainya!','Well done!')}<span class="nx">👉 ${T('Leret untuk perkataan seterusnya','Swipe for the next word')}</span>`;confetti(14);addStars(1);say([{t:w}],null,{add:1})}};
   const wrong=tile=>{no();tile.classList.add('no');setTimeout(()=>tile.classList.remove('no'),450)};
   const nextBox=sd=>[...sd.querySelectorAll('.box')].find(x=>!x.classList.contains('f'));
   H.stap=tile=>{const sd=slideOf(tile),bx=nextBox(sd);if(!bx)return;if(bx.dataset.c===tile.dataset.c)place(tile,bx);else wrong(tile)};
@@ -1207,7 +1207,7 @@ function checkWriting(){if(!W)return;const m=document.getElementById('wm');if(!W
  const A=a.getImageData(0,0,w,h).data,B=b.getImageData(0,0,w,h).data,C=c.getImageData(0,0,w,h).data;let ma=0,cov=0,ink=0,inside=0;
  for(let p=3;p<A.length;p+=4){const g=A[p]>100,d=B[p]>40,n=C[p]>60;if(g){ma++;if(n)cov++}if(n){ink++;if(d)inside++}}
  const cr=ma?cov/ma:0,ir=ink?inside/ink:0;let st=0;if(ir>=0.7){st=cr>=0.75?3:cr>=0.55?2:cr>=0.35?1:0}
- if(st>0){const key=W.set+':'+W.ch;S.wrote[key]=Math.max(S.wrote[key]||0,st);save();m.innerHTML=`${'⭐'.repeat(st)} ${st===3?T('Hebat!','Awesome!'):st===2?T('Bagus!','Good job!'):T('Boleh lagi!','Nice try!')}`;yes();confetti(st*6);addStars(st);W.done=true;const isN=W.set==='num';say(isN?(cl()==='en'?'Well done! This is the number '+wName()+'.':'Pandainya! Ini nombor '+wName()+'.'):W.set==='name'?(cl()==='en'?'Well done! This is '+wName()+'.':'Pandainya! Ini '+wName()+'.'):[{t:CT('Pandainya! Ini huruf','Well done! This is the letter')},{t:wName()}]);m.innerHTML=`${'⭐'.repeat(st)} ${T('Pandainya!','Well done!')} <span class="nx">👉 ${isN?T('Leret untuk nombor seterusnya','Swipe for the next number'):T('Leret untuk huruf seterusnya','Swipe for the next letter')}</span>`}
+ if(st>0){const key=W.set+':'+W.ch;S.wrote[key]=Math.max(S.wrote[key]||0,st);save();m.innerHTML=`${'⭐'.repeat(st)} ${st===3?T('Hebat!','Awesome!'):st===2?T('Bagus!','Good job!'):T('Boleh lagi!','Nice try!')}`;yes();confetti(st*6);addStars(st);W.done=true;const isN=W.set==='num';say([{t:wName()}]);m.innerHTML=`${'⭐'.repeat(st)} ${T('Pandainya!','Well done!')} <span class="nx">👉 ${isN?T('Leret untuk nombor seterusnya','Swipe for the next number'):T('Leret untuk huruf seterusnya','Swipe for the next letter')}</span>`}
  else{no();m.textContent=ir<0.7?T('Cuba ikut garisan huruf 🙂','Try to stay on the letter 🙂'):T('Teruskan, lengkapkan huruf ✏️','Keep going, finish the letter ✏️')}}
 
 SCR.stiker=()=>{const have=Math.min(Math.floor(S.stars/STEP),STK.length);const nxt=STEP-(S.stars%STEP);
