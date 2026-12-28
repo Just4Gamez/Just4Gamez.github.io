@@ -1250,15 +1250,17 @@ const PIC={
  yoyo:()=>CVC(100,114,72)+CVC(100,114,50)+CVC(100,114,22)+CVC(58,72,7)+CVC(142,72,7)+CVC(58,156,7)+CVC(142,156,7)+CVL('M100 114 L100 22 M92 14 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0'),
  zirafah:()=>CVB(54,128,13,56,5)+CVB(76,128,13,56,5)+CVB(108,128,13,56,5)+CVB(130,128,13,56,5)+CVL('M40 110 C28 118 28 132 24 142 M140 18 L142 6 M152 20 L156 8')+CVE(92,112,56,30)+CVR('M110 106 L130 38 L156 44 L148 114 Z')+CVC(142,6,4)+CVC(156,8,4)+CVR('M136 20 C152 12 170 18 182 34 C188 42 180 50 170 48 C160 46 150 44 140 42 C132 38 130 26 136 20 Z')+CVE(132,28,9,5)+CVK(156,28,3.5)+CVK(178,38,2)+CVE(68,104,9,7)+CVE(94,98,8,6)+CVE(112,120,9,7)+CVE(78,124,8,6)+CVE(144,64,5,7)+CVE(140,92,5,7)
 };
+PIC.bintang=()=>CVP(cvPoly(100,108,86,5,-90).split(' ').map((q,k,a)=>{const[x,y]=q.split(',').map(Number),t=(-90+k*72+36)*Math.PI/180;return q+' '+(100+38*Math.cos(t)).toFixed(1)+','+(108+38*Math.sin(t)).toFixed(1)}).join(' '));
+PIC.belon=()=>CVL('M100 150 C92 166 108 176 100 196')+CVP('92,156 108,156 100,144')+CVE(100,84,56,66)+CVL('M72 60 C76 48 84 40 94 36');
 const CVLET={A:'ayam',B:'bola',C:'cawan',D:'dadu',E:'epal',F:'feri',G:'gajah',H:'harimau',I:'ikan',J:'jam',K:'kucing',L:'lori',M:'matahari',N:'nanas',O:'oren',P:'pisang',Q:'quran',R:'rumah',S:'sudu',T:'telur',U:'ular',V:'van',W:'wau',X:'xilofon',Y:'yoyo',Z:'zirafah'};
 const CVEN={A:['epal','Apple'],B:['bola','Ball'],C:['kucing','Cat'],E:['telur','Egg'],F:['ikan','Fish'],K:['wau','Kite'],O:['oren','Orange'],S:['matahari','Sun'],V:['van','Van'],X:['xilofon','Xylophone'],Y:['yoyo','Yo-yo']};
-const CVNUM=['','epal','bola','oren','ikan','telur','epal','bola','oren','ikan'],CVNW={epal:['epal','apples'],bola:['bola','balls'],oren:['oren','oranges'],ikan:['ikan','fish'],telur:['telur','eggs']};
+const CVNUM=['','epal','bola','oren','bintang','belon','epal','bintang','belon','oren'],CVNW={epal:['epal','apples'],bola:['bola','balls'],oren:['oren','oranges'],bintang:['bintang','stars'],belon:['belon','balloons']};
 const CVPAL=['#E53935','#FB8C00','#FDD835','#43A047','#1E88E5','#8E24AA','#F06292','#8D6E63','#4DD0E1','#90A4AE'];
 const CVF={};let cvcol=CVPAL[0];
 function cvInfo(set,ch){if(set==='num'){const n=+ch,k=CVNUM[n];if(!k)return null;const en=cl()==='en';
-  const cols=n<=1?1:n<=4?2:3,rows=Math.ceil(n/cols),cell=200/Math.max(cols,rows),sc=cell/200*0.92,oy=(200-rows*cell)/2;let g='';
-  for(let j=0;j<n;j++){const r=Math.floor(j/cols),inRow=Math.min(cols,n-r*cols),ox=(200-inRow*cell)/2;g+=`<g style="--sw:${(2.6/sc).toFixed(1)}" transform="translate(${(ox+(j-r*cols)*cell+cell*0.04).toFixed(1)} ${(oy+r*cell+cell*0.04).toFixed(1)}) scale(${sc.toFixed(3)})">${PIC[k]()}</g>`}
-  return{key:'N:'+n,svg:g,big:String(n),word:`${n} ${CVNW[k][en?1:0]}`,say:nw(n)+' '+CVNW[k][en?1:0]}}
+  const cols=n<=1?1:n<=4?2:3,rows=Math.ceil(n/cols),cell=200/Math.max(cols,rows),sc=cell/200*0.98,oy=(200-rows*cell)/2;let g='';
+  for(let j=0;j<n;j++){const r=Math.floor(j/cols),inRow=Math.min(cols,n-r*cols),ox=(200-inRow*cell)/2;g+=`<g style="--sw:${(1.9/sc).toFixed(1)}" transform="translate(${(ox+(j-r*cols)*cell+cell*0.01).toFixed(1)} ${(oy+r*cell+cell*0.01).toFixed(1)}) scale(${sc.toFixed(3)})">${PIC[k]()}</g>`}
+  return{key:'N:'+n,svg:g,big:String(n),word:CVNW[k][en?1:0],say:nw(n)+' '+CVNW[k][en?1:0]}}
  const L=ch.toUpperCase(),e=cl()==='en'&&CVEN[L];const k=e?e[0]:CVLET[L];if(!k)return null;const j=HURUF.findIndex(h=>h[0]===L);const w=e?e[1]:HURUF[j][1];
  return{key:'L:'+L+(e?':en':''),svg:PIC[k](),big:ch,word:w,say:w}}
 function cvHasPage(set,ch){return set!=='num'||ch!=='0'}
