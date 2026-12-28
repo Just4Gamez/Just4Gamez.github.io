@@ -390,6 +390,12 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .eq b{font-size:clamp(34px,calc(9*var(--vw)),54px);color:var(--red)}
 .eq .cnt{margin:2px;max-width:min(calc(40*var(--vw)),200px)}
 .gone{position:relative}
+.eq2{display:flex;flex-direction:column;align-items:center;gap:min(1.6cqh,12px);width:100%}
+.grp{display:grid;grid-template-columns:repeat(var(--c,5),auto);justify-content:center;gap:min(.6cqh,6px) 2.6cqw;padding:min(1.4cqh,12px) 3%;border-radius:26px;width:92%;box-sizing:border-box;font-size:min(9cqh,13.6cqw);line-height:1.12}
+.grp.g1{background:#E8F5FF;border:4px solid #BFE0FA}
+.grp.g2{background:#FFF0E5;border:4px solid #FAD3B8}
+.eq2 .pl{font-size:min(7cqh,12cqw);color:#fff;background:#E53935;border-radius:50%;width:1.35em;height:1.35em;display:flex;align-items:center;justify-content:center;line-height:1;font-weight:800;box-shadow:0 4px 0 #B71C1C}
+.fit>#mq .eq2+.sum{font-size:min(7.4cqh,12cqw);margin:min(1.4cqh,10px) 0 0}
 .gone i{opacity:.3;font-style:normal}
 .gone::after{content:'✖';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#E53935;font-size:.9em;font-weight:700}
 .sum{font-size:clamp(30px,calc(8*var(--vw)),48px);font-weight:700;margin:4px 0}
@@ -1031,10 +1037,10 @@ SCR.m_banyak=()=>mcq(T('Banyak atau sedikit','More or fewer'),qi=>{const e=MP[rn
  const qq=more?T('Kumpulan mana lebih banyak?','Which group has more?'):T('Kumpulan mana lebih sedikit?','Which group has fewer?');const want=more?Math.max(a,b):Math.min(a,b);
  return {html:`<p class="q">${qq}</p>`,opts:g.map(n=>`<span class="mini">${nb(n,e)}</span>`),ans:g.indexOf(want),cls:'pic2',after:()=>say(nw(want))}},'m_banyak',10);
 SCR.m_tambah=()=>mcq(T('Tambah','Add'),qi=>{const a=1+rnd(5),b=1+rnd(Math.min(5,10-a));const c=a+b;const e=MP[rnd(MP.length)];const opts=shuf([c,...pickN(c,[],2)]);
- return {html:`<div class="eq"><span class="cnt">${nb(a,e)}</span><b>+</b><span class="cnt">${nb(b,e)}</span></div><p class="sum">${a} + ${b} = ❓</p>`,opts:opts.map(String),ans:opts.indexOf(c),
+ return {html:`<div class="eq2"><div class="grp g1" style="--c:${Math.min(a,5)}">${nb(a,e)}</div><b class="pl">+</b><div class="grp g2" style="--c:${Math.min(b,5)}">${nb(b,e)}</div></div><p class="sum">${a} + ${b} = ❓</p>`,opts:opts.map(String),ans:opts.indexOf(c),
   after:()=>say(CT(nw(a)+' tambah '+nw(b)+' jadi '+nw(c),nw(a)+' plus '+nw(b)+' makes '+nw(c)))}},'m_tambah',10);
 SCR.m_tolak=()=>mcq(T('Tolak','Take away'),qi=>{const a=2+rnd(9),b=1+rnd(Math.min(5,a-1));const c=a-b;const e=MP[rnd(MP.length)];const opts=shuf([c,...shuf([...Array(11).keys()].filter(x=>x!==c&&x<=10)).slice(0,2)]);
- return {html:`<div class="cnt">${nb(c,e)}${nb(b,e,'gone')}</div><p class="sum">${a} − ${b} = ❓</p>`,opts:opts.map(String),ans:opts.indexOf(c),
+ return {html:`<div class="eq2"><div class="grp g1" style="--c:${Math.min(a,5)}">${nb(c,e)}${nb(b,e,'gone')}</div></div><p class="sum">${a} − ${b} = ❓</p>`,opts:opts.map(String),ans:opts.indexOf(c),
   after:()=>say(CT(nw(a)+' tolak '+nw(b)+' tinggal '+nw(c),nw(a)+' take away '+nw(b)+' leaves '+nw(c)))}},'m_tolak',10);
 SCR.m_bentuk=()=>{const ord=shuf([0,1,2,3,0,1,2,3,0,1]);return mcq(T('Bentuk','Shapes'),qi=>{const k=ord[qi];const opts=shuf([k,...shuf([0,1,2,3].filter(x=>x!==k)).slice(0,2)]);const nm=SHP[k][cl()==='en'?1:0];
  return {html:`<p class="q">${T('Mana','Where is the')} <b>${nm}</b>?</p>`,opts:opts.map(j=>`<span class="shp">${SHP[j][2]}</span>`),ans:opts.indexOf(k),cls:'pic2',speak:()=>say(nm)}},'m_bentuk',10)};
@@ -1068,7 +1074,7 @@ SCR.warna=()=>{const C=KAD[2].c;const ord=[...shuf([...C.keys()]),...shuf([...C.
   return {html:`<span class="pic">🎨</span><p class="q">${T('Pilih warna','Pick the colour')} <b class="cw">${esc(nm)}</b></p>`,opts:opts.map(o=>`<span class="dot" style="background:${C[o][2].slice(2)}"></span>`),ans:opts.indexOf(j),cls:'pic2',speak:()=>say(nm),after:()=>say(nm)}},'warna',20)};
 SCR.teka=()=>{const R=cl()==='en'?TEKA_EN:TEKA_BM;const order=shuf(R);
  return mcq(T('Teka-teki','Riddles'),qi=>{const r=order[qi%order.length];const others=shuf(R.filter(x=>x[1]!==r[1])).slice(0,2);const opts=shuf([r,...others]);
-  return {html:`<p class="riddle">❓ ${esc(r[0])}</p><p class="q" id="ans">&nbsp;</p>`,opts:opts.map(o=>`${o[1]}<small class="ocap">${esc(o[2])}</small>`),ans:opts.indexOf(r),cls:'pic2',speak:()=>say(r[0]),after:()=>{document.getElementById('ans').textContent=r[2]+'!';say(r[2])}}},'teka',R.length)};
+  return {html:`<p class="riddle">${esc(r[0])}</p><p class="q" id="ans">&nbsp;</p>`,opts:opts.map(o=>`${o[1]}<small class="ocap">${esc(o[2])}</small>`),ans:opts.indexOf(r),cls:'pic2',speak:()=>say(r[0]),after:()=>{document.getElementById('ans').textContent=r[2]+'!';say(r[2])}}},'teka',R.length)};
 
 /* ---------- Second language hub ---------- */
 SCR.lang2=()=>{CL=S.lang==='en'?'bm':'en';const en=CL==='en';
