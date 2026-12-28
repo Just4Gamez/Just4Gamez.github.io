@@ -370,7 +370,7 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .lt2 b{font-size:clamp(18px,calc(5*var(--vw)),24px)}.lt2 span{font-size:clamp(15px,calc(4.2*var(--vw)),19px)}
 .rh{font-size:clamp(19px,calc(5.4*var(--vw)),24px)}
 
-.mw{overflow-wrap:anywhere;max-width:100%}
+.mw{overflow-wrap:normal;word-break:keep-all;hyphens:manual;max-width:100%;display:block;text-align:center}
 .mw.lg{font-size:clamp(18px,min(calc(5.6*var(--vw)),calc(3.4*var(--vh))),32px)}
 
 /* front page: no size caps, fill the screen */
@@ -676,6 +676,12 @@ function say(parts,lg,opt){lg=lg||cl();opt=opt||{};
   if(p.s)u.onstart=()=>{if(my===SQ)p.s()};u.onend=fin;u.onerror=fin;try{speechSynthesis.speak(u)}catch(e){fin()}};
  setTimeout(()=>idle(next),80);
 }
+/* Perkataan tidak boleh terpotong di tengah: kecilkan saiz huruf sehingga setiap perkataan muat satu baris */
+const FITSEL='.mw,.mcap,.flash .word,.wd,.skw .li b,.skw .li span,#mq .word,#mq .opt,.list .li b,.list .li span';
+function fitWords(root){(root||document).querySelectorAll(FITSEL).forEach(el=>{if(!el.clientWidth)return;el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),n=0;
+ while(el.scrollWidth>el.clientWidth+1&&fs>12&&n++<40){fs*=0.93;el.style.fontSize=fs+'px'}})}
+let FWQ=0;function fitSoon(){if(FWQ)return;FWQ=requestAnimationFrame(()=>{FWQ=0;try{fitWords()}catch(e){}})}
+new MutationObserver(fitSoon).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});addEventListener('resize',fitSoon);
 /* ---------- Sound + fx ---------- */
 let AC=null;
 function tone(fs,d=0.12){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+i*d);g.gain.exponentialRampToValueAtTime(0.25,t+i*d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*d+d*1.6);o.connect(g).connect(AC.destination);o.start(t+i*d);o.stop(t+i*d+d*1.8)})}catch(e){}}
@@ -815,7 +821,7 @@ SCR.baca=()=>{const L=rdLevels();const open=i=>i===0||(L[i-1].ayat?open(i-1):lvD
    const pts=[...P.querySelectorAll('.ln')].map(n=>{const r=n.getBoundingClientRect();return [((r.left+r.width/2-R.left)/ZM).toFixed(1),((r.top+r.height/2-R.top)/ZM).toFixed(1)]});
    svg.innerHTML=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#E9C46A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 16"/>`};
   draw();setTimeout(draw,300);onresize=draw;
-  H.lvl=b=>{const i=+b.dataset.v;if(!open(i)){no();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say(T('Habiskan tahap '+i+' dahulu','Finish level '+i+' first'));return}
+  H.lvl=b=>{const i=+b.dataset.v;if(!open(i)){no();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
    if(L[i].ayat)go('ayat',{i:0,f:L[i].ayat===true?'':L[i].ayat});else go('eja',{i})}};
  return `${top(T('Membaca','Reading'))}<p class="hi2 rh">${T('Ikut jalan, buka tahap baru!','Follow the path to open new levels!')} 🚩</p><div class="path" id="path"><svg></svg>${L.map((l,i)=>`<button class="lv ${i%2?'r':'l'}${lvDone(l)?' dn':''}${open(i)?'':' lk'}${i===curI?' cur':''}" data-a="lvl" data-v="${i}"><span class="ln ${COLS[i%8]}">${open(i)?pic(l.e):'🔒'}${lvDone(l)?'<i>⭐</i>':''}</span><span class="lt2"><b>${T('Tahap','Level')} ${i+1}</b><span>${esc(l.name)}</span></span></button>`).join('')}</div>`};
 SCR.eja=({i})=>{const L=rdLevels();const l=L[i];const W=l.w;const en=cl()==='en';S.rd=S.rd||{};
@@ -895,7 +901,7 @@ function jodohRounds(){const en=cl()==='en';const pool=[...KAD[0].c,...KAD[1].c,
   return {t,a:ls.map(o=>({k:o.L,h:`<span class="ml">${o.L}</span>`})),b:ls.map(o=>({k:o.L,h:`<span class="ml lo">${o.L.toLowerCase()}</span>`,say:lname(HURUF.findIndex(h=>h[0]===o.L))}))}})}
 const JCOL=['#E53935','#1E88E5','#2EC27E','#8E24AA','#F57C00'];
 SCR.jodoh=()=>{const RS=jodohRounds();const q=t=>({pw:T('Padankan gambar dengan perkataan','Match the picture to the word'),lp:T('Padankan huruf dengan gambar','Match the letter to the picture'),lw:T('Padankan huruf dengan perkataan','Match the letter to the word'),ul:T('Padankan huruf besar dengan huruf kecil','Match big and small letters')}[t]);
- after=()=>{const sl=document.getElementById('sl');const S_=slider(sl,RS.length,0,j=>{say(q(RS[j].t));tone([700],0.06)});say(q(RS[0].t));
+ after=()=>{const sl=document.getElementById('sl');const S_=slider(sl,RS.length,0,j=>{tone([700],0.06)});
   sl.querySelectorAll('.match').forEach(area=>{const svg=area.querySelector('svg');let start=null,tmp=null,sel=null;const NS='http://www.w3.org/2000/svg';
    const anchor=el=>{const r=el.getBoundingClientRect(),A=area.getBoundingClientRect();const left=el.closest('.mA');return[((left?r.right:r.left)-A.left)/ZM,(r.top+r.height/2-A.top)/ZM]};
    const mk=(p,q2,c)=>{const g=document.createElementNS(NS,'g');g.innerHTML=`<line x1="${p[0]}" y1="${p[1]}" x2="${q2[0]}" y2="${q2[1]}" stroke="${c}" stroke-width="12" stroke-linecap="round"/><line x1="${p[0]}" y1="${p[1]}" x2="${q2[0]}" y2="${q2[1]}" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`;svg.appendChild(g);return g};
