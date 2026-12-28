@@ -605,7 +605,7 @@ function voiceKind(){const v=pickVoice(S.lang);if(!TTS)return 'none';if(!v)retur
    Jadi setiap suku kata KV diberi ejaan sebutan: KV(a,i,o,u)+h -> "bah", "doh"; KV(e) -> e pepet "bĕ". */
 const KV=/^(ng|ny|sy|kh|[bcdfghjklmnpqrstvwxyz])([aeiou])$/;
 /* Ikut Uji sebutan Honey 28 Dis: be/he dipilih "ber"/"her"; -u dengan 'h' (buh) salah, jadi tanpa 'h'; hi = "hee". */
-const SYLX={be:'ber',he:'her',me:'mer',ne:'ner',we:'wer',ye:'yer',ze:'zer',bu:'bu',gu:'gu',hu:'hu',ku:'ku',mu:'mu',nu:'nu',wu:'wu',hi:'hee'};
+const SYLX={be:'ber',he:'her',me:'mer',ne:'ner',we:'w\u0259r',ye:'yer',ze:'zer',bu:'bu',gu:'gu',hu:'hu',ku:'ku',mu:'mu',nu:'nu',wu:'wu',hi:'hee'};
 const WSAY=[[/\blebah\b/g,'lerbah'],[/\bLebah\b/g,'Lerbah']];
 function sylSay(x,ctx){const m=KV.exec(x);if(!m)return x;if(m[2]==='e')return ctx?x:(SYLX[x]||m[1]+'\u0115');return SYLX[x]!=null?SYLX[x]:x+'h'}
 function bmSay(t){const w=t.split(' ');if(w.length===1)return KV.test(t)?sylSay(t):WSAY.reduce((a,[r,v])=>a.replace(r,v),t);
@@ -1166,21 +1166,21 @@ SCR.stiker=()=>{const have=Math.min(Math.floor(S.stars/STEP),STK.length);const n
  return `${top(T('Stiker Saya','My Stickers'))}<p class="q">${T(`Kumpul ${STEP} bintang untuk satu stiker. Lagi ${nxt} ⭐ untuk stiker seterusnya!`,`Collect ${STEP} stars for a sticker. ${nxt} more ⭐ for the next one!`)}</p>
  <div class="stk">${STK.map((s,i)=>i<have?`<div>${s}</div>`:`<div class="lock">🔒<br>${(i+1)*STEP} ⭐</div>`).join('')}</div>`};
 
-SCR.uji=()=>{const UK='ujiSuara3';let M={};try{M=JSON.parse(localStorage.getItem(UK)||'{}')}catch(e){}
+SCR.uji=()=>{const UK='ujiSuara4';let M={};try{M=JSON.parse(localStorage.getItem(UK)||'{}')}catch(e){}
  const U=c=>[c+'u',c+'uu',c+'oo'],E=c=>[c+'er',c+'\u00ea',c+'eh'];
- const CAND=[['we',['w\u0259','wuh','werr','w\u0115r','w\u0259r']],['ze',['z\u0259','zuh','zerr','z\u0115r','z\u0259r']]];
- const ch=(g,i,v)=>`<div class="ui ${M['p:'+g]===i?'ok':''}" data-g="${esc(g)}" data-i="${i}"><button class="ub" data-a="ujis" data-v="${esc(v)}" data-r="1">🔊 ${i+1}</button><div class="um"><button class="pk" data-a="ujip">✓ Pilih</button></div></div>`;
+ const CAND=[['ze',['z\u00eb','z\u0259h','z-er',['zuh','en'],['zer','en'],'zir']]];
+ const ch=(g,i,v)=>`<div class="ui ${M['p:'+g]===i?'ok':''}" data-g="${esc(g)}" data-i="${i}"><button class="ub" data-a="ujis" data-v="${esc(Array.isArray(v)?v[0]:v)}" data-l="${Array.isArray(v)?v[1]:''}" data-r="1">🔊 ${i+1}</button><div class="um"><button class="pk" data-a="ujip">✓ Pilih</button></div></div>`;
  const nn=g=>`<div class="ui no0 ${M['p:'+g]===-1?'no':''}" data-g="${esc(g)}" data-i="-1"><div class="um" style="height:100%"><button class="pk nx" data-a="ujip">✗ Semua salah</button></div></div>`;
  after=()=>{const sv=()=>{try{localStorage.setItem(UK,JSON.stringify(M))}catch(e){}};
   H.ujip=b=>{const d=b.closest('.ui'),g=d.dataset.g,i=+d.dataset.i;M['p:'+g]=M['p:'+g]===i?undefined:i;document.querySelectorAll(`.ui[data-g="${g}"]`).forEach(x=>{const on=M['p:'+g]===+x.dataset.i;x.classList.toggle(+x.dataset.i<0?'no':'ok',on)});sv();tone([784],0.06)};
   H.ujicp=()=>{const pil=CAND.filter(([g])=>M['p:'+g]!=null&&M['p:'+g]>=0).map(([g])=>g+'='+(M['p:'+g]+1));const bad=CAND.filter(([g])=>M['p:'+g]===-1).map(([g])=>g);const none=CAND.filter(([g])=>M['p:'+g]==null).map(([g])=>g);
-   const t='Uji sebutan 3. Pilih: '+(pil.join(', ')||'-')+' | Semua salah: '+(bad.join(', ')||'tiada')+(none.length?' | Belum: '+none.join(', '):'');
+   const t='Uji sebutan 4. Pilih: '+(pil.join(', ')||'-')+' | Semua salah: '+(bad.join(', ')||'tiada')+(none.length?' | Belum: '+none.join(', '):'');
    const done=()=>toast('📋 Sudah disalin. Tampal dalam chat.');
    try{navigator.clipboard.writeText(t).then(done,()=>fb())}catch(e){fb()}
    function fb(){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');done()}catch(e){}x.remove()}
    document.getElementById('ures').textContent=t};
   H.ujiclr=()=>{M={};sv();render()}};
- return `${top('Uji sebutan 3')}<p class="q">Tinggal we dan ze. Tekan 🔊 untuk dengar, kemudian tekan ✓ Pilih pada bunyi yang betul.</p>
+ return `${top('Uji sebutan 4')}<p class="q">Tinggal ze. Ada 6 cara baru. Tekan 🔊 untuk dengar, kemudian tekan ✓ Pilih pada bunyi yang betul.</p>
 ${CAND.map(([g,c])=>`<div class="urow"><b>${g}</b>${c.map((v,i)=>ch(g,i,v)).join('')}${nn(g)}</div>`).join('')}
 <div class="row"><button class="btn g" data-a="ujicp">📋 Salin keputusan</button></div><p class="q" id="ures" style="font-size:16px"></p>
 <div class="row"><button class="btn" data-a="ujiclr" style="background:#eee;color:#333">Padam semua tanda</button></div>`};
@@ -1214,7 +1214,7 @@ const H={
  letter:b=>go('letter',{i:+b.dataset.v}),
  sayl:b=>{const i=+b.dataset.v;say([{t:lname(i)},{t:hw(i)[0]}])},
  sayt:b=>say(b.dataset.v),
- ujis:b=>say([{t:b.dataset.v,raw:!!b.dataset.r}]),
+ ujis:b=>say([{t:b.dataset.v,raw:!!b.dataset.r,lg:b.dataset.l||undefined}]),
  sayw:b=>{const p=b.dataset.v.split('|');say(cl()==='en'?[{t:p.join('')}]:[{t:p.join(' ')},{t:p.join('')}])},
  wset:b=>go('tulis',{set:b.dataset.v,i:0},true),
  wnav:b=>go('tulis',{set:cur.arg.set||'up',i:+b.dataset.v},true),
