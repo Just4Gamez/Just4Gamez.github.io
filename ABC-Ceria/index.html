@@ -1169,7 +1169,6 @@ SCR.stiker=()=>{const have=Math.min(Math.floor(S.stars/STEP),STK.length);const n
 SCR.uji=()=>{const UK='ujiSuara3';let M={};try{M=JSON.parse(localStorage.getItem(UK)||'{}')}catch(e){}
  const U=c=>[c+'u',c+'uu',c+'oo'],E=c=>[c+'er',c+'\u00ea',c+'eh'];
  const CAND=[['we',['w\u0259','wuh','werr','w\u0115r','w\u0259r']],['ze',['z\u0259','zuh','zerr','z\u0115r','z\u0259r']]];
-  ...['b','h','m','n','w','y','z'].map(c=>[c+'e',E(c)]),...['b','g','h','k','m','n','w'].map(c=>[c+'u',U(c)]),['hi',['hee','hii']]];
  const ch=(g,i,v)=>`<div class="ui ${M['p:'+g]===i?'ok':''}" data-g="${esc(g)}" data-i="${i}"><button class="ub" data-a="ujis" data-v="${esc(v)}" data-r="1">🔊 ${i+1}</button><div class="um"><button class="pk" data-a="ujip">✓ Pilih</button></div></div>`;
  const nn=g=>`<div class="ui no0 ${M['p:'+g]===-1?'no':''}" data-g="${esc(g)}" data-i="-1"><div class="um" style="height:100%"><button class="pk nx" data-a="ujip">✗ Semua salah</button></div></div>`;
  after=()=>{const sv=()=>{try{localStorage.setItem(UK,JSON.stringify(M))}catch(e){}};
