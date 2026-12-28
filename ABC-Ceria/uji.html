@@ -894,7 +894,7 @@ ${q('c1','kuizbaca','🖼️',T('Padan gambar','Match picture'))}${q('c2','kira'
 function jodohRounds(){const en=cl()==='en';const pool=[...KAD[0].c,...KAD[1].c,...KAD[4].c].map(c=>({p:c[2],w:en?c[1]:c[0]}));
  const lets=HURUF.map((h,i)=>({L:h[0],w:hw(i)[0],p:hw(i)[1]})).filter(o=>o.p!==XILO);
  const types=['pw','lp','ul','lw','pw','lp','ul','lw','pw','lp','ul','lw','pw','lp','ul','lw','pw','lp','ul','lw'];let lq=[];
- return types.map(t=>{if(t==='pw'){const ps=shuf(pool).slice(0,3);return {t,a:ps.map(o=>({k:o.w,h:`<span class="mp">${o.p}</span>`})),b:ps.map(o=>({k:o.w,h:`<span class="mw${o.w.length>7?' lg':''}">${esc(o.w)}</span>`,say:o.w}))}}
+ return types.map(t=>{if(t==='pw'){const ps=[...pool].sort((a,b)=>b.w.replace(/[ -].*/,'').length-a.w.replace(/[ -].*/,'').length).slice(0,3);return {t,a:ps.map(o=>({k:o.w,h:`<span class="mp">${o.p}</span>`})),b:ps.map(o=>({k:o.w,h:`<span class="mw${o.w.length>7?' lg':''}">${esc(o.w)}</span>`,say:o.w}))}}
   if(lq.length<3)lq=lq.concat(shuf(lets));const ls=[];while(ls.length<3){const o=lq.shift();if(!ls.some(x=>x.L===o.L))ls.push(o)}
   if(t==='lp')return {t,a:ls.map(o=>({k:o.L,h:`<span class="ml">${o.L}</span>`})),b:ls.map(o=>({k:o.L,h:`<span class="mp">${pic(o.p)}</span><span class="mcap">${esc(o.w)}</span>`,say:o.w}))};
   if(t==='lw')return {t,a:ls.map(o=>({k:o.L,h:`<span class="ml">${o.L}</span>`})),b:ls.map(o=>({k:o.L,h:`<span class="mw${o.w.length>7?' lg':''}">${esc(o.w)}</span>`,say:o.w}))};
