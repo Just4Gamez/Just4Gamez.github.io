@@ -498,8 +498,9 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .skp>.q{flex:none;margin:0 0 10px}
 .skp>.skn{margin-top:12px}.skp>.skn .btn{font-size:clamp(20px,calc(4.6*var(--vw)),30px)}
 .skdots{margin:6px 0 0!important}
-.skg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;gap:clamp(8px,calc(1.2*var(--vh)),14px);padding-bottom:6px}
-.skg .syl{display:flex;align-items:center;justify-content:center;padding:0;font-size:clamp(32px,min(calc(10.5*var(--vw)),calc(7*var(--vh))),90px);font-weight:800;line-height:1;border-radius:24px;box-shadow:0 5px 0 #E8D9A8}
+.skg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));grid-auto-flow:column;grid-template-rows:auto repeat(5,1fr);gap:clamp(8px,calc(1.2*var(--vh)),16px);align-content:center;margin:0 auto;width:100%}
+.skh{justify-self:center;color:#fff;font-weight:800;font-size:clamp(20px,calc(.42*var(--th,60px)),40px);line-height:1;padding:6px 22px 8px;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.skg .syl{display:flex;align-items:center;justify-content:center;padding:0;min-height:0;font-size:calc(var(--th,90px)*.46);font-weight:800;line-height:1;border-radius:24px;box-shadow:0 5px 0 #E8D9A8}
 .skw{overflow:hidden!important;grid-auto-rows:1fr!important}
 .skw .li .em{font-size:clamp(40px,min(calc(13*var(--vw)),calc(6*var(--vh))),72px)}
 .skw .li b{font-size:clamp(26px,min(calc(8.5*var(--vw)),calc(4.4*var(--vh))),46px)}
@@ -746,7 +747,7 @@ SCR.sk=({k})=>{const l=SK[k];let h=top(T(l.t,l.t));
  const st=G.findIndex(x=>x.g===k);
  const nxl=j=>{const x=G[j],y=G[j+1];if(!y)return '✅ '+T('Kembali ke Suku Kata','Back to Syllables');if(y.g!==x.g)return T('Seterusnya','Next')+': '+SK[y.g].t+' ▶';
   return T('Seterusnya','Next')+': '+(y.t==='w'?(x.t==='w'?T('Perkataan lagi','More words'):T('Perkataan','Words')):T('Main cantum','Join game'))+' ▶'};
- const pg=x=>{const g=SK[x.g];if(x.t==='s')return `<p class="q">${T('Tekan suku kata untuk dengar.','Tap a syllable to listen.')}</p><div class="skg">${g.cs.map((c,ci)=>VOK.map(v=>`<button class="syl k" data-a="sayt" data-v="${c+v}" style="color:${CRAY[(x.g*3+ci)%6]}">${c+v}</button>`).join('')).join('')}</div>`;
+ const pg=x=>{const g=SK[x.g];if(x.t==='s')return `<p class="q">${T('Tekan suku kata untuk dengar.','Tap a syllable to listen.')}</p><div class="skg" style="--n:${g.cs.length}">${g.cs.map((c,ci)=>`<span class="skh" style="background:${CRAY[(x.g*3+ci)%6]}">${c}</span>`+VOK.map(v=>`<button class="syl k" data-a="sayt" data-v="${c+v}" style="color:${CRAY[(x.g*3+ci)%6]}">${c+v}</button>`).join('')).join('')}</div>`;
   if(x.t==='w')return `<p class="q">${T('Perkataan','Words')} 👇</p><div class="list skw">${x.w.map(w=>`<button class="li c7" data-a="sayw" data-v="${w.slice(0,-1).join('|')}"><span class="em">${w[w.length-1]}</span><div><b>${w.slice(0,-1).join(' - ')}</b><span>${w.slice(0,-1).join('')}</span></div></button>`).join('')}</div>`;
   return `<p class="q">🧩 ${T('Cantum suku kata: tekan ikut urutan.','Join the syllables in order.')}</p><div class="card gbslot" data-k="${x.g}"></div>`};
  after=()=>{const sl=document.getElementById('sl'),h1=document.querySelector('.top h1'),dt=document.getElementById('skd');
@@ -755,6 +756,9 @@ SCR.sk=({k})=>{const l=SK[k];let h=top(T(l.t,l.t));
    document.querySelectorAll('.gbslot').forEach(e=>{e.removeAttribute('id');e.innerHTML=''});GBT++;
    if(x.t==='c'){const el=sl.children[j].querySelector('.gbslot');el.id='gb';gabungGame(x.g,(g,t)=>{win();confetti(30);el.innerHTML=`<div class="em" style="font-size:80px">${g===t?'🏆':'🎉'}</div><h2>${g===t?T('Hebat!','Awesome!'):T('Bagus!','Good job!')}</h2><p style="font-size:24px">${T('Betul','Correct')}: <b>${g} / ${t}</b> ⭐</p><div class="row"><button class="btn g" data-a="gbagain">🔁 ${T('Main lagi','Play again')}</button></div>`;H.gbagain=()=>upd(S_.idx);say(g===t?T('Hebat!','Awesome!'):T('Bagus!','Good job!'))})}};
   const S_=slider(sl,G.length,st,j=>{sayStop();upd(j);tone([700],0.06)});upd(st);
+  const fitG=()=>{sl.querySelectorAll('.skg').forEach(gd=>{gd.style.width='';gd.style.gridTemplateRows='';const n=+gd.style.getPropertyValue('--n')||3,gp=parseFloat(getComputedStyle(gd).columnGap)||12;const hh=(gd.querySelector('.skh')||{}).offsetHeight||40;
+    const w=(gd.clientWidth-gp*(n-1))/n,h=(gd.clientHeight-hh-gp*5-8)/5;const th=Math.max(48,Math.min(h,w*0.95));gd.style.gridTemplateRows=`auto repeat(5,${th}px)`;gd.style.setProperty('--th',th+'px');gd.style.width=Math.min(gd.parentNode.clientWidth,(th*1.25)*n+gp*(n-1))+'px'})};
+  fitG();addEventListener('resize',fitG);
   H.sknext=()=>{if(S_.idx<G.length-1){S_.goTo(S_.idx+1);return}const si=stack.map(y=>y.name).lastIndexOf('suku');if(si>=0){stack.length=si+1;back()}else go('suku',{},true)}};
  return `${top(l.t)}<div class="slides" id="sl">${G.map((x,j)=>`<div class="slide"><div class="skp">${pg(x)}<div class="row vkn skn"><button class="btn g" data-a="sknext">${nxl(j)}</button></div></div></div>`).join('')}</div><p class="skdots" id="skd"></p>`};
 
