@@ -484,6 +484,7 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .wcols{display:flex;gap:clamp(8px,calc(2.4*var(--vw)),14px);justify-content:center;flex:none;margin:12px 0 auto}
 .wcols button{width:clamp(34px,calc(10*var(--vw)),48px);aspect-ratio:1;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 0 var(--line);padding:0}
 .wcols button.on{transform:scale(1.18);box-shadow:0 0 0 3px #333}
+.urow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.urow>b{min-width:64px;font-size:20px}.ub{background:#fff;border:3px solid var(--line);border-radius:14px;padding:8px 12px;font:inherit;font-size:22px;font-weight:700;display:flex;gap:6px;align-items:baseline}.ub small{font-size:13px;color:#888}
 </style>
 </head>
 <body>
@@ -491,13 +492,13 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 <script>
 {
 /* ---------- Data ---------- */
-const LNAME_BM=['ei','bi','si','di','i','ef','ji','eic','ai','je','ke','el','em','en','o','pi','kiu','ar','es','ti','yu','vi','dablyu','eks','wai','zed'];
+const LNAME_BM=['ei','bi','si','di','i','ef','ji','eic','ai','je','ke','el','em','N','o','pi','kiu','ar','es','ti','yu','vi','dablyu','eks','wai','zed'];
 const LNAME_EN=['ay','bee','see','dee','ee','eff','jee','aitch','eye','jay','kay','el','em','en','oh','pee','cue','ar','ess','tee','you','vee','double you','ex','why','zed'];
 const XILO='svg';
 const HURUF=[
 ['A','Ayam','🐓','Apple','🍎'],['B','Bola','⚽','Ball','⚽'],['C','Cawan','☕','Cat','🐈'],['D','Dadu','🎲','Dog','🐕'],
 ['E','Epal','🍎','Egg','🥚'],['F','Feri','⛴️','Fish','🐟'],['G','Gajah','🐘','Goat','🐐'],['H','Harimau','🐅','Hat','🎩'],
-['I','Ikan','🐟','Insect','🐞'],['J','Jam','⏰','Juice','🧃'],['K','Kucing','🐈','Kite','🪁'],['L','Lebah','🐝','Lemon','🍋'],
+['I','Ikan','🐟','Insect','🐞'],['J','Jam','⏰','Juice','🧃'],['K','Kucing','🐈','Kite','🪁'],['L','Lori','🚚','Lemon','🍋'],
 ['M','Matahari','☀️','Moon','🌙'],['N','Nanas','🍍','Nut','🥜'],['O','Oren','🍊','Orange','🍊'],['P','Pisang','🍌','Penguin','🐧'],
 ['Q','Quran','qsvg','Queen','👸'],['R','Rumah','🏠','Rabbit','🐇'],['S','Sudu','🥄','Sun','☀️'],['T','Telur','🥚','Tree','🌳'],
 ['U','Ular','🐍','Umbrella','☂️'],['V','Van','🚐','Van','🚐'],['W','Wau','🪁','Watch','⌚'],['X','Xilofon',XILO,'Xylophone',XILO],
@@ -594,16 +595,25 @@ function pickVoice(lg){lg=lg||cl();
  return l.find(v=>g.test(v.name))||l.find(v=>/google/i.test(v.name))||l[0];
 }
 function voiceKind(){const v=pickVoice(S.lang);if(!TTS)return 'none';if(!v)return 'none';const x=v.lang.toLowerCase();return x.startsWith('ms')?'ms':x.startsWith('id')?'id':'en'}
+/* Suara Melayu baca suku kata pendek sebagai perkataan Inggeris/singkatan (do, co, be, hi, ga...).
+   Jadi setiap suku kata KV diberi ejaan sebutan: KV(a,i,o,u)+h -> "bah", "doh"; KV(e) -> e pepet "bĕ". */
+const KV=/^(ng|ny|sy|kh|[bcdfghjklmnpqrstvwxyz])([aeiou])$/;
+function sylSay(x,ctx){const m=KV.exec(x);if(!m)return x;return m[2]==='e'?(ctx?x:m[1]+'\u0115'):x+'h'}
+function bmSay(t){const w=t.split(' ');if(w.length===1)return sylSay(t);
+ if(w.every(x=>/^[a-z]{1,4}$/.test(x)))return w.map(x=>sylSay(x,1)).join(', ');return t}
+let SQ=0;
 function say(parts,lg){lg=lg||cl();
  if(!TTS)return;
  if(typeof parts==='string')parts=[{t:parts}];
- parts=parts.map(p=>{const m=/^#L(\d+)$/.exec(p.t||'');return m?Object.assign({},p,{t:LNAME_EN[+m[1]],lg:'en'}):p});
+ parts=parts.map(p=>{const m=/^#L(\d+)$/.exec(p.t||'');if(m)return Object.assign({},p,{t:(lg==='en'?LNAME_EN:LNAME_BM)[+m[1]],sh:1});
+  if(lg!=='en'&&!p.lg&&!p.raw){const t2=bmSay(p.t);return Object.assign({},p,{t:t2,sh:p.t.length<=4||t2.includes(', ')?1:0})}return Object.assign({},p,{sh:(p.t||'').length<=4?1:0})});
  try{speechSynthesis.cancel()}catch(e){}
- const v=pickVoice(lg);
- setTimeout(()=>{parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p.t);const pl=p.lg||lg,pv=p.lg&&p.lg!==lg?pickVoice(p.lg):v;
+ const v=pickVoice(lg),my=++SQ;let k=0;
+ const next=()=>{if(my!==SQ||k>=parts.length)return;const p=parts[k++];const u=new SpeechSynthesisUtterance(p.t);const pl=p.lg||lg,pv=p.lg&&p.lg!==lg?pickVoice(p.lg):v;
   u.lang=pv?pv.lang:(pl==='en'?'en-GB':'ms-MY');if(pv)u.voice=pv;
-  u.pitch=S.voice==='girl'?1.3:0.75;u.rate=S.slow?0.65:0.85;
-  if(p.s)u.onstart=p.s;if(p.e)u.onend=p.e;speechSynthesis.speak(u)})},60);
+  u.pitch=S.voice==='girl'?1.2:0.85;u.rate=(S.slow?0.55:0.72)*(p.sh?0.85:1);
+  if(p.s)u.onstart=p.s;let dn=0;const fin=()=>{if(dn)return;dn=1;if(p.e)p.e();setTimeout(next,280)};u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)};
+ setTimeout(next,60);
 }
 /* ---------- Sound + fx ---------- */
 let AC=null;
@@ -1147,6 +1157,13 @@ SCR.stiker=()=>{const have=Math.min(Math.floor(S.stars/STEP),STK.length);const n
  return `${top(T('Stiker Saya','My Stickers'))}<p class="q">${T(`Kumpul ${STEP} bintang untuk satu stiker. Lagi ${nxt} ⭐ untuk stiker seterusnya!`,`Collect ${STEP} stars for a sticker. ${nxt} more ⭐ for the next one!`)}</p>
  <div class="stk">${STK.map((s,i)=>i<have?`<div>${s}</div>`:`<div class="lock">🔒<br>${(i+1)*STEP} ⭐</div>`).join('')}</div>`};
 
+SCR.uji=()=>{let n=0;const b=(lbl,v,raw)=>`<button class="ub" data-a="ujis" data-v="${esc(v)}" data-r="${raw?1:''}"><small>${++n}</small>${esc(lbl)}</button>`;
+ const CAND=[['N',['N','enn','\u00e8n']],['be',['b\u0115','ber','b\u00ea']],['he',['h\u0115','her','h\u00ea']],['ca',['cah','cha']],['co',['coh','c\u00f4']],['do',['doh','d\u00f4']],['ga',['gah','g\u00e2']],['hi',['hih','hee']],['ja',['jah','j\u00e2']],['lebah',['lebah','l\u0115bah','lerbah']]];
+ const CS='bcdfghjklmnprstwyz'.split('');
+ return `${top('Uji sebutan')}<p class="q">Tekan setiap butang dan dengar. Beritahu nombor yang bunyinya salah.</p>
+<h2>1. Pilihan ejaan</h2>${CAND.map(([w,c])=>`<div class="urow"><b>${w}</b>${c.map(x=>b(x,x,1)).join('')}</div>`).join('')}
+<h2>2. Huruf</h2><div class="urow">${HURUF.map((h,i)=>b(h[0],'#L'+i)).join('')}</div>
+<h2>3. Suku kata</h2><div class="urow">${VOK.map(v=>b(v,v)).join('')}</div>${CS.map(c=>`<div class="urow">${VOK.map(v=>b(c+v,c+v)).join('')}</div>`).join('')}`};
 SCR.set=()=>{const vk=voiceKind();
  return `${top(T('Tetapan','Settings'))}<div class="card" style="text-align:left">
  <div class="lbl">${T('Haiwan','Animal')}</div><div class="avs">${AVS.map(a=>`<button data-a="av" data-v="${a}" class="${S.av===a?'on':''}">${avImg(a)}</button>`).join('')}</div>
@@ -1177,6 +1194,7 @@ const H={
  letter:b=>go('letter',{i:+b.dataset.v}),
  sayl:b=>{const i=+b.dataset.v;say([{t:lname(i)},{t:hw(i)[0]}])},
  sayt:b=>say(b.dataset.v),
+ ujis:b=>say([{t:b.dataset.v,raw:!!b.dataset.r}]),
  sayw:b=>{const p=b.dataset.v.split('|');say(cl()==='en'?[{t:p.join('')}]:[{t:p.join(' ')},{t:p.join('')}])},
  wset:b=>go('tulis',{set:b.dataset.v,i:0},true),
  wnav:b=>go('tulis',{set:cur.arg.set||'up',i:+b.dataset.v},true),
@@ -1196,7 +1214,7 @@ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(cur
 let ZM=1;function fitZoom(){const w=innerWidth,h=innerHeight;const z=(w>560&&h>w*1.3)?w/430:1;ZM=z;const d=document.documentElement;
  if(z>1){d.style.zoom=String(z);d.style.setProperty('--vw',(w/z/100)+'px');d.style.setProperty('--vh',(h/z/100)+'px')}else{d.style.zoom='';d.style.removeProperty('--vw');d.style.removeProperty('--vh')}}
 fitZoom();addEventListener('resize',fitZoom);
-cur={name:'splash'};render();
+cur={name:/[?&]uji=suara/.test(location.search)?'uji':'splash'};render();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{})}
 }
 </script>
