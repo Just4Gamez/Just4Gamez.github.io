@@ -494,6 +494,17 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .vokg{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr);gap:clamp(8px,calc(1.2*var(--vh)),16px);margin:4px 0 12px}
 .syl.vk{font-size:clamp(48px,min(calc(24*var(--vw)),calc(10.5*var(--vh))),180px);font-weight:800;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;border-radius:24px;box-shadow:0 5px 0 #E8D9A8}
 .vkn{flex:none;margin:0}
+.skp{height:100%;display:flex;flex-direction:column;min-height:0}
+.skp>.q{flex:none;margin:0 0 10px}
+.skg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;gap:clamp(8px,calc(1.2*var(--vh)),14px);padding-bottom:6px}
+.skg .syl{display:flex;align-items:center;justify-content:center;padding:0;font-size:clamp(32px,min(calc(10.5*var(--vw)),calc(7*var(--vh))),90px);font-weight:800;line-height:1;border-radius:24px;box-shadow:0 5px 0 #E8D9A8}
+.skw{overflow:hidden!important;grid-auto-rows:1fr!important}
+.skw .li .em{font-size:clamp(40px,min(calc(13*var(--vw)),calc(6*var(--vh))),72px)}
+.skw .li b{font-size:clamp(26px,min(calc(8.5*var(--vw)),calc(4.4*var(--vh))),46px)}
+.skw .li span{font-size:clamp(18px,min(calc(5.5*var(--vw)),calc(2.8*var(--vh))),30px)}
+.gbslot{flex:1;min-height:0}
+.skdots{flex:none;text-align:center;font-size:18px;color:var(--soft);margin:8px 0 0;display:flex;align-items:center;justify-content:center;gap:10px}
+.skdots .dots{display:inline-flex;gap:7px}.skdots .dots i{width:12px;height:12px;border-radius:50%;background:#E2D3A8;display:block}.skdots .dots i.on{background:#22A869;width:26px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -647,7 +658,7 @@ function goBack(){closeOv();if(hd>0){try{history.back();return}catch(e){}}back()
 function top(title){return `<div class="top"><button class="ib" data-a="back" aria-label="${T('Kembali','Back')}">⬅️</button><h1>${title}</h1><div class="stars">⭐ ${S.stars}</div></div>`}
 const SCR={};
 let after=null;
-const FIT=new Set(['suku','kadlist','mat','lang2','home','m_wang','m_masa','m_beza','m_pola','m_saiz','m_nombor','m_seterus','m_banyak','m_tambah','m_tolak','m_bentuk','main','baca','eja','dengar','kecil','hilang','kira','warna','jodoh','huruf','tulis','splash','letter','kad','teka','cari','awal','kuizbaca','kata','ayat','gabung']);
+const FIT=new Set(['suku','kadlist','mat','lang2','home','m_wang','m_masa','m_beza','m_pola','m_saiz','m_nombor','m_seterus','m_banyak','m_tambah','m_tolak','m_bentuk','main','baca','eja','dengar','kecil','hilang','kira','warna','jodoh','huruf','tulis','splash','letter','kad','teka','cari','awal','kuizbaca','kata','ayat','gabung','sk']);
 let TM=null;function render(){after=null;closeOv();if(TM){clearInterval(TM);TM=null}app.className=(FIT.has(cur.name)||(cur.name==='sk'&&(cur.arg||{}).k===0)?'fit':'')+(cur.name==='tulis'?' tl':'');SW.down=SW.up=null;app.innerHTML=SCR[cur.name](cur.arg||{});document.documentElement.lang=S.lang==='en'?'en':'ms';if(after)after()}
 
 /* ---------- Screens ---------- */
@@ -715,21 +726,32 @@ return `${top(T('Suku Kata','Syllables'))}<p class="q">${T('Sebut suku kata, kem
 SCR.sk=({k})=>{const l=SK[k];let h=top(T(l.t,l.t));
  if(k===0){h+=`<p class="q">${T('Tekan untuk dengar.','Tap to listen.')}</p><div class="vokg">${VOK.map((v,i)=>`<button class="syl k vk" data-a="sayt" data-v="${v}" style="color:${CRAY[i]}">${v}</button><button class="syl k vk" data-a="sayt" data-v="${v.toUpperCase()}" style="color:${CRAY[i]}">${v.toUpperCase()}</button>`).join('')}</div>
  <div class="row vkn"><button class="btn g" data-a="go" data-v="sk" data-x='{"k":1}'>${T('Seterusnya','Next')}: b, c, d ▶</button></div>`;return h}
- if(l.cs.length){h+=`<p class="q">${T('Tekan suku kata untuk dengar.','Tap a syllable to listen.')}</p>`+l.cs.map(c=>`<div class="syls">${VOK.map(v=>`<button class="syl" data-a="sayt" data-v="${c+v}">${c+v}</button>`).join('')}</div>`).join('')}
- h+=`<h2>${T('Perkataan','Words')}</h2><div class="list">${l.w.map(w=>`<button class="li c7" data-a="sayw" data-v="${w.slice(0,-1).join('|')}"><span class="em">${w[w.length-1]}</span><div><b>${w.slice(0,-1).join(' - ')}</b><span>${w.slice(0,-1).join('')}</span></div></button>`).join('')}</div>
- <div class="row"><button class="btn g" data-a="go" data-v="gabung" data-x='{"k":${k}}'>🧩 ${T('Main cantum suku kata','Play: join syllables')}</button></div>`;return h};
+ const G=[];SK.forEach((g,gi)=>{if(gi===0)return;if(g.cs.length)G.push({g:gi,t:'s'});const n=Math.ceil(g.w.length/6),per=Math.ceil(g.w.length/n);for(let i=0;i<n;i++)G.push({g:gi,t:'w',w:g.w.slice(i*per,(i+1)*per)});G.push({g:gi,t:'c'})});
+ const st=G.findIndex(x=>x.g===k);
+ const pg=x=>{const g=SK[x.g];if(x.t==='s')return `<p class="q">${T('Tekan suku kata untuk dengar.','Tap a syllable to listen.')}</p><div class="skg">${g.cs.map((c,ci)=>VOK.map(v=>`<button class="syl k" data-a="sayt" data-v="${c+v}" style="color:${CRAY[(x.g*3+ci)%6]}">${c+v}</button>`).join('')).join('')}</div>`;
+  if(x.t==='w')return `<p class="q">${T('Perkataan','Words')} 👇</p><div class="list skw">${x.w.map(w=>`<button class="li c7" data-a="sayw" data-v="${w.slice(0,-1).join('|')}"><span class="em">${w[w.length-1]}</span><div><b>${w.slice(0,-1).join(' - ')}</b><span>${w.slice(0,-1).join('')}</span></div></button>`).join('')}</div>`;
+  return `<p class="q">🧩 ${T('Cantum suku kata: tekan ikut urutan.','Join the syllables in order.')}</p><div class="card gbslot" data-k="${x.g}"></div>`};
+ after=()=>{const sl=document.getElementById('sl'),h1=document.querySelector('.top h1'),dt=document.getElementById('skd');
+  const upd=j=>{const x=G[j];h1.textContent=SK[x.g].t;const mine=G.map((y,i)=>[y,i]).filter(([y])=>y.g===x.g);const last=j===G.length-1;
+   dt.innerHTML=`<span class="dots">${mine.map(([y,i])=>`<i class="${i===j?'on':''}"></i>`).join('')}</span> ${last?'':'👉 '+T('Leret ke kiri','Swipe left')}`;
+   document.querySelectorAll('.gbslot').forEach(e=>{e.removeAttribute('id');e.innerHTML=''});GBT++;
+   if(x.t==='c'){const el=sl.children[j].querySelector('.gbslot');el.id='gb';gabungGame(x.g,(g,t)=>{win();confetti(30);el.innerHTML=`<div class="em" style="font-size:80px">${g===t?'🏆':'🎉'}</div><h2>${g===t?T('Hebat!','Awesome!'):T('Bagus!','Good job!')}</h2><p style="font-size:24px">${T('Betul','Correct')}: <b>${g} / ${t}</b> ⭐</p><div class="row"><button class="btn g" data-a="gbagain">🔁 ${T('Main lagi','Play again')}</button></div>${last?'':`<p class="q">👉 ${T('Leret untuk kumpulan seterusnya','Swipe for the next group')}</p>`}`;H.gbagain=()=>upd(S_.idx);say(g===t?T('Hebat!','Awesome!'):T('Bagus!','Good job!'))})}};
+  const S_=slider(sl,G.length,st,j=>{upd(j);tone([700],0.06)});upd(st)};
+ return `${top(l.t)}<div class="slides" id="sl">${G.map(x=>`<div class="slide"><div class="skp">${pg(x)}</div></div>`).join('')}</div><p class="skdots" id="skd"></p>`};
 
 /* word builder (BM syllables / EN letters) */
-SCR.gabung=({k})=>{const en=cl()==='en';const words=en?EN[k].w.map(x=>({parts:x[0].split(''),p:x[1]})):SK[k].w.map(x=>({parts:x.slice(0,-1),p:x[x.length-1]}));
+let GBT=0;
+function gabungGame(k,onEnd){const tok=++GBT;const en=cl()==='en';const words=en?EN[k].w.map(x=>({parts:x[0].split(''),p:x[1]})):SK[k].w.map(x=>({parts:x.slice(0,-1),p:x[x.length-1]}));
  const pool=[...new Set(words.flatMap(w=>w.parts))];const order=shuf(words).slice(0,8);let qi=0,got=0,pos=0,miss=false;
- function q(){const w=order[qi];pos=0;miss=false;const extra=shuf(pool.filter(s=>!w.parts.includes(s))).slice(0,en?2:2);const opts=shuf([...w.parts,...extra]);
-  document.getElementById('gb').innerHTML=`<div class="prog"><i style="width:${qi/order.length*100}%"></i></div><span class="pic tap" data-a="ghint">${w.p}</span>
+ function q(){const el=document.getElementById('gb');if(!el||tok!==GBT)return;const w=order[qi];pos=0;miss=false;const extra=shuf(pool.filter(s=>!w.parts.includes(s))).slice(0,2);const opts=shuf([...w.parts,...extra]);
+  el.innerHTML=`<div class="prog"><i style="width:${qi/order.length*100}%"></i></div><span class="pic tap" data-a="ghint">${w.p}</span>
   <div class="slots">${w.parts.map((_,j)=>`<div class="slot" id="s${j}"></div>`).join('')}</div>
   <div class="opts">${opts.map((o,j)=>`<button class="opt" data-a="gpick" data-v="${esc(o)}" id="o${j}">${esc(o)}</button>`).join('')}</div>`;}
- after=()=>{q();H.gpick=(b)=>{const w=order[qi],v=b.dataset.v;if(v===w.parts[pos]){say(v);const s=document.getElementById('s'+pos);s.textContent=v;s.classList.add('f');b.classList.add('used');pos++;
-   if(pos===w.parts.length){yes();if(!miss){got++;addStars(1)}confetti(10);const full=w.parts.join('');setTimeout(()=>say(en?[{t:w.parts.join(', ')},{t:full}]:[{t:w.parts.join(' ')},{t:full}]),500);setTimeout(()=>{qi++;if(qi<order.length)q();else done(got,order.length,'gabung',{k})},2600)}}
+ q();H.gpick=(b)=>{if(tok!==GBT)return;const w=order[qi],v=b.dataset.v;if(v===w.parts[pos]){say(v);const s=document.getElementById('s'+pos);s.textContent=v;s.classList.add('f');b.classList.add('used');pos++;
+   if(pos===w.parts.length){yes();if(!miss){got++;addStars(1)}confetti(10);const full=w.parts.join('');setTimeout(()=>{if(tok===GBT)say(en?[{t:w.parts.join(', ')},{t:full}]:[{t:w.parts.join(' ')},{t:full}])},500);setTimeout(()=>{if(tok!==GBT)return;qi++;if(qi<order.length)q();else onEnd(got,order.length)},2600)}}
    else{miss=true;no();b.classList.add('no');setTimeout(()=>b.classList.remove('no'),450)}};
-  H.ghint=()=>{const w=order[qi];say(en?[{t:w.parts.join(', ')},{t:w.parts.join('')}]:[{t:w.parts.join(' ')},{t:w.parts.join('')}])};};
+ H.ghint=()=>{const w=order[qi];say(en?[{t:w.parts.join(', ')},{t:w.parts.join('')}]:[{t:w.parts.join(' ')},{t:w.parts.join('')}])}}
+SCR.gabung=({k})=>{const en=cl()==='en';after=()=>gabungGame(k,(g,t)=>done(g,t,'gabung',{k}));
  return `${top(en?T('Eja perkataan','Build the word'):T('Cantum suku kata','Join the syllables'))}<p class="q">${en?T('Tekan huruf ikut urutan.','Tap the letters in order.'):T('Tekan suku kata ikut urutan.','Tap the syllables in order.')}</p><div class="card" id="gb"></div>`};
 
 function done(got,tot,again,arg){win();confetti(30);overlay(`<div class="em">${got===tot?'🏆':got>=tot/2?'🎉':'👍'}</div><h2>${got===tot?T('Hebat!','Awesome!'):got>=tot/2?T('Bagus!','Good job!'):T('Cuba lagi!','Keep trying!')}</h2><p style="font-size:22px">${T('Betul','Correct')}: <b>${got} / ${tot}</b> ⭐</p><div class="row"><button class="btn g" data-a="again" data-v="${again}" data-x='${JSON.stringify(arg||{})}'>🔁 ${T('Cuba lagi','Try again')}</button><button class="btn w" data-a="back">🏠 ${T('Menu','Menu')}</button></div>`);say(got===tot?T('Hebat!','Awesome!'):T('Bagus!','Good job!'))}
