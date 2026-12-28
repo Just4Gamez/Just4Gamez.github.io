@@ -611,7 +611,7 @@ function say(parts,lg){lg=lg||cl();
  if(!TTS)return;
  if(typeof parts==='string')parts=[{t:parts}];
  parts=parts.map(p=>{const m=/^#L(\d+)$/.exec(p.t||'');if(m)return Object.assign({},p,{t:(lg==='en'?LNAME_EN:LNAME_BM)[+m[1]],sh:1});
-  if(lg!=='en'&&!p.lg&&!p.raw){const t2=bmSay(p.t);return Object.assign({},p,{t:t2,sh:p.t.length<=4?1:0})}return Object.assign({},p,{sh:(p.t||'').length<=4?1:0})});
+  if(lg!=='en'&&!p.lg&&!p.raw){const t2=bmSay(p.t);return Object.assign({},p,{t:t2,sh:p.t.length<=4||t2.includes(', ')?1:0})}return Object.assign({},p,{sh:(p.t||'').length<=4?1:0})});
  try{speechSynthesis.cancel()}catch(e){}
  const v=pickVoice(lg),my=++SQ;let k=0;
  const next=()=>{if(my!==SQ||k>=parts.length)return;const p=parts[k++];const u=new SpeechSynthesisUtterance(p.t);const pl=p.lg||lg,pv=p.lg&&p.lg!==lg?pickVoice(p.lg):v;
