@@ -666,7 +666,9 @@ function voiceKind(){const v=pickVoice(S.lang);if(!TTS)return 'none';if(!v)retur
 const KV=/^(ng|ny|sy|kh|[bcdfghjklmnpqrstvwxyz])([aeiou])$/;
 /* Ikut Uji sebutan Honey 28 Dis: be/he dipilih "ber"/"her"; -u dengan 'h' (buh) salah, jadi tanpa 'h'; hi = "hee". */
 const SYLX={be:'ber',he:'her',me:'mer',ne:'ner',we:'w\u0259r',ye:'yer',ze:'z\u0259h',bu:'bu',gu:'gu',hu:'hu',ku:'ku',mu:'mu',nu:'nu',wu:'wu',hi:'hee'};
-const WSAY=[[/\blebah\b/g,'lerbah'],[/\bLebah\b/g,'Lerbah']];
+const WSAY=[[/\blebah\b/g,'lerbah'],[/\bLebah\b/g,'Lerbah'],[/\b[Bb]ola\b/g,'bo-la']];
+/* Uji sebutan 5 (Honey, 28 Dis): perkataan pendek ini lebih betul pada kelajuan biasa, bukan diperlahankan. */
+const NOSLOW=new Set(['ayam','bola','dadu','epal','feri','ikan','jam','lori','oren','sudu','van']);
 function sylSay(x,ctx){const m=KV.exec(x);if(!m)return x;if(m[2]==='e')return ctx?x:(SYLX[x]||m[1]+'\u0115');return SYLX[x]!=null?SYLX[x]:x+'h'}
 function bmSay(t){const w=t.split(' ');if(w.length===1)return KV.test(t)?sylSay(t):WSAY.reduce((a,[r,v])=>a.replace(r,v),t);
  if(w.every(x=>/^[a-z]{1,4}$/.test(x)))return w.map(x=>sylSay(x,1)).join(', ');return WSAY.reduce((a,[r,v])=>a.replace(r,v),t)}
@@ -680,7 +682,7 @@ function afterSay(cb,min,max){min=min||0;max=max||12000;const t0=Date.now(),my=S
  if(el>=max||(el>=min&&!SJ&&(!busyTTS()||el>=min+2500)))cb();else setTimeout(tick,100)};setTimeout(tick,Math.min(min,100))}
 function prepParts(parts,lg){if(typeof parts==='string')parts=[{t:parts}];
  return parts.filter(p=>p&&p.t!=null&&String(p.t).trim()!=='').map(p=>{const m=/^#L(\d+)$/.exec(p.t||'');if(m)return Object.assign({},p,{t:(lg==='en'?LNAME_EN:LNAME_BM)[+m[1]],sh:1});
-  if(lg!=='en'&&!p.lg&&!p.raw){const t2=bmSay(p.t);return Object.assign({},p,{t:t2,sh:p.sh!=null?p.sh:p.t.length<=4||t2.includes(', ')?1:0})}return Object.assign({},p,{sh:p.sh!=null?p.sh:(p.t||'').length<=4?1:0})})}
+  if(lg!=='en'&&!p.lg&&!p.raw){const t2=bmSay(p.t);return Object.assign({},p,{t:t2,sh:p.sh!=null?p.sh:NOSLOW.has(String(p.t).trim().toLowerCase())?0:p.t.length<=4||t2.includes(', ')?1:0})}return Object.assign({},p,{sh:p.sh!=null?p.sh:(p.t||'').length<=4?1:0})})}
 function say(parts,lg,opt){lg=lg||cl();opt=opt||{};
  if(!TTS){if(opt.done)opt.done();return}
  parts=prepParts(parts,lg);
@@ -1337,23 +1339,23 @@ SCR.stiker=()=>{const have=Math.min(Math.floor(S.stars/STEP),STK.length);const n
  return `${top(T('Stiker Saya','My Stickers'))}<p class="q">${T(`Kumpul ${STEP} bintang untuk satu stiker. Lagi ${nxt} ⭐ untuk stiker seterusnya!`,`Collect ${STEP} stars for a sticker. ${nxt} more ⭐ for the next one!`)}</p>
  <div class="stk">${STK.map((s,i)=>i<have?`<div>${s}</div>`:`<div class="lock">🔒<br>${(i+1)*STEP} ⭐</div>`).join('')}</div>`};
 
-SCR.uji=()=>{const UK='ujiSuara5';let M={};try{M=JSON.parse(localStorage.getItem(UK)||'{}')}catch(e){}
+SCR.uji=()=>{const UK='ujiSuara6';let M={};try{M=JSON.parse(localStorage.getItem(UK)||'{}')}catch(e){}
  /* Uji 5: perkataan Kenal Huruf / Mewarna + objek 123. 1 = cara app sekarang; 2 = kelajuan biasa (perkataan pendek); lain = ejaan sebutan */
- const ALT={Bola:['bolla','bo-la','bollah']};
- const WL=[...HURUF.map(h=>h[1]),'bintang','belon','tujuh bintang'];
- const CAND=WL.map(w=>{const c=[{t:w}];if(w.length<=4)c.push({t:w,n:1});(ALT[w]||[]).forEach(x=>c.push({t:x,r:1,n:1}));return[w,c]});
+ /* Uji 6: hanya Ular dan Yoyo (semua cara dalam Uji 5 salah). Semua kelajuan biasa, ejaan sebutan baru. */
+ const CAND=[['Ular',[{t:'u-lar',r:1,n:1},{t:'oo-lar',r:1,n:1},{t:'u lar',r:1,n:1},{t:'oolar',r:1,n:1},{t:'ulaar',r:1,n:1},{t:'u-lahr',r:1,n:1}]],
+  ['Yoyo',[{t:'yo-yo',r:1,n:1},{t:'yo yo',r:1,n:1},{t:'yoh-yoh',r:1,n:1},{t:'yo, yo',r:1,n:1},{t:'yoyoh',r:1,n:1},{t:'yaw-yaw',r:1,n:1}]]];
  const ch=(g,i,v)=>`<div class="ui ${M['p:'+g]===i?'ok':''}" data-g="${esc(g)}" data-i="${i}"><button class="ub" data-a="ujis" data-v="${esc(v.t)}"${v.r?' data-r="1"':''}${v.n?' data-n="1"':''}>🔊 ${i+1}</button><div class="um"><button class="pk" data-a="ujip">✓ Pilih</button></div></div>`;
  const nn=g=>`<div class="ui no0 ${M['p:'+g]===-1?'no':''}" data-g="${esc(g)}" data-i="-1"><div class="um" style="height:100%"><button class="pk nx" data-a="ujip">✗ Semua salah</button></div></div>`;
  after=()=>{const sv=()=>{try{localStorage.setItem(UK,JSON.stringify(M))}catch(e){}};
   H.ujip=b=>{const d=b.closest('.ui'),g=d.dataset.g,i=+d.dataset.i;M['p:'+g]=M['p:'+g]===i?undefined:i;document.querySelectorAll(`.ui[data-g="${g}"]`).forEach(x=>{const on=M['p:'+g]===+x.dataset.i;x.classList.toggle(+x.dataset.i<0?'no':'ok',on)});sv();tone([784],0.06)};
   H.ujicp=()=>{const pil=CAND.filter(([g])=>M['p:'+g]!=null&&M['p:'+g]>=0).map(([g])=>g+'='+(M['p:'+g]+1));const bad=CAND.filter(([g])=>M['p:'+g]===-1).map(([g])=>g);const none=CAND.filter(([g])=>M['p:'+g]==null).map(([g])=>g);
-   const t='Uji sebutan 5. Pilih: '+(pil.join(', ')||'-')+' | Semua salah: '+(bad.join(', ')||'tiada')+(none.length?' | Belum: '+none.join(', '):'');
+   const t='Uji sebutan 6. Pilih: '+(pil.join(', ')||'-')+' | Semua salah: '+(bad.join(', ')||'tiada')+(none.length?' | Belum: '+none.join(', '):'');
    const done=()=>toast('📋 Sudah disalin. Tampal dalam chat.');
    try{navigator.clipboard.writeText(t).then(done,()=>fb())}catch(e){fb()}
    function fb(){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');done()}catch(e){}x.remove()}
    document.getElementById('ures').textContent=t};
   H.ujiclr=()=>{M={};sv();render()}};
- return `${top('Uji sebutan 5')}<p class="q">Perkataan Kenal Huruf dan Mewarna. Tekan 🔊 untuk dengar, kemudian tekan ✓ Pilih pada bunyi yang betul. 🔊 1 ialah bunyi dalam app sekarang. Kalau semua salah, tekan ✗.</p>
+ return `${top('Uji sebutan 6')}<p class="q">Tinggal Ular dan Yoyo. Ada 6 cara baru. Tekan 🔊 untuk dengar, kemudian tekan ✓ Pilih pada bunyi yang betul. Kalau semua salah, tekan ✗.</p>
 ${CAND.map(([g,c])=>`<div class="urow"><b>${esc(g)}</b>${c.map((v,i)=>ch(g,i,v)).join('')}${nn(g)}</div>`).join('')}
 <div class="row"><button class="btn g" data-a="ujicp">📋 Salin keputusan</button></div><p class="q" id="ures" style="font-size:16px"></p>
 <div class="row"><button class="btn" data-a="ujiclr" style="background:#eee;color:#333">Padam semua tanda</button></div>`};
