@@ -549,7 +549,8 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .cvcols button{width:clamp(28px,calc(7.6*var(--vw)),52px)}
 .cvrow{flex:none;margin:12px 0 0;justify-content:center}
 .cvrow .btn,.fit>.skn .btn{font-size:clamp(20px,calc(4.6*var(--vw)),30px)}
-.fit>.skn{flex:none;margin-top:12px}
+.fit>.skn{flex:none;margin-top:12px}.fit>.skn .btn{width:100%}
+.wcols.cvcols{padding:6px 4px}
 </style>
 </head>
 <body>
@@ -1267,7 +1268,7 @@ SCR.mwarna=({i=0,set='up'})=>{if(!WSET[set])set='up';const CH=WSET[set]();const 
  after=()=>{const sv=document.getElementById('cvs');const rg=[...sv.querySelectorAll('.rg')];rg.forEach((r,j)=>{if(F.f[j])r.style.fill=F.f[j]});say(inf.say);
   let px=null,py=null;sv.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY});
   sv.addEventListener('pointerup',e=>{if(px===null)return;const mv=Math.hypot(e.clientX-px,e.clientY-py);px=null;if(mv>14)return;const r=e.target.closest&&e.target.closest('.rg');if(!r)return;const j=rg.indexOf(r);if(j<0||F.f[j]===cvcol)return;
-   F.u.push([j,F.f[j]||'']);F.f[j]=cvcol;r.style.fill=cvcol;r.classList.remove('pop');void r.getBBox();r.classList.add('pop');tone([600+Math.random()*200],0.05)});
+   F.u.push([j,F.f[j]||'']);F.f[j]=cvcol;r.style.fill=cvcol;tone([600+Math.random()*200],0.05)});
   H.cvundo=()=>{const u=F.u.pop();if(!u)return;const[j,c]=u;if(c)F.f[j]=c;else delete F.f[j];rg[j].style.fill=c||''};
   H.cvclear=()=>{F.f={};F.u=[];rg.forEach(r=>r.style.fill='')};
   H.cvcol=b=>{cvcol=b.dataset.v;document.querySelectorAll('[data-a=cvcol]').forEach(x=>x.classList.toggle('on',x===b))};
