@@ -605,7 +605,7 @@ function voiceKind(){const v=pickVoice(S.lang);if(!TTS)return 'none';if(!v)retur
    Jadi setiap suku kata KV diberi ejaan sebutan: KV(a,i,o,u)+h -> "bah", "doh"; KV(e) -> e pepet "bĕ". */
 const KV=/^(ng|ny|sy|kh|[bcdfghjklmnpqrstvwxyz])([aeiou])$/;
 /* Ikut Uji sebutan Honey 28 Dis: be/he dipilih "ber"/"her"; -u dengan 'h' (buh) salah, jadi tanpa 'h'; hi = "hee". */
-const SYLX={be:'ber',he:'her',me:'mer',ne:'ner',we:'w\u0259r',ye:'yer',ze:'zer',bu:'bu',gu:'gu',hu:'hu',ku:'ku',mu:'mu',nu:'nu',wu:'wu',hi:'hee'};
+const SYLX={be:'ber',he:'her',me:'mer',ne:'ner',we:'w\u0259r',ye:'yer',ze:'z\u0259h',bu:'bu',gu:'gu',hu:'hu',ku:'ku',mu:'mu',nu:'nu',wu:'wu',hi:'hee'};
 const WSAY=[[/\blebah\b/g,'lerbah'],[/\bLebah\b/g,'Lerbah']];
 function sylSay(x,ctx){const m=KV.exec(x);if(!m)return x;if(m[2]==='e')return ctx?x:(SYLX[x]||m[1]+'\u0115');return SYLX[x]!=null?SYLX[x]:x+'h'}
 function bmSay(t){const w=t.split(' ');if(w.length===1)return KV.test(t)?sylSay(t):WSAY.reduce((a,[r,v])=>a.replace(r,v),t);
