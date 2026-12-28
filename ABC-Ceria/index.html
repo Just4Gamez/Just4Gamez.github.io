@@ -507,6 +507,15 @@ input[type=text]{width:100%;font:inherit;font-size:24px;padding:14px 16px;border
 .skw .li b{font-size:clamp(26px,min(calc(8.5*var(--vw)),calc(4.4*var(--vh))),46px)}
 .skw .li span{font-size:clamp(18px,min(calc(5.5*var(--vw)),calc(2.8*var(--vh))),30px)}
 .gbslot{flex:1;min-height:0}
+#gb.gbslot{container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;overflow:hidden;padding:12px 14px;gap:0}
+#gb.gbslot .prog{margin:0;flex:none}
+#gb.gbslot .pic{font-size:min(24cqh,40cqw);line-height:1.05;flex:none}
+#gb.gbslot .slots{flex:none;gap:min(2cqw,10px)}
+#gb.gbslot .slot{flex:0 1 min(29cqw,170px);height:min(15cqh,140px);font-size:min(8.6cqh,14cqw);border-width:4px}
+#gb.gbslot .opts{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:min(2.4cqh,16px) 4%;width:100%;margin:0}
+#gb.gbslot .opt{width:44%;min-width:0;min-height:0;height:min(15cqh,140px);padding:0;font-size:min(8.6cqh,15cqw);font-weight:800;line-height:1;border-radius:22px;background:#FFF1C2;box-shadow:0 5px 0 #E8D9A8;display:flex;align-items:center;justify-content:center}
+#gb.gbslot .opts:has(> :nth-child(5)) .opt{width:30%}
+#gb.gbslot .opt.ok{background:var(--green);color:#fff}
 .skdots{flex:none;text-align:center;font-size:18px;color:var(--soft);margin:8px 0 0;display:flex;align-items:center;justify-content:center;gap:10px}
 .skdots .dots{display:inline-flex;gap:7px}.skdots .dots i{width:12px;height:12px;border-radius:50%;background:#E2D3A8;display:block}.skdots .dots i.on{background:#22A869;width:26px;border-radius:8px}
 </style>
@@ -770,7 +779,7 @@ function gabungGame(k,onEnd){const tok=++GBT;const en=cl()==='en';const words=en
  function q(){const el=document.getElementById('gb');if(!el||tok!==GBT)return;const w=order[qi];pos=0;miss=false;const extra=shuf(pool.filter(s=>!w.parts.includes(s))).slice(0,2);const opts=shuf([...w.parts,...extra]);
   el.innerHTML=`<div class="prog"><i style="width:${qi/order.length*100}%"></i></div><span class="pic tap" data-a="ghint">${w.p}</span>
   <div class="slots">${w.parts.map((_,j)=>`<div class="slot" id="s${j}"></div>`).join('')}</div>
-  <div class="opts">${opts.map((o,j)=>`<button class="opt" data-a="gpick" data-v="${esc(o)}" id="o${j}">${esc(o)}</button>`).join('')}</div>`;}
+  <div class="opts">${opts.map((o,j)=>`<button class="opt" data-a="gpick" data-v="${esc(o)}" id="o${j}" style="color:${CRAY[j%8]}">${esc(o)}</button>`).join('')}</div>`;}
  q();H.gpick=(b)=>{if(tok!==GBT)return;const w=order[qi],v=b.dataset.v;if(v===w.parts[pos]){const s=document.getElementById('s'+pos);s.textContent=v;s.classList.add('f');b.classList.add('used');pos++;
    if(pos===w.parts.length){yes();if(!miss){got++;addStars(1)}confetti(10);const full=w.parts.join('');let gone=0;const adv=()=>{if(gone||tok!==GBT)return;gone=1;qi++;if(qi<order.length)q();else onEnd(got,order.length)};say(en?[{t:w.parts.join(', ')},{t:full}]:[{t:w.parts.join(' ')},{t:full}],null,{done:()=>setTimeout(adv,700)});setTimeout(adv,9000)}else say(v)}
    else{miss=true;no();b.classList.add('no');setTimeout(()=>b.classList.remove('no'),450)}};
